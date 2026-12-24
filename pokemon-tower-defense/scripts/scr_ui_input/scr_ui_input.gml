@@ -1,13 +1,16 @@
 function ui_font_init() {
     var _charmap = " !#$%&'()*+,-./0123456789:;<=>?ABCDEFGHIJKLMNOPQRSTUVWXYZ[]_|abcdefghijklmnopqrstuvwxyzÁÀÂÃÇÉÊÍÓÔÕÚáàâãçéêíóôõú♂♀";
-    var _use_prop = (os_browser == browser_not_a_browser);
     if (!variable_global_exists("fnt_gba") || !font_exists(global.fnt_gba)) {
         global.fnt_gba = -1;
         if (sprite_exists(spr_font_gba)) {
             try {
-                global.fnt_gba = font_add_sprite_ext(spr_font_gba, _charmap, _use_prop, 1);
+                global.fnt_gba = font_add_sprite_ext(spr_font_gba, _charmap, true, 1);
             } catch (_e) {
-                global.fnt_gba = -1;
+                try {
+                    global.fnt_gba = font_add_sprite_ext(spr_font_gba, _charmap, false, -3);
+                } catch (_e_fb) {
+                    global.fnt_gba = -1;
+                }
             }
         }
     }
@@ -15,9 +18,13 @@ function ui_font_init() {
         global.fnt_gba_2x = global.fnt_gba;
         if (sprite_exists(spr_font_gba_2x)) {
             try {
-                global.fnt_gba_2x = font_add_sprite_ext(spr_font_gba_2x, _charmap, _use_prop, 2);
+                global.fnt_gba_2x = font_add_sprite_ext(spr_font_gba_2x, _charmap, true, 2);
             } catch (_e2) {
-                global.fnt_gba_2x = global.fnt_gba;
+                try {
+                    global.fnt_gba_2x = font_add_sprite_ext(spr_font_gba_2x, _charmap, false, -6);
+                } catch (_e2_fb) {
+                    global.fnt_gba_2x = global.fnt_gba;
+                }
             }
         }
     }
