@@ -1,16 +1,11 @@
 function game_create_default_bag() {
     return {
         items: [
-            { id: "potion",       name: "POTION",       qty: 3, heal: 20, revive: false, is_repel: false, desc: "Restaura 20 HP.", desc_en: "Restores 20 HP." },
-            { id: "super_potion", name: "SUPER POTION", qty: 1, heal: 50, revive: false, is_repel: false, desc: "Restaura 50 HP.", desc_en: "Restores 50 HP." },
-            { id: "revive",       name: "REVIVE",       qty: 1, heal: 0,  revive: true,  is_repel: false, desc: "Revive com 50% HP.", desc_en: "Revives with 50% HP." },
-            { id: "repel",        name: "REPEL",        qty: 2, heal: 0,  revive: false, is_repel: true,  desc: "Evita selvagens na rota.", desc_en: "Repels wild POKÉMON." }
+            { id: "potion", name: "POTION", qty: 2, heal: 20, revive: false, is_repel: false, desc: "Restaura 20 HP.", desc_en: "Restores 20 HP." }
         ],
         key_items: [],
         pokeballs: [
-            { id: "poke_ball",  name: "POKÉ BALL",  qty: 5, rate: 1.0, desc: "Captura selvagens.", desc_en: "Catches wild POKÉMON." },
-            { id: "great_ball", name: "GREAT BALL", qty: 2, rate: 1.5, desc: "Taxa de captura 1.5x.", desc_en: "1.5x catch rate." },
-            { id: "ultra_ball", name: "ULTRA BALL", qty: 1, rate: 2.0, desc: "Taxa de captura 2x.", desc_en: "2x catch rate." }
+            { id: "poke_ball", name: "POKÉ BALL", qty: 5, rate: 1.0, desc: "Captura selvagens.", desc_en: "Catches wild POKÉMON." }
         ],
         tms: []
     };
@@ -34,6 +29,19 @@ function game_add_tm(_tm_id, _name, _move_name, _move_type, _move_power, _move_p
 }
 
 function game_can_learn_tm(_poke_id, _tm_id) {
+    if (_tm_id == "tm_water") {
+        // Water-type & Water Pulse compatible Gen 1 species
+        switch (_poke_id) {
+            case 7: case 8: case 9: case 31: case 34: case 35: case 36:
+            case 39: case 40: case 54: case 55: case 60: case 61: case 62:
+            case 79: case 80: case 90: case 91: case 116: case 117:
+            case 118: case 119: case 120: case 121: case 130: case 131:
+            case 134: case 143: case 151:
+                return true;
+            default:
+                return false;
+        }
+    }
     if (_tm_id == "tm_rock") {
         // Official Pokémon FireRed TM39 (Rock Tomb) compatible Gen 1 species
         switch (_poke_id) {
@@ -119,20 +127,21 @@ function game_pc_add_pokemon(_unit) {
 function game_state_init() {
     global.menu_open = false;
     global.DEBUG_XP_BOOST = 1;
-    global.SHINY_ODDS = 1024;
+    global.SHINY_ODDS = 256;
     global.game = {
         trainer_name: "RED",
         trainer_id: 65192,
         play_frames: 0,
         language: "PT",
-        sfx_volume: 50,
-        bgm_volume: 50,
+        sfx_volume: 100,
+        bgm_volume: 100,
         badges: 0,
         current_city: "viridian_city",
         starter_id: -1,
         team: [],
         box: [],
         pc_boxes: game_init_pc_boxes(),
+        pokedex_seen: {},
         pokedex_caught: {},
         money: 500,
         bag: game_create_default_bag(),
@@ -206,14 +215,51 @@ function game_get_moves_for_pokemon(_poke_id, _level) {
         case 20:  return [{ name: "HYPER FANG",   type: "normal",   power: 80,  pp: 15, max_pp: 15 }];
         case 21:  return [{ name: "PECK",         type: "flying",   power: 40,  pp: 35, max_pp: 35 }];
         case 22:  return [{ name: "DRILL PECK",   type: "flying",   power: 80,  pp: 20, max_pp: 20 }];
+        case 23:  return [{ name: "POISON STING", type: "poison",   power: 40,  pp: 35, max_pp: 35 }];
+        case 24:  return [{ name: "ACID",         type: "poison",   power: 65,  pp: 20, max_pp: 20 }];
         case 25:  return [{ name: "THUNDERSHOCK", type: "electric", power: 50,  pp: 30, max_pp: 30 }];
         case 26:  return [{ name: "THUNDERBOLT",  type: "electric", power: 95,  pp: 15, max_pp: 15 }];
         case 27:  return [{ name: "SCRATCH",      type: "normal",   power: 40,  pp: 35, max_pp: 35 }];
+        case 29:  return [{ name: "SCRATCH",      type: "normal",   power: 40,  pp: 35, max_pp: 35 }];
+        case 30:  return [{ name: "DOUBLE KICK",  type: "fighting", power: 60,  pp: 25, max_pp: 25 }];
+        case 31:  return [{ name: "BODY SLAM",    type: "normal",   power: 85,  pp: 15, max_pp: 15 }];
+        case 32:  return [{ name: "PECK",         type: "flying",   power: 40,  pp: 35, max_pp: 35 }];
+        case 33:  return [{ name: "HORN ATTACK",  type: "normal",   power: 65,  pp: 25, max_pp: 25 }];
+        case 34:  return [{ name: "THRASH",       type: "normal",   power: 90,  pp: 15, max_pp: 15 }];
+        case 35:  return [{ name: "DOUBLESLAP",   type: "normal",   power: 45,  pp: 25, max_pp: 25 }];
+        case 36:  return [{ name: "METRONOME",    type: "normal",   power: 75,  pp: 15, max_pp: 15 }];
+        case 39:  return [{ name: "POUND",        type: "normal",   power: 40,  pp: 35, max_pp: 35 }];
+        case 40:  return [{ name: "BODY SLAM",    type: "normal",   power: 85,  pp: 15, max_pp: 15 }];
+        case 41:  return [{ name: "LEECH LIFE",   type: "bug",      power: 40,  pp: 30, max_pp: 30 }];
+        case 42:  return [{ name: "WING ATTACK",  type: "flying",   power: 65,  pp: 25, max_pp: 25 }];
+        case 43:  return [{ name: "ABSORB",       type: "grass",    power: 40,  pp: 25, max_pp: 25 }];
+        case 46:  return [{ name: "SCRATCH",      type: "normal",   power: 45,  pp: 35, max_pp: 35 }];
+        case 47:  return [{ name: "SLASH",        type: "normal",   power: 70,  pp: 20, max_pp: 20 }];
         case 50:  return [{ name: "MUD-SLAP",     type: "ground",   power: 40,  pp: 20, max_pp: 20 }];
         case 56:  return [{ name: "KARATE CHOP",  type: "fighting", power: 50,  pp: 25, max_pp: 25 }];
         case 57:  return [{ name: "CROSS CHOP",   type: "fighting", power: 100, pp: 10, max_pp: 10 }];
+        case 60:  return [{ name: "BUBBLE",       type: "water",    power: 40,  pp: 30, max_pp: 30 }];
+        case 61:  return [{ name: "WATER PULSE",  type: "water",    power: 60,  pp: 20, max_pp: 20 }];
+        case 63:  return [{ name: "CONFUSION",    type: "psychic",  power: 50,  pp: 25, max_pp: 25 }];
+        case 64:  return [{ name: "PSYBEAM",      type: "psychic",  power: 65,  pp: 20, max_pp: 20 }];
+        case 69:  return [{ name: "VINE WHIP",    type: "grass",    power: 45,  pp: 25, max_pp: 25 }];
         case 74:  return [{ name: "ROCK THROW",   type: "rock",     power: 50,  pp: 15, max_pp: 15 }];
+        case 79:  return [{ name: "WATER GUN",    type: "water",    power: 45,  pp: 25, max_pp: 25 }];
+        case 81:  return [{ name: "THUNDERSHOCK", type: "electric", power: 45,  pp: 30, max_pp: 30 }];
+        case 82:  return [{ name: "THUNDERBOLT",  type: "electric", power: 90,  pp: 15, max_pp: 15 }];
+        case 88:  return [{ name: "SLUDGE",       type: "poison",   power: 55,  pp: 20, max_pp: 20 }];
+        case 89:  return [{ name: "SLUDGE BOMB",  type: "poison",   power: 85,  pp: 10, max_pp: 10 }];
+        case 90:  return [{ name: "CLAMP",        type: "water",    power: 45,  pp: 20, max_pp: 20 }];
         case 95:  return [{ name: "ROCK TOMB",    type: "rock",     power: 55,  pp: 15, max_pp: 15 }];
+        case 100: return [{ name: "SPARK",        type: "electric", power: 55,  pp: 25, max_pp: 25 }];
+        case 101: return [{ name: "THUNDERBOLT",  type: "electric", power: 90,  pp: 15, max_pp: 15 }];
+        case 109: return [{ name: "SMOG",         type: "poison",   power: 45,  pp: 20, max_pp: 20 }];
+        case 110: return [{ name: "SLUDGE BOMB",  type: "poison",   power: 85,  pp: 10, max_pp: 10 }];
+        case 116: return [{ name: "BUBBLEBEAM",   type: "water",    power: 55,  pp: 20, max_pp: 20 }];
+        case 118: return [{ name: "WATER PULSE",  type: "water",    power: 55,  pp: 20, max_pp: 20 }];
+        case 119: return [{ name: "WATERFALL",    type: "water",    power: 80,  pp: 15, max_pp: 15 }];
+        case 120: return [{ name: "WATER PULSE",  type: "water",    power: 60,  pp: 20, max_pp: 20 }];
+        case 121: return [{ name: "SURF",         type: "water",    power: 85,  pp: 15, max_pp: 15 }];
         case 129: return [{ name: "SPLASH",       type: "normal",   power: 0,   pp: 40, max_pp: 40 }];
         case 130: return [{ name: "HYDRO PUMP",   type: "water",    power: 120, pp: 5,  max_pp: 5 }];
         default:
@@ -239,7 +285,19 @@ function game_get_evolution(_poke_id, _level) {
         case 17:  if (_level >= 36) return 18;  break;
         case 19:  if (_level >= 20) return 20;  break;
         case 21:  if (_level >= 20) return 22;  break;
+        case 23:  if (_level >= 22) return 24;  break;
+        case 29:  if (_level >= 16) return 30;  break;
+        case 32:  if (_level >= 16) return 33;  break;
+        case 41:  if (_level >= 22) return 42;  break;
+        case 46:  if (_level >= 24) return 47;  break;
         case 56:  if (_level >= 28) return 57;  break;
+        case 60:  if (_level >= 25) return 61;  break;
+        case 63:  if (_level >= 16) return 64;  break;
+        case 81:  if (_level >= 30) return 82;  break;
+        case 88:  if (_level >= 38) return 89;  break;
+        case 100: if (_level >= 30) return 101; break;
+        case 109: if (_level >= 35) return 110; break;
+        case 118: if (_level >= 33) return 119; break;
         case 129: if (_level >= 20) return 130; break;
     }
     return -1;
@@ -262,6 +320,7 @@ function game_evolve_unit_once(_unit, _next_id) {
     game_recalc_unit_stats(_unit);
     _unit.moves = game_get_moves_for_pokemon(_unit.id, _unit.level);
     if (variable_global_exists("game")) {
+        game_mark_pokedex_seen(_unit.id);
         variable_struct_set(global.game.pokedex_caught, string(_unit.id), true);
     }
     return true;
@@ -314,6 +373,7 @@ function game_recalc_unit_stats(_unit) {
 }
 
 function game_create_unit_from_pokedex(_poke_id, _level, _met_loc, _force_shiny) {
+    game_mark_pokedex_seen(_poke_id);
     var _lvl = is_undefined(_level) ? 5 : max(1, _level);
     var _loc = is_undefined(_met_loc) ? "PALLET TOWN" : _met_loc;
     var _entry = get_pokemon_data(_poke_id);
@@ -328,7 +388,7 @@ function game_create_unit_from_pokedex(_poke_id, _level, _met_loc, _force_shiny)
     var _ab = game_get_pokemon_ability(_poke_id);
     var _xp_cur = _lvl * _lvl * _lvl;
     var _xp_next = (_lvl + 1) * (_lvl + 1) * (_lvl + 1);
-    var _odds = variable_global_exists("SHINY_ODDS") ? max(1, global.SHINY_ODDS) : 1024;
+    var _odds = variable_global_exists("SHINY_ODDS") ? max(1, global.SHINY_ODDS) : 256;
     var _shiny = (!is_undefined(_force_shiny)) ? _force_shiny : (irandom(_odds - 1) == 0);
 
     var _unit = {
@@ -460,14 +520,52 @@ function game_get_map_icon_sprite(_poke_id) {
         case 20:  return spr_icon_fr_020;
         case 21:  return spr_icon_fr_021;
         case 22:  return spr_icon_fr_022;
+        case 23:  return spr_poke_icon_023;
+        case 24:  return spr_poke_icon_024;
         case 25:  return spr_icon_fr_025;
         case 26:  return spr_icon_fr_026;
         case 27:  return spr_icon_fr_027;
+        case 29:  return spr_poke_icon_029;
+        case 30:  return spr_poke_icon_030;
+        case 31:  return spr_poke_icon_031;
+        case 32:  return spr_poke_icon_032;
+        case 33:  return spr_poke_icon_033;
+        case 34:  return spr_poke_icon_034;
+        case 35:  return spr_poke_icon_035;
+        case 36:  return spr_poke_icon_036;
+        case 39:  return spr_poke_icon_039;
+        case 40:  return spr_poke_icon_040;
+        case 41:  return spr_poke_icon_041;
+        case 42:  return spr_poke_icon_042;
+        case 43:  return spr_poke_icon_043;
+        case 46:  return spr_poke_icon_046;
+        case 47:  return spr_poke_icon_047;
         case 50:  return spr_icon_fr_050;
         case 56:  return spr_icon_fr_056;
         case 57:  return spr_icon_fr_057;
+        case 60:  return spr_poke_icon_060;
+        case 61:  return spr_poke_icon_061;
+        case 63:  return spr_poke_icon_063;
+        case 64:  return spr_poke_icon_064;
+        case 66:  return spr_poke_icon_066;
+        case 69:  return spr_poke_icon_069;
         case 74:  return spr_icon_fr_074;
+        case 79:  return spr_poke_icon_079;
+        case 81:  return spr_poke_icon_081;
+        case 82:  return spr_poke_icon_082;
+        case 88:  return spr_poke_icon_088;
+        case 89:  return spr_poke_icon_089;
+        case 90:  return spr_poke_icon_090;
         case 95:  return spr_icon_fr_095;
+        case 100: return spr_poke_icon_100;
+        case 101: return spr_poke_icon_101;
+        case 109: return spr_poke_icon_109;
+        case 110: return spr_poke_icon_110;
+        case 116: return spr_poke_icon_116;
+        case 118: return spr_poke_icon_118;
+        case 119: return spr_poke_icon_119;
+        case 120: return spr_poke_icon_120;
+        case 121: return spr_poke_icon_121;
         case 129: return spr_icon_fr_129;
         case 130: return spr_icon_fr_130;
     }
@@ -499,14 +597,52 @@ function game_get_summary_front_sprite(_poke_id, _is_shiny) {
             case 20:  return spr_poke_shiny_020;
             case 21:  return spr_poke_shiny_021;
             case 22:  return spr_poke_shiny_022;
+            case 23:  return spr_poke_shiny_023;
+            case 24:  return spr_poke_shiny_024;
             case 25:  return spr_poke_shiny_025;
             case 26:  return spr_poke_shiny_026;
             case 27:  return spr_poke_shiny_027;
+            case 29:  return spr_poke_shiny_029;
+            case 30:  return spr_poke_shiny_030;
+            case 31:  return spr_poke_shiny_031;
+            case 32:  return spr_poke_shiny_032;
+            case 33:  return spr_poke_shiny_033;
+            case 34:  return spr_poke_shiny_034;
+            case 35:  return spr_poke_shiny_035;
+            case 36:  return spr_poke_shiny_036;
+            case 39:  return spr_poke_shiny_039;
+            case 40:  return spr_poke_shiny_040;
+            case 41:  return spr_poke_shiny_041;
+            case 42:  return spr_poke_shiny_042;
+            case 43:  return spr_poke_shiny_043;
+            case 46:  return spr_poke_shiny_046;
+            case 47:  return spr_poke_shiny_047;
             case 50:  return spr_poke_shiny_050;
             case 56:  return spr_poke_shiny_056;
             case 57:  return spr_poke_shiny_057;
+            case 60:  return spr_poke_shiny_060;
+            case 61:  return spr_poke_shiny_061;
+            case 63:  return spr_poke_shiny_063;
+            case 64:  return spr_poke_shiny_064;
+            case 66:  return spr_poke_shiny_066;
+            case 69:  return spr_poke_shiny_069;
             case 74:  return spr_poke_shiny_074;
+            case 79:  return spr_poke_shiny_079;
+            case 81:  return spr_poke_shiny_081;
+            case 82:  return spr_poke_shiny_082;
+            case 88:  return spr_poke_shiny_088;
+            case 89:  return spr_poke_shiny_089;
+            case 90:  return spr_poke_shiny_090;
             case 95:  return spr_poke_shiny_095;
+            case 100: return spr_poke_shiny_100;
+            case 101: return spr_poke_shiny_101;
+            case 109: return spr_poke_shiny_109;
+            case 110: return spr_poke_shiny_110;
+            case 116: return spr_poke_shiny_116;
+            case 118: return spr_poke_shiny_118;
+            case 119: return spr_poke_shiny_119;
+            case 120: return spr_poke_shiny_120;
+            case 121: return spr_poke_shiny_121;
             case 129: return spr_poke_shiny_129;
             case 130: return spr_poke_shiny_130;
         }
@@ -534,14 +670,52 @@ function game_get_summary_front_sprite(_poke_id, _is_shiny) {
         case 20:  return spr_poke_fr_020;
         case 21:  return spr_poke_fr_021;
         case 22:  return spr_poke_fr_022;
+        case 23:  return spr_poke_front_023;
+        case 24:  return spr_poke_front_024;
         case 25:  return spr_poke_fr_025;
         case 26:  return spr_poke_fr_026;
         case 27:  return spr_poke_fr_027;
+        case 29:  return spr_poke_front_029;
+        case 30:  return spr_poke_front_030;
+        case 31:  return spr_poke_front_031;
+        case 32:  return spr_poke_front_032;
+        case 33:  return spr_poke_front_033;
+        case 34:  return spr_poke_front_034;
+        case 35:  return spr_poke_front_035;
+        case 36:  return spr_poke_front_036;
+        case 39:  return spr_poke_front_039;
+        case 40:  return spr_poke_front_040;
+        case 41:  return spr_poke_front_041;
+        case 42:  return spr_poke_front_042;
+        case 43:  return spr_poke_front_043;
+        case 46:  return spr_poke_front_046;
+        case 47:  return spr_poke_front_047;
         case 50:  return spr_poke_fr_050;
         case 56:  return spr_poke_fr_056;
         case 57:  return spr_poke_fr_057;
+        case 60:  return spr_poke_front_060;
+        case 61:  return spr_poke_front_061;
+        case 63:  return spr_poke_front_063;
+        case 64:  return spr_poke_front_064;
+        case 66:  return spr_poke_front_066;
+        case 69:  return spr_poke_front_069;
         case 74:  return spr_poke_fr_074;
+        case 79:  return spr_poke_front_079;
+        case 81:  return spr_poke_front_081;
+        case 82:  return spr_poke_front_082;
+        case 88:  return spr_poke_front_088;
+        case 89:  return spr_poke_front_089;
+        case 90:  return spr_poke_front_090;
         case 95:  return spr_poke_fr_095;
+        case 100: return spr_poke_front_100;
+        case 101: return spr_poke_front_101;
+        case 109: return spr_poke_front_109;
+        case 110: return spr_poke_front_110;
+        case 116: return spr_poke_front_116;
+        case 118: return spr_poke_front_118;
+        case 119: return spr_poke_front_119;
+        case 120: return spr_poke_front_120;
+        case 121: return spr_poke_front_121;
         case 129: return spr_poke_fr_129;
         case 130: return spr_poke_fr_130;
     }
@@ -576,7 +750,140 @@ function game_add_bag_item(_pocket, _item_id, _qty) {
             return true;
         }
     }
+    // Insert item entry if not yet present in the starting bag
+    if (_pocket == "items") {
+        if (_item_id == "potion") {
+            array_push(_list, { id: "potion", name: "POTION", qty: _qty, heal: 20, revive: false, is_repel: false, desc: "Restaura 20 HP.", desc_en: "Restores 20 HP." });
+            return true;
+        } else if (_item_id == "super_potion") {
+            array_push(_list, { id: "super_potion", name: "SUPER POTION", qty: _qty, heal: 50, revive: false, is_repel: false, desc: "Restaura 50 HP.", desc_en: "Restores 50 HP." });
+            return true;
+        } else if (_item_id == "revive") {
+            array_push(_list, { id: "revive", name: "REVIVE", qty: _qty, heal: 0, revive: true, is_repel: false, desc: "Revive com 50% HP.", desc_en: "Revives with 50% HP." });
+            return true;
+        } else if (_item_id == "repel") {
+            array_push(_list, { id: "repel", name: "REPEL", qty: _qty, heal: 0, revive: false, is_repel: true, desc: "Evita selvagens na rota.", desc_en: "Repels wild POKÉMON." });
+            return true;
+        } else if (_item_id == "moon_stone") {
+            array_push(_list, { id: "moon_stone", name: "MOON STONE", qty: _qty, heal: 0, revive: false, is_repel: false, desc: "Evolui certos POKÉMON.", desc_en: "Evolves certain POKÉMON." });
+            return true;
+        }
+    } else if (_pocket == "pokeballs") {
+        if (_item_id == "poke_ball") {
+            array_push(_list, { id: "poke_ball", name: "POKÉ BALL", qty: _qty, rate: 1.0, desc: "Captura selvagens.", desc_en: "Catches wild POKÉMON." });
+            return true;
+        } else if (_item_id == "great_ball") {
+            array_push(_list, { id: "great_ball", name: "GREAT BALL", qty: _qty, rate: 1.5, desc: "Taxa de captura 1.5x.", desc_en: "1.5x catch rate." });
+            return true;
+        } else if (_item_id == "ultra_ball") {
+            array_push(_list, { id: "ultra_ball", name: "ULTRA BALL", qty: _qty, rate: 2.0, desc: "Taxa de captura 2x.", desc_en: "2x catch rate." });
+            return true;
+        }
+    }
     return false;
+}
+
+function game_roll_route3_wild() {
+    var _r = irandom(99);
+    if (_r < 30) { return { id: 16, level: irandom_range(6, 7) }; } // Pidgey 30%
+    if (_r < 65) { return { id: 21, level: irandom_range(6, 8) }; } // Spearow 35%
+    if (_r < 79) { return { id: 29, level: irandom_range(6, 7) }; } // Nidoran-F 14%
+    if (_r < 85) { return { id: 32, level: irandom_range(6, 7) }; } // Nidoran-M 6%
+    if (_r < 95) { return { id: 39, level: irandom_range(3, 7) }; } // Jigglypuff 10%
+    return { id: 56, level: 7 };                                    // Mankey 5%
+}
+
+function game_roll_mt_moon_wild() {
+    var _r = irandom(99);
+    if (_r < 65) { return { id: 41, level: irandom_range(7, 10) }; } // Zubat 65%
+    if (_r < 85) { return { id: 74, level: irandom_range(7, 10) }; } // Geodude 20%
+    if (_r < 95) { return { id: 46, level: irandom_range(8, 10) }; } // Paras 10%
+    return { id: 35, level: irandom_range(8, 10) };                  // Clefairy 5%
+}
+
+function game_roll_route4_wild() {
+    var _r = irandom(99);
+    if (_r < 35) { return { id: 19, level: irandom_range(8, 12) }; } // Rattata 35%
+    if (_r < 70) { return { id: 21, level: irandom_range(8, 12) }; } // Spearow 35%
+    if (_r < 90) { return { id: 23, level: irandom_range(8, 12) }; } // Ekans 20%
+    return { id: 27, level: irandom_range(8, 12) };                  // Sandshrew 10%
+}
+
+function game_roll_route24_wild() {
+    var _r = irandom(99);
+    if (_r < 25) { return { id: 43, level: irandom_range(12, 14) }; } // Oddish 25%
+    if (_r < 45) { return { id: 69, level: irandom_range(12, 14) }; } // Bellsprout 20%
+    if (_r < 65) { return { id: 16, level: irandom_range(11, 13) }; } // Pidgey 20%
+    if (_r < 85) { return { id: 63, level: irandom_range(8, 12) }; }  // Abra 20%
+    return { id: 10, level: irandom_range(10, 12) };                  // Caterpie 15%
+}
+
+function game_roll_cerulean_water() {
+    var _r = irandom(99);
+    if (_r < 50) { return { id: 129, level: irandom_range(5, 10) }; } // Magikarp 50%
+    if (_r < 80) { return { id: 60,  level: irandom_range(10, 14) }; } // Poliwag 30%
+    return { id: 118, level: irandom_range(10, 14) };                  // Goldeen 20%
+}
+
+function game_has_hm(_hm_id) {
+    if (!variable_global_exists("game")) { return false; }
+    var _keys = global.game.bag.key_items;
+    for (var _i = 0; _i < array_length(_keys); _i++) {
+        if (_keys[_i].id == _hm_id) { return true; }
+    }
+    return false;
+}
+
+function game_add_key_item(_id, _name, _desc_pt, _desc_en) {
+    if (!variable_global_exists("game")) { return false; }
+    var _keys = global.game.bag.key_items;
+    for (var _i = 0; _i < array_length(_keys); _i++) {
+        if (_keys[_i].id == _id) { return false; }
+    }
+    array_push(_keys, { id: _id, name: _name, qty: 1, desc: _desc_pt, desc_en: _desc_en });
+    return true;
+}
+
+function game_mark_pokedex_seen(_poke_id) {
+    if (!variable_global_exists("game")) {
+        return;
+    }
+    if (!variable_struct_exists(global.game, "pokedex_seen")) {
+        global.game.pokedex_seen = {};
+    }
+    variable_struct_set(global.game.pokedex_seen, string(floor(_poke_id)), true);
+}
+
+function game_is_pokedex_caught(_poke_id) {
+    if (!variable_global_exists("game") || !variable_struct_exists(global.game, "pokedex_caught")) {
+        return false;
+    }
+    var _k = string(floor(_poke_id));
+    return variable_struct_exists(global.game.pokedex_caught, _k) && variable_struct_get(global.game.pokedex_caught, _k);
+}
+
+function game_is_pokedex_seen(_poke_id) {
+    if (game_is_pokedex_caught(_poke_id)) {
+        return true;
+    }
+    if (!variable_global_exists("game") || !variable_struct_exists(global.game, "pokedex_seen")) {
+        return false;
+    }
+    var _k = string(floor(_poke_id));
+    return variable_struct_exists(global.game.pokedex_seen, _k) && variable_struct_get(global.game.pokedex_seen, _k);
+}
+
+function game_get_pokedex_seen_count() {
+    if (!variable_global_exists("game")) {
+        return 0;
+    }
+    var _total = 0;
+    for (var _id = 1; _id <= 151; _id++) {
+        if (game_is_pokedex_seen(_id)) {
+            _total += 1;
+        }
+    }
+    return _total;
 }
 
 function game_get_pokedex_count() {
@@ -584,6 +891,82 @@ function game_get_pokedex_count() {
         return 0;
     }
     return array_length(variable_struct_get_names(global.game.pokedex_caught));
+}
+
+function game_get_pokedex_meta(_poke_id) {
+    switch (_poke_id) {
+        case 1:   return { category: "SEED", ht: "2'04\"", wt: "15.2 lbs.", habitat: "grassland", desc_en: "There is a plant seed on its back right from the day this POKÉMON is born. The seed slowly grows larger.", desc_pt: "Há uma semente em suas costas desde o dia em que nasce. A semente cresce lentamente." };
+        case 2:   return { category: "SEED", ht: "3'03\"", wt: "28.7 lbs.", habitat: "grassland", desc_en: "There is a plant bulb on its back. When it absorbs nutrients, the bulb is said to blossom into a large flower.", desc_pt: "Há um bulbo em suas costas. Ao absorver nutrientes, dizem que floresce em uma grande flor." };
+        case 3:   return { category: "SEED", ht: "6'07\"", wt: "220.5 lbs.", habitat: "grassland", desc_en: "A bewitching aroma wafts from its flower. The fragrance becalms those engaged in a battle.", desc_pt: "Um aroma hipnotizante emana de sua flor, acalmando aqueles que estão em batalha." };
+        case 4:   return { category: "LIZARD", ht: "2'00\"", wt: "18.7 lbs.", habitat: "mountain", desc_en: "From the time it is born, a flame burns at the tip of its tail. Its life would end if the flame were to go out.", desc_pt: "Desde que nasce, uma chama queima na ponta de sua cauda. Sua vida acaba se a chama se apagar." };
+        case 5:   return { category: "FLAME", ht: "3'07\"", wt: "41.9 lbs.", habitat: "mountain", desc_en: "It lashes about with its tail to knock down its foe. It then tears up the fallen opponent with sharp claws.", desc_pt: "Golpeia com a cauda para derrubar o inimigo e depois o ataca com suas garras afiadas." };
+        case 6:   return { category: "FLAME", ht: "5'07\"", wt: "199.5 lbs.", habitat: "mountain", desc_en: "Its wings can carry this POKÉMON close to an altitude of 4,600 feet. It blows out fire at very high temperatures.", desc_pt: "Suas asas podem levá-lo a grandes altitudes. Cospe fogo em temperaturas altíssimas." };
+        case 7:   return { category: "TINY TURTLE", ht: "1'08\"", wt: "19.8 lbs.", habitat: "waters_edge", desc_en: "When it retracts its long neck into its shell, it squirts out water with vigorous force.", desc_pt: "Quando recolhe o pescoço no casco, esguicha água com uma força vigorosa." };
+        case 8:   return { category: "TURTLE", ht: "3'03\"", wt: "49.6 lbs.", habitat: "waters_edge", desc_en: "This POKÉMON is very popular as a pet. Its fur-covered tail is a symbol of its longevity.", desc_pt: "Muito popular como companheiro. Sua cauda peluda é um símbolo de sua longevidade." };
+        case 9:   return { category: "SHELLFISH", ht: "5'03\"", wt: "188.5 lbs.", habitat: "waters_edge", desc_en: "It crushes its foe under its heavy body to cause fainting. In a pinch, it will withdraw inside its shell.", desc_pt: "Esmaga o adversário com seu corpo pesado. Em perigo, recolhe-se dentro do casco." };
+        case 10:  return { category: "WORM", ht: "1'00\"", wt: "6.4 lbs.", habitat: "forest", desc_en: "It is covered with a green skin. When it grows, it sheds the skin, covers itself with silk, and becomes a cocoon.", desc_pt: "Coberto por pele verde. Ao crescer, troca de pele, envolve-se em seda e vira um casulo." };
+        case 11:  return { category: "COCOON", ht: "2'04\"", wt: "21.8 lbs.", habitat: "forest", desc_en: "Even though it is encased in a sturdy shell, the body inside is tender. It can't withstand a harsh attack.", desc_pt: "Embora protegido por uma casca dura, seu interior é macio e vulnerável a ataques fortes." };
+        case 12:  return { category: "BUTTERFLY", ht: "3'07\"", wt: "70.5 lbs.", habitat: "forest", desc_en: "The wings are protected by rain-repellent dust. As a result, this POKÉMON can fly about even in rain.", desc_pt: "Suas asas têm um pó impermeável que lhe permite voar livremente até debaixo de chuva." };
+        case 13:  return { category: "HAIRY BUG", ht: "1'00\"", wt: "7.1 lbs.", habitat: "forest", desc_en: "Often found in forests and grasslands. It has a sharp, toxic barb of around two inches on top of its head.", desc_pt: "Comum em florestas e campos. Possui um ferrão tóxico afiado no topo da cabeça." };
+        case 14:  return { category: "COCOON", ht: "2'00\"", wt: "22.0 lbs.", habitat: "forest", desc_en: "This POKÉMON is in a temporary stage while making its body. It is almost completely unable to move on its own.", desc_pt: "Está em um estágio temporário formando seu corpo e quase não consegue se mover sozinho." };
+        case 15:  return { category: "POISON BEE", ht: "3'03\"", wt: "65.0 lbs.", habitat: "forest", desc_en: "May appear in a swarm. Flies at violent speeds, all the while stabbing with the toxic stinger on its rear.", desc_pt: "Pode aparecer em enxames. Voa em alta velocidade atacando com seu ferrão venenoso." };
+        case 16:  return { category: "TINY BIRD", ht: "1'00\"", wt: "4.0 lbs.", habitat: "forest", desc_en: "Does not like to fight. It hides in tall grass and so on, foraging for food such as small bugs.", desc_pt: "Não gosta de brigar. Esconde-se na grama alta procurando pequenos insetos para comer." };
+        case 17:  return { category: "BIRD", ht: "3'07\"", wt: "66.1 lbs.", habitat: "forest", desc_en: "The claws on its feet are well developed. It can carry prey such as an EXEGGCUTE to its nest over 60 miles away.", desc_pt: "Suas garras são muito desenvolvidas, capazes de carregar presas por longas distâncias até o ninho." };
+        case 18:  return { category: "BIRD", ht: "4'11\"", wt: "87.1 lbs.", habitat: "forest", desc_en: "It spreads its gorgeous wings widely to intimidate enemies. It races through the skies at Mach-2 speed.", desc_pt: "Abre suas belas asas para intimidar inimigos e corta os céus a velocidades supersônicas." };
+        case 19:  return { category: "MOUSE", ht: "1'00\"", wt: "7.7 lbs.", habitat: "grassland", desc_en: "Its fangs are long and very sharp. They grow continuously, so it gnaws on hard things to whittle them down.", desc_pt: "Suas presas são longas e afiadas. Como crescem sem parar, rói objetos duros para desgastá-las." };
+        case 20:  return { category: "MOUSE", ht: "2'04\"", wt: "40.8 lbs.", habitat: "grassland", desc_en: "Its rear feet have three toes each. They are webbed, enabling it to swim across rivers.", desc_pt: "Suas patas traseiras possuem membranas que lhe permitem atravessar rios nadando." };
+        case 21:  return { category: "TINY BIRD", ht: "1'00\"", wt: "4.4 lbs.", habitat: "rough_terrain", desc_en: "Busily flits around here and there. Even if it is frail, it can be a tough foe that uses MIRROR MOVE.", desc_pt: "Voa agitadamente de um lado para o outro. Apesar de pequeno, pode ser um oponente feroz." };
+        case 22:  return { category: "BEAK", ht: "3'11\"", wt: "83.8 lbs.", habitat: "rough_terrain", desc_en: "Its huge and magnificent wings can keep it aloft in the sky. It can remain flying a whole day without landing.", desc_pt: "Suas enormes asas permitem que voe o dia inteiro sem precisar pousar." };
+        case 25:  return { category: "MOUSE", ht: "1'04\"", wt: "13.2 lbs.", habitat: "forest", desc_en: "It has small electric sacs on both its cheeks. If threatened, it looses electric charges from the sacs.", desc_pt: "Possui bolsas elétricas nas bochechas. Quando ameaçado, dispara descargas elétricas." };
+        case 26:  return { category: "MOUSE", ht: "2'07\"", wt: "66.1 lbs.", habitat: "forest", desc_en: "Its electric charges can reach even 100,000 volts. Careless contact can cause even an Indian elephant to faint.", desc_pt: "Suas descargas podem chegar a 100.000 volts, nocauteando até inimigos gigantes." };
+        case 29:  return { category: "POISON PIN", ht: "1'04\"", wt: "15.4 lbs.", habitat: "grassland", desc_en: "Though small, it must be treated with caution because of its powerfully toxic barbs. The female has smaller horns.", desc_pt: "Apesar de pequeno, seus espinhos venenosos exigem cuidado. A fêmea tem chifres menores." };
+        case 32:  return { category: "POISON PIN", ht: "1'08\"", wt: "19.8 lbs.", habitat: "grassland", desc_en: "Its large ears are flapped like wings when it is listening to distant sounds. It extends toxic barbs when angered.", desc_pt: "Move as orelhas grandes para ouvir sons distantes e ergue espinhos tóxicos quando irritado." };
+        case 56:  return { category: "PIG MONKEY", ht: "1'08\"", wt: "61.7 lbs.", habitat: "mountain", desc_en: "Light and agile on its feet, and ferocious in temperament. When angered, it flies into an uncontrollable frenzy.", desc_pt: "Leve, ágil e de temperamento feroz. Quando se irrita, entra em um frenesi incontrolável." };
+        case 57:  return { category: "PIG MONKEY", ht: "3'03\"", wt: "70.5 lbs.", habitat: "mountain", desc_en: "It is always outrageously furious. If it gives chase, it will tenaciously track the target no matter how far.", desc_pt: "Está sempre furioso. Quando persegue um alvo, não desiste não importa a distância." };
+        case 60:  return { category: "TADPOLE", ht: "2'00\"", wt: "27.3 lbs.", habitat: "waters_edge", desc_en: "Its slick black skin is thin and damp. A part of its internal organs can be seen through the skin as a spiral pattern.", desc_pt: "Sua pele lisa é fina e úmida, revelando uma espiral característica em sua barriga." };
+        case 74:  return { category: "ROCK", ht: "1'04\"", wt: "44.1 lbs.", habitat: "mountain", desc_en: "Its round form makes it easy to pick up. Some people have used them to hurl at each other in a snowball fight.", desc_pt: "Seu formato redondo faz com que se camufle facilmente entre pedras nas trilhas de montanha." };
+        case 75:  return { category: "ROCK", ht: "3'03\"", wt: "231.5 lbs.", habitat: "mountain", desc_en: "Be careful while hiking on mountain trails. GRAVELER may come rolling down the path without slowing.", desc_pt: "Cuidado em trilhas de montanha: ele rola ladeira abaixo sem reduzir a velocidade." };
+        case 76:  return { category: "MEGATON", ht: "4'07\"", wt: "661.4 lbs.", habitat: "mountain", desc_en: "It is enclosed in a hard shell that is as rugged as slabs of rock. It sheds skin once a year to grow larger.", desc_pt: "Protegido por uma couraça tão dura quanto rocha. Troca de casca uma vez por ano." };
+        case 95:  return { category: "ROCK SNAKE", ht: "28'10\"", wt: "463.0 lbs.", habitat: "cave", desc_en: "It usually lives underground. It searches for food while boring its way through the ground at 50 miles per hour.", desc_pt: "Vive no subsolo, cavando túneis pela terra em alta velocidade à procura de alimento." };
+        case 118: return { category: "GOLDFISH", ht: "2'00\"", wt: "33.1 lbs.", habitat: "waters_edge", desc_en: "Its dorsal and pectoral fins are strongly developed like muscles. It can swim at a speed of five knots.", desc_pt: "Suas nadadeiras são muito musculosas, permitindo que nade com elegância e força." };
+        case 129: return { category: "FISH", ht: "2'11\"", wt: "22.0 lbs.", habitat: "waters_edge", desc_en: "It is virtually worthless in terms of both power and speed. It is the most weak and pathetic POKÉMON in the world.", desc_pt: "Praticamente sem força ou velocidade, é conhecido como o POKÉMON mais fraco de todos." };
+        case 130: return { category: "ATROCIOUS", ht: "21'04\"", wt: "518.1 lbs.", habitat: "waters_edge", desc_en: "It has an extremely aggressive nature. The HYPER BEAM it shoots from its mouth totally incinerates all targets.", desc_pt: "Tem uma natureza extremamente agressiva e dispara raios devastadores pela boca." };
+        default: {
+            var _en = get_pokemon_data(_poke_id);
+            var _t0 = (!is_undefined(_en) && array_length(_en.types) > 0) ? _en.types[0] : "normal";
+            var _hab = "grassland";
+            if (_t0 == "water" || _t0 == "ice") { _hab = (_poke_id >= 72 && _poke_id <= 131 && _poke_id != 129) ? "sea" : "waters_edge"; }
+            else if (_t0 == "bug" || _t0 == "grass") { _hab = "forest"; }
+            else if (_t0 == "rock" || _t0 == "ground" || _t0 == "ghost") { _hab = "cave"; }
+            else if (_t0 == "fire" || _t0 == "fighting") { _hab = "mountain"; }
+            else if (_t0 == "psychic" || _t0 == "electric" || _t0 == "steel") { _hab = "urban"; }
+            else if (_t0 == "dragon" || _poke_id >= 144) { _hab = "rare"; }
+            var _nm = is_undefined(_en) ? "POKÉMON" : string_upper(_en.name);
+            return {
+                category: string_upper(_t0),
+                ht: "3'03\"",
+                wt: "55.0 lbs.",
+                habitat: _hab,
+                desc_en: _nm + " is a " + string_upper(_t0) + "-type POKÉMON native to the KANTO region.",
+                desc_pt: _nm + " é um POKÉMON do tipo " + ui_type_label_pt(_t0) + " nativo da região de KANTO."
+            };
+        }
+    }
+}
+
+function game_get_pokedex_habitat_ids(_habitat_key) {
+    var _out = [];
+    for (var _id = 1; _id <= 151; _id++) {
+        if (_habitat_key == "kanto") {
+            array_push(_out, _id);
+        } else {
+            var _meta = game_get_pokedex_meta(_id);
+            if (_meta.habitat == _habitat_key) {
+                array_push(_out, _id);
+            }
+        }
+    }
+    return _out;
 }
 
 function game_get_play_time_string() {
@@ -605,6 +988,8 @@ function game_set_starter(_poke_id) {
     global.game.team = [_starter];
     global.game.box = [];
     global.game.pc_boxes = game_init_pc_boxes();
+    global.game.pokedex_seen = {};
+    variable_struct_set(global.game.pokedex_seen, string(_poke_id), true);
     global.game.pokedex_caught = {};
     variable_struct_set(global.game.pokedex_caught, string(_poke_id), true);
     global.game.money = 500;
@@ -621,6 +1006,7 @@ function game_set_starter(_poke_id) {
     global.game.collected_items = {};
     global.game.discovered_cities = { pallet_town: true };
     global.game.last_pokecenter = "moms_house";
+    game_save_to_disk();
 }
 
 function game_heal_team() {
@@ -659,6 +1045,7 @@ function game_add_captured_pokemon(_poke_id, _level, _met_loc, _current_hp, _is_
     if (!is_undefined(_current_hp)) {
         _unit.hp = clamp(floor(_current_hp), 1, _unit.max_hp);
     }
+    game_mark_pokedex_seen(_poke_id);
     variable_struct_set(global.game.pokedex_caught, string(_poke_id), true);
     if (array_length(global.game.team) < 6) {
         array_push(global.game.team, _unit);
@@ -722,6 +1109,8 @@ function game_get_last_pokecenter_name() {
     switch (global.game.last_pokecenter) {
         case "viridian_city": return "Centro Pokémon de Viridian";
         case "pewter_city": return "Centro Pokémon de Pewter";
+        case "mt_moon_center": return "Centro Pokémon do Mt. Moon";
+        case "cerulean_city": return "Centro Pokémon de Cerulean";
         default: return "Casa da Mãe (Pallet)";
     }
 }
@@ -745,7 +1134,7 @@ function game_enter_area(_area_id) {
         room_goto(rm_moms_house);
         return;
     }
-    if (_area_id == "viridian_city" || _area_id == "pewter_city") {
+    if (_area_id == "viridian_city" || _area_id == "pewter_city" || _area_id == "mt_moon_center" || _area_id == "cerulean_city") {
         global.game.route_reverse = false;
         global.game.current_city = _area_id;
         global.game.last_pokecenter = _area_id;
@@ -784,12 +1173,13 @@ function game_complete_area(_area_id) {
         game_unlock_city("viridian_city");
         game_unlock_area("viridian_city");
     }
+    game_save_to_disk();
 }
 
 function game_return_to_nearest_heal() {
     game_heal_team();
     global.menu_open = false;
-    if (global.game.last_pokecenter == "viridian_city" || global.game.last_pokecenter == "pewter_city") {
+    if (global.game.last_pokecenter == "viridian_city" || global.game.last_pokecenter == "pewter_city" || global.game.last_pokecenter == "mt_moon_center" || global.game.last_pokecenter == "cerulean_city") {
         global.game.current_city = global.game.last_pokecenter;
         if (room == rm_viridian_center) {
             room_restart();
@@ -814,14 +1204,273 @@ function game_can_open_menu() {
     return false;
 }
 
+function _save_flags_to_csv(_struct) {
+    if (!is_struct(_struct)) { return ""; }
+    var _names = variable_struct_get_names(_struct);
+    var _out = "";
+    for (var _i = 0; _i < array_length(_names); _i++) {
+        if (variable_struct_get(_struct, _names[_i])) {
+            if (_out != "") { _out += ","; }
+            _out += _names[_i];
+        }
+    }
+    return _out;
+}
+
+function _load_flags_from_csv(_csv) {
+    var _st = {};
+    if (!is_string(_csv) || string_length(_csv) == 0) { return _st; }
+    var _cur = "";
+    var _len = string_length(_csv);
+    for (var _i = 1; _i <= _len; _i++) {
+        var _ch = string_char_at(_csv, _i);
+        if (_ch == ",") {
+            if (_cur != "") { variable_struct_set(_st, _cur, true); }
+            _cur = "";
+        } else {
+            _cur += _ch;
+        }
+    }
+    if (_cur != "") { variable_struct_set(_st, _cur, true); }
+    return _st;
+}
+
+function _save_unit_ini(_sec, _pre, _u) {
+    ini_write_real(_sec, _pre + "id", _u.id);
+    ini_write_real(_sec, _pre + "lvl", _u.level);
+    ini_write_real(_sec, _pre + "hp", _u.hp);
+    ini_write_real(_sec, _pre + "xp", _u.xp);
+    ini_write_real(_sec, _pre + "sh", (variable_struct_exists(_u, "is_shiny") && _u.is_shiny) ? 1 : 0);
+    ini_write_string(_sec, _pre + "gen", _u.gender);
+    ini_write_string(_sec, _pre + "nat", _u.nature);
+    ini_write_string(_sec, _pre + "met", _u.met_location);
+    ini_write_real(_sec, _pre + "mlvl", _u.met_level);
+    if (array_length(_u.moves) > 0) {
+        var _m0 = _u.moves[0];
+        ini_write_string(_sec, _pre + "mn", _m0.name);
+        ini_write_string(_sec, _pre + "mt", _m0.type);
+        ini_write_real(_sec, _pre + "mp", _m0.power);
+        ini_write_real(_sec, _pre + "mpp", _m0.max_pp);
+    }
+}
+
+function _load_unit_ini(_sec, _pre) {
+    var _id = ini_read_real(_sec, _pre + "id", 0);
+    if (_id <= 0) { return undefined; }
+    var _lvl = max(1, floor(ini_read_real(_sec, _pre + "lvl", 5)));
+    var _sh = (ini_read_real(_sec, _pre + "sh", 0) == 1);
+    var _met = ini_read_string(_sec, _pre + "met", "PALLET TOWN");
+    var _u = game_create_unit_from_pokedex(_id, _lvl, _met, _sh);
+    _u.hp = clamp(floor(ini_read_real(_sec, _pre + "hp", _u.max_hp)), 0, _u.max_hp);
+    _u.xp = max(_u.xp_prev, floor(ini_read_real(_sec, _pre + "xp", _u.xp)));
+    _u.gender = ini_read_string(_sec, _pre + "gen", _u.gender);
+    _u.nature = ini_read_string(_sec, _pre + "nat", _u.nature);
+    _u.met_level = floor(ini_read_real(_sec, _pre + "mlvl", _lvl));
+    var _mn = ini_read_string(_sec, _pre + "mn", "");
+    if (_mn != "") {
+        var _mpp = floor(ini_read_real(_sec, _pre + "mpp", 25));
+        _u.moves = [{
+            name: _mn,
+            type: ini_read_string(_sec, _pre + "mt", "normal"),
+            power: floor(ini_read_real(_sec, _pre + "mp", 40)),
+            pp: _mpp,
+            max_pp: _mpp
+        }];
+    }
+    return _u;
+}
+
 function game_save_to_disk() {
     if (!variable_global_exists("game")) {
         return false;
     }
-    var _json = json_stringify(global.game);
-    var _buf = buffer_create(string_byte_length(_json) + 1, buffer_fixed, 1);
-    buffer_write(_buf, buffer_string, _json);
-    buffer_save(_buf, "pokemon_rtd_save.json");
-    buffer_delete(_buf);
-    return true;
+    var _g = global.game;
+    if (array_length(_g.team) <= 0) {
+        return false;
+    }
+    try {
+        ini_open("pokemon_rtd_save.ini");
+        ini_write_real("meta", "version", 1);
+    ini_write_string("meta", "last_pokecenter", _g.last_pokecenter);
+    ini_write_string("meta", "current_city", _g.current_city);
+    ini_write_real("meta", "starter_id", _g.starter_id);
+    ini_write_real("meta", "money", _g.money);
+    ini_write_real("meta", "badges", _g.badges);
+    ini_write_real("meta", "play_frames", _g.play_frames);
+    ini_write_string("meta", "language", _g.language);
+    ini_write_real("meta", "sfx_volume", _g.sfx_volume);
+    ini_write_real("meta", "bgm_volume", _g.bgm_volume);
+    ini_write_real("meta", "battle_speed", _g.battle_speed);
+
+    // Team
+    var _tlen = array_length(_g.team);
+    ini_write_real("team", "count", _tlen);
+    for (var _i = 0; _i < _tlen; _i++) {
+        _save_unit_ini("team", "u" + string(_i) + "_", _g.team[_i]);
+    }
+
+    // PC Boxes
+    game_pc_ensure_boxes();
+    var _pc_count = 0;
+    for (var _b = 0; _b < array_length(_g.pc_boxes); _b++) {
+        var _slots = _g.pc_boxes[_b];
+        for (var _s = 0; _s < 30; _s++) {
+            if (!is_undefined(_slots[_s])) {
+                ini_write_real("pc", "p" + string(_pc_count) + "_b", _b);
+                ini_write_real("pc", "p" + string(_pc_count) + "_s", _s);
+                _save_unit_ini("pc", "p" + string(_pc_count) + "_", _slots[_s]);
+                _pc_count += 1;
+            }
+        }
+    }
+    ini_write_real("pc", "count", _pc_count);
+
+    // Bag
+    var _items = _g.bag.items;
+    ini_write_real("bag", "items_n", array_length(_items));
+    for (var _ii = 0; _ii < array_length(_items); _ii++) {
+        ini_write_string("bag", "it" + string(_ii) + "_id", _items[_ii].id);
+        ini_write_real("bag", "it" + string(_ii) + "_q", _items[_ii].qty);
+    }
+    var _balls = _g.bag.pokeballs;
+    ini_write_real("bag", "balls_n", array_length(_balls));
+    for (var _bi = 0; _bi < array_length(_balls); _bi++) {
+        ini_write_string("bag", "pb" + string(_bi) + "_id", _balls[_bi].id);
+        ini_write_real("bag", "pb" + string(_bi) + "_q", _balls[_bi].qty);
+    }
+    var _tms = _g.bag.tms;
+    ini_write_real("bag", "tms_n", array_length(_tms));
+    for (var _ti = 0; _ti < array_length(_tms); _ti++) {
+        ini_write_string("bag", "tm" + string(_ti) + "_id", _tms[_ti].id);
+        ini_write_real("bag", "tm" + string(_ti) + "_q", _tms[_ti].qty);
+    }
+    var _keys = _g.bag.key_items;
+    ini_write_real("bag", "keys_n", array_length(_keys));
+    for (var _ki = 0; _ki < array_length(_keys); _ki++) {
+        ini_write_string("bag", "ki" + string(_ki) + "_id", _keys[_ki].id);
+    }
+
+    // Flags & Pokédex
+    ini_write_string("flags", "pokedex_seen", _save_flags_to_csv(_g.pokedex_seen));
+    ini_write_string("flags", "pokedex_caught", _save_flags_to_csv(_g.pokedex_caught));
+    ini_write_string("flags", "unlocked_areas", _save_flags_to_csv(_g.unlocked_areas));
+    ini_write_string("flags", "completed_areas", _save_flags_to_csv(_g.completed_areas));
+    ini_write_string("flags", "route_trainers_cleared", _save_flags_to_csv(_g.route_trainers_cleared));
+    ini_write_string("flags", "collected_items", _save_flags_to_csv(_g.collected_items));
+    ini_write_string("flags", "discovered_cities", _save_flags_to_csv(_g.discovered_cities));
+
+        ini_close();
+        return true;
+    } catch (_e) {
+        return false;
+    }
+}
+
+function game_has_save() {
+    try {
+        ini_open("pokemon_rtd_save.ini");
+        var _ver = ini_read_real("meta", "version", 0);
+        var _tc = ini_read_real("team", "count", 0);
+        ini_close();
+        return (_ver >= 1 && _tc > 0);
+    } catch (_e) {
+        return false;
+    }
+}
+
+function game_load_from_disk() {
+    if (!game_has_save()) {
+        return false;
+    }
+    game_state_init();
+    var _g = global.game;
+
+    try {
+        ini_open("pokemon_rtd_save.ini");
+        _g.last_pokecenter = ini_read_string("meta", "last_pokecenter", "moms_house");
+    _g.current_city = ini_read_string("meta", "current_city", _g.last_pokecenter);
+    _g.starter_id = floor(ini_read_real("meta", "starter_id", 1));
+    _g.money = floor(ini_read_real("meta", "money", 500));
+    _g.badges = floor(ini_read_real("meta", "badges", 0));
+    _g.play_frames = floor(ini_read_real("meta", "play_frames", 0));
+    _g.language = ini_read_string("meta", "language", "PT");
+    _g.sfx_volume = floor(ini_read_real("meta", "sfx_volume", 100));
+    _g.bgm_volume = floor(ini_read_real("meta", "bgm_volume", 100));
+    _g.battle_speed = clamp(floor(ini_read_real("meta", "battle_speed", 1)), 1, 3);
+
+    // Team
+    _g.team = [];
+    var _tlen = clamp(floor(ini_read_real("team", "count", 0)), 0, 6);
+    for (var _i = 0; _i < _tlen; _i++) {
+        var _u = _load_unit_ini("team", "u" + string(_i) + "_");
+        if (!is_undefined(_u)) {
+            array_push(_g.team, _u);
+        }
+    }
+
+    // PC Boxes
+    _g.pc_boxes = game_init_pc_boxes();
+    var _pc_n = max(0, floor(ini_read_real("pc", "count", 0)));
+    for (var _p = 0; _p < _pc_n; _p++) {
+        var _pb = clamp(floor(ini_read_real("pc", "p" + string(_p) + "_b", 0)), 0, 3);
+        var _ps = clamp(floor(ini_read_real("pc", "p" + string(_p) + "_s", 0)), 0, 29);
+        var _pu = _load_unit_ini("pc", "p" + string(_p) + "_");
+        if (!is_undefined(_pu)) {
+            _g.pc_boxes[_pb][_ps] = _pu;
+        }
+    }
+
+    // Bag
+    _g.bag = { items: [], key_items: [], pokeballs: [], tms: [] };
+    var _in = max(0, floor(ini_read_real("bag", "items_n", 0)));
+    for (var _ii = 0; _ii < _in; _ii++) {
+        var _iid = ini_read_string("bag", "it" + string(_ii) + "_id", "");
+        var _iq = floor(ini_read_real("bag", "it" + string(_ii) + "_q", 0));
+        if (_iid != "" && _iq > 0) { game_add_bag_item("items", _iid, _iq); }
+    }
+    var _bn = max(0, floor(ini_read_real("bag", "balls_n", 0)));
+    for (var _bi = 0; _bi < _bn; _bi++) {
+        var _bid = ini_read_string("bag", "pb" + string(_bi) + "_id", "");
+        var _bq = floor(ini_read_real("bag", "pb" + string(_bi) + "_q", 0));
+        if (_bid != "") { game_add_bag_item("pokeballs", _bid, _bq); }
+    }
+    if (array_length(_g.bag.pokeballs) == 0) {
+        game_add_bag_item("pokeballs", "poke_ball", 0);
+    }
+    var _tn = max(0, floor(ini_read_real("bag", "tms_n", 0)));
+    for (var _ti = 0; _ti < _tn; _ti++) {
+        var _tid = ini_read_string("bag", "tm" + string(_ti) + "_id", "");
+        var _tq = floor(ini_read_real("bag", "tm" + string(_ti) + "_q", 0));
+        if (_tid == "tm_rock" && _tq > 0) {
+            game_add_tm("tm_rock", "TM39 ROCK TOMB", "ROCK TOMB", "rock", 50, 15, "Ensina ROCK TOMB.", "Teaches ROCK TOMB.");
+        } else if (_tid == "tm_water" && _tq > 0) {
+            game_add_tm("tm_water", "TM03 WATER PULSE", "WATER PULSE", "water", 60, 20, "Ensina WATER PULSE.", "Teaches WATER PULSE.");
+        }
+    }
+    var _kn = max(0, floor(ini_read_real("bag", "keys_n", 0)));
+    for (var _ki = 0; _ki < _kn; _ki++) {
+        var _kid = ini_read_string("bag", "ki" + string(_ki) + "_id", "");
+        if (_kid == "old_rod") {
+            game_add_key_item("old_rod", "OLD ROD", "Permite pescar em lagos.", "Lets you fish in ponds.");
+        } else if (_kid == "ss_ticket") {
+            game_add_key_item("ss_ticket", "S.S. TICKET", "Bilhete para o navio S.S. Anne.", "Ticket for the S.S. Anne.");
+        } else if (_kid == "hm01_cut") {
+            game_add_key_item("hm01_cut", "HM01 CUT", "Permite cortar arbustos no mapa.", "Lets you cut bushes on routes.");
+        }
+    }
+
+    // Flags & Pokédex
+    _g.pokedex_seen = _load_flags_from_csv(ini_read_string("flags", "pokedex_seen", ""));
+    _g.pokedex_caught = _load_flags_from_csv(ini_read_string("flags", "pokedex_caught", ""));
+    _g.unlocked_areas = _load_flags_from_csv(ini_read_string("flags", "unlocked_areas", "route_01_p1"));
+    _g.completed_areas = _load_flags_from_csv(ini_read_string("flags", "completed_areas", ""));
+    _g.route_trainers_cleared = _load_flags_from_csv(ini_read_string("flags", "route_trainers_cleared", ""));
+    _g.collected_items = _load_flags_from_csv(ini_read_string("flags", "collected_items", ""));
+    _g.discovered_cities = _load_flags_from_csv(ini_read_string("flags", "discovered_cities", "pallet_town"));
+
+        ini_close();
+        return (array_length(_g.team) > 0);
+    } catch (_e) {
+        return false;
+    }
 }

@@ -138,8 +138,8 @@
   "swatchColours": null,
   "swfPrecision": 2.525,
   "textureGroupId": {
-    "name": "tg_world",
-    "path": "texturegroups/tg_world"
+    "name": "Default",
+    "path": "texturegroups/Default"
   },
   "type": 0,
   "VTile": false,

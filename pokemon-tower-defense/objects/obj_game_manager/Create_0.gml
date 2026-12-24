@@ -19,3 +19,8 @@ game_state_init();
 if (!instance_exists(obj_pause_menu)) {
     instance_create_depth(0, 0, -1000, obj_pause_menu);
 }
+
+// Auto-load save on game start/restart and resume at the last visited Pokémon Center!
+if (game_load_from_disk()) {
+    game_return_to_nearest_heal();
+}

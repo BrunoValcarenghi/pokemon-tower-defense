@@ -17,12 +17,15 @@ vcx = vx + (vw * 0.5);
 
 city_id = variable_struct_exists(global.game, "current_city") ? global.game.current_city : "viridian_city";
 is_pewter = (city_id == "pewter_city");
-city_short = is_pewter ? "PEWTER" : "VIRIDIAN";
-city_header_pt = is_pewter ? "PEWTER CITY - CENTRO POKÉMON" : "VIRIDIAN CITY - CENTRO POKÉMON";
-city_header_en = is_pewter ? "PEWTER CITY - POKÉMON CENTER" : "VIRIDIAN CITY - POKÉMON CENTER";
+is_mt_moon = (city_id == "mt_moon_center");
+is_cerulean = (city_id == "cerulean_city");
+city_short = is_cerulean ? "CERULEAN" : (is_mt_moon ? "MT. MOON" : (is_pewter ? "PEWTER" : "VIRIDIAN"));
+city_header_pt = is_cerulean ? "CERULEAN CITY - CENTRO POKÉMON" : (is_mt_moon ? "MT. MOON - CENTRO POKÉMON" : (is_pewter ? "PEWTER CITY - CENTRO POKÉMON" : "VIRIDIAN CITY - CENTRO POKÉMON"));
+city_header_en = is_cerulean ? "CERULEAN CITY - POKÉMON CENTER" : (is_mt_moon ? "MT. MOON - POKÉMON CENTER" : (is_pewter ? "PEWTER CITY - POKÉMON CENTER" : "VIRIDIAN CITY - POKÉMON CENTER"));
 
 global.game.last_pokecenter = city_id;
 game_heal_team();
+game_save_to_disk();
 sfx_play(snd_heal);
 
 anim_time = 0;
@@ -34,6 +37,8 @@ hub_sel = 0;
 path_sel = 0;
 mart_sel = 0;
 talk_sel = 0;
+magikarp_confirm_sel = 0;
+magikarp_npc_ref = undefined;
 
 // PC Storage Box state
 pc_box = 0;
@@ -51,9 +56,13 @@ pc_release_confirm = false;
 pc_release_sel = 1; // default NO for safety!
 
 dialog_speaker = ui_tr("JOY:", "JOY:");
-dialog_text = is_pewter
-    ? ui_tr("Equipe curada em Pewter!", "Team healed in Pewter!")
-    : ui_tr("Equipe curada em Viridian!", "Team healed in Viridian!");
+dialog_text = is_cerulean
+    ? ui_tr("Equipe curada em Cerulean!", "Team healed in Cerulean!")
+    : (is_mt_moon
+        ? ui_tr("Equipe curada antes do Mt. Moon!", "Team healed before Mt. Moon!")
+        : (is_pewter
+            ? ui_tr("Equipe curada em Pewter!", "Team healed in Pewter!")
+            : ui_tr("Equipe curada em Viridian!", "Team healed in Viridian!")));
 status_msg = "";
 status_timer = 0;
 
@@ -65,7 +74,22 @@ hub_options = [
     { label_pt: "MENU",      label_en: "MENU",      action: "MENU" }
 ];
 
-if (is_pewter) {
+if (is_cerulean) {
+    path_options = [
+        { label_pt: "GINÁSIO CERULEAN", label_en: "CERULEAN GYM",   action: "cerulean_gym" },
+        { label_pt: "ROTA 24 (PONTE)",  label_en: "ROUTE 24",       action: "route_24" },
+        { label_pt: "ROTA 5",           label_en: "ROUTE 5",        action: "route_05" },
+        { label_pt: "ROTA 9 (CUT)",     label_en: "ROUTE 9 (CUT)",  action: "route_09" },
+        { label_pt: "ROTA 4 (VOLTA)",   label_en: "ROUTE 4 (BACK)", action: "route_04_back" },
+        { label_pt: "VOLTAR",           label_en: "BACK",           action: "BACK" }
+    ];
+} else if (is_mt_moon) {
+    path_options = [
+        { label_pt: "MT. MOON",         label_en: "MT. MOON",       action: "mt_moon_enter" },
+        { label_pt: "ROTA 3 (VOLTAR)",  label_en: "ROUTE 3 (BACK)", action: "route_03_back" },
+        { label_pt: "VOLTAR",           label_en: "BACK",           action: "BACK" }
+    ];
+} else if (is_pewter) {
     path_options = [
         { label_pt: "GINÁSIO PEWTER", label_en: "PEWTER GYM",    action: "pewter_gym" },
         { label_pt: "ROTA 3",         label_en: "ROUTE 3",       action: "route_03" },
@@ -81,18 +105,69 @@ if (is_pewter) {
     ];
 }
 
-mart_items = [
-    { id: "poke_ball",    pocket: "pokeballs", name: "POKÉ BALL",    price: 200,  desc_pt: "Captura selvagens.",   desc_en: "Catches wild POKÉMON." },
-    { id: "great_ball",   pocket: "pokeballs", name: "GREAT BALL",   price: 600,  desc_pt: "Taxa de captura 1.5x.", desc_en: "1.5x catch rate." },
-    { id: "potion",       pocket: "items",     name: "POTION",       price: 300,  desc_pt: "Restaura 20 HP.",      desc_en: "Restores 20 HP." },
-    { id: "super_potion", pocket: "items",     name: "SUPER POTION", price: 700,  desc_pt: "Restaura 50 HP.",      desc_en: "Restores 50 HP." },
-    { id: "revive",       pocket: "items",     name: "REVIVE",       price: 1500, desc_pt: "Revive com 50% HP.",   desc_en: "Revives with 50% HP." },
-    { id: "repel",        pocket: "items",     name: "REPEL",        price: 350,  desc_pt: "Evita selvagens.",     desc_en: "Repels wild POKÉMON." }
-];
+if (is_cerulean) {
+    // Cerulean City Poké Mart: unlocks Super Potion, Great Ball & Revive!
+    mart_items = [
+        { id: "poke_ball",    pocket: "pokeballs", name: "POKÉ BALL",    price: 200,  desc_pt: "Captura selvagens.",   desc_en: "Catches wild POKÉMON." },
+        { id: "great_ball",   pocket: "pokeballs", name: "GREAT BALL",   price: 600,  desc_pt: "Taxa de captura 1.5x.", desc_en: "1.5x catch rate." },
+        { id: "potion",       pocket: "items",     name: "POTION",       price: 300,  desc_pt: "Restaura 20 HP.",      desc_en: "Restores 20 HP." },
+        { id: "super_potion", pocket: "items",     name: "SUPER POTION", price: 700,  desc_pt: "Restaura 50 HP.",      desc_en: "Restores 50 HP." },
+        { id: "repel",        pocket: "items",     name: "REPEL",        price: 350,  desc_pt: "Evita selvagens.",     desc_en: "Repels wild POKÉMON." },
+        { id: "revive",       pocket: "items",     name: "REVIVE",       price: 1500, desc_pt: "Revive com 50% HP.",   desc_en: "Revives with 50% HP." }
+    ];
+} else if (is_pewter || is_mt_moon) {
+    // Pewter City & Mt. Moon Center: unlocks Repel (authentic FireRed progression!)
+    mart_items = [
+        { id: "poke_ball",    pocket: "pokeballs", name: "POKÉ BALL",    price: 200,  desc_pt: "Captura selvagens.",   desc_en: "Catches wild POKÉMON." },
+        { id: "potion",       pocket: "items",     name: "POTION",       price: 300,  desc_pt: "Restaura 20 HP.",      desc_en: "Restores 20 HP." },
+        { id: "repel",        pocket: "items",     name: "REPEL",        price: 350,  desc_pt: "Evita selvagens.",     desc_en: "Repels wild POKÉMON." }
+    ];
+} else {
+    // Viridian City Poké Mart: authentic FireRed early-game stock (Poké Ball + Potion)
+    mart_items = [
+        { id: "poke_ball",    pocket: "pokeballs", name: "POKÉ BALL",    price: 200,  desc_pt: "Captura selvagens.",   desc_en: "Catches wild POKÉMON." },
+        { id: "potion",       pocket: "items",     name: "POTION",       price: 300,  desc_pt: "Restaura 20 HP.",      desc_en: "Restores 20 HP." }
+    ];
+}
 
 red_pos = { x: vx + 240, y: 188 };
 
-if (is_pewter) {
+if (is_mt_moon) {
+    npcs = [
+        {
+            id: "nurse", name_pt: "JOY:", name_en: "JOY:",
+            sprite: spr_npc_nurse_2x, x: vx + 240, y: 106, kind: "heal",
+            msg_pt: "Seus POKÉMON foram curados!", msg_en: "Your POKÉMON are fully healed!"
+        },
+        {
+            id: "magikarp_seller", name_pt: "VENDEDOR:", name_en: "SALESMAN:",
+            sprite: spr_npc_gentleman_2x, x: vx + 368, y: 172, kind: "buy_magikarp",
+            flag: "mtm_magikarp_bought", price: 500,
+            msg_pt: "Sem reembolso, garoto! Cuide bem do seu MAGIKARP!",
+            msg_en: "No refunds, kid! Take good care of that MAGIKARP!"
+        },
+        {
+            id: "boy", name_pt: "GAROTO:", name_en: "BOY:",
+            sprite: spr_npc_boy_2x, x: vx + 144, y: 234, kind: "flavor",
+            msg_pt: "Dizem que a Equipe Rocket está procurando fósseis no Mt. Moon!",
+            msg_en: "I heard Team Rocket is searching for fossils inside Mt. Moon!"
+        }
+    ];
+} else if (is_cerulean) {
+    npcs = [
+        {
+            id: "nurse", name_pt: "JOY:", name_en: "JOY:",
+            sprite: spr_npc_nurse_2x, x: vx + 240, y: 106, kind: "heal",
+            msg_pt: "Seus POKÉMON foram curados!", msg_en: "Your POKÉMON are fully healed!"
+        },
+        {
+            id: "boy", name_pt: "GAROTO:", name_en: "BOY:",
+            sprite: spr_npc_boy_2x, x: vx + 144, y: 234, kind: "flavor",
+            msg_pt: "Bem-vindo a Cerulean City! A líder MISTY usa POKÉMON de Água.",
+            msg_en: "Welcome to Cerulean City! Leader MISTY uses Water POKÉMON."
+        }
+    ];
+} else if (is_pewter) {
     npcs = [
         {
             id: "nurse", name_pt: "JOY:", name_en: "JOY:",
@@ -272,6 +347,17 @@ talk_to_npc = function(_npc) {
         } else {
             sfx_play(snd_cursor);
             dialog_text = ui_tr(_npc.msg_pt, _npc.msg_en);
+        }
+    } else if (_npc.kind == "buy_magikarp") {
+        if (game_is_item_collected(_npc.flag)) {
+            sfx_play(snd_cursor);
+            dialog_text = ui_tr(_npc.msg_pt, _npc.msg_en);
+        } else {
+            sfx_play(snd_cursor);
+            magikarp_npc_ref = _npc;
+            magikarp_confirm_sel = 0;
+            dialog_text = ui_tr("Tenho um MAGIKARP raro por só $500! Quer comprar?", "I have a rare MAGIKARP for just $500! Want to buy it?");
+            ui_mode = "BUY_MAGIKARP";
         }
     } else {
         sfx_play(snd_cursor);

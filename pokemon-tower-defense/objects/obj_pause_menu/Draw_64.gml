@@ -40,6 +40,264 @@ if (menu_state == "START") {
     exit;
 }
 
+// 1B. AUTHENTIC FIRERED POKÉDEX (TABLE OF CONTENTS / POKÉMON LIST / ENTRY DETAIL)
+if (menu_state == "POKEDEX_TOC" || menu_state == "POKEDEX_LIST" || menu_state == "POKEDEX_ENTRY") {
+    var _dex_green = make_color_rgb(156, 198, 46);
+    var _dex_green_dark = make_color_rgb(112, 148, 28);
+    var _dex_hdr_sh = make_color_rgb(84, 112, 24);
+    var _dex_bg = make_color_rgb(248, 248, 248);
+    var _dex_stripe = make_color_rgb(236, 240, 244);
+    var _dex_ink = make_color_rgb(40, 44, 52);
+    var _dex_ink_sh = make_color_rgb(212, 214, 218);
+    var _dex_red = make_color_rgb(228, 72, 40);
+    var _dex_red_sh = make_color_rgb(244, 184, 168);
+    var _dex_orange = make_color_rgb(236, 84, 32);
+
+    // Light horizontal-striped FireRed LCD background
+    draw_set_color(_dex_bg);
+    draw_rectangle(vx, 0, 640, 360, false);
+    draw_set_color(_dex_stripe);
+    for (var _sy = 34; _sy < 324; _sy += 4) {
+        draw_rectangle(vx, _sy, 640, _sy + 1, false);
+    }
+
+    // Top lime-green bar
+    draw_set_color(_dex_green);
+    draw_rectangle(vx, 0, 640, 32, false);
+    draw_set_color(_dex_green_dark);
+    draw_rectangle(vx, 32, 640, 34, false);
+
+    // Bottom lime-green bar
+    draw_set_color(_dex_green_dark);
+    draw_rectangle(vx, 324, 640, 326, false);
+    draw_set_color(_dex_green);
+    draw_rectangle(vx, 326, 640, 360, false);
+
+    // SCREEN A: TABLE OF CONTENTS
+    if (menu_state == "POKEDEX_TOC") {
+        ui_use_gba_font_2x();
+        draw_set_halign(fa_center);
+        ui_draw_text_shadow_2x(vcx, 4, ui_tr("POKÉDEX   ÍNDICE", "POKÉDEX   TABLE OF CONTENTS"), c_white, _dex_hdr_sh);
+        draw_set_halign(fa_left);
+
+        // Section 1: POKÉMON LIST
+        ui_draw_text_shadow_2x(vx + 16, 42, ui_tr("LISTA POKÉMON", "POKÉMON LIST"), _dex_red, _dex_red_sh);
+        if (dex_toc_sel == 0) {
+            draw_set_color(_dex_ink);
+            draw_triangle(vx + 22, 74, vx + 22, 92, vx + 33, 83, false);
+        }
+        ui_draw_text_shadow_2x(vx + 38, 70, ui_tr(dex_toc_items[0].label_pt, dex_toc_items[0].label_en), _dex_ink, _dex_ink_sh);
+
+        // Section 2: POKÉMON HABITATS
+        ui_draw_text_shadow_2x(vx + 16, 118, ui_tr("HABITATS POKÉMON", "POKÉMON HABITATS"), _dex_red, _dex_red_sh);
+        for (var _hi = 0; _hi < 5; _hi++) {
+            var _idx = 1 + dex_toc_hab_scroll + _hi;
+            if (_idx >= array_length(dex_toc_items)) { break; }
+            var _hy = 152 + (_hi * 30);
+            if (dex_toc_sel == _idx) {
+                draw_set_color(_dex_ink);
+                draw_triangle(vx + 22, _hy + 4, vx + 22, _hy + 22, vx + 33, _hy + 13, false);
+            }
+            var _hitem = dex_toc_items[_idx];
+            ui_draw_text_shadow_2x(vx + 38, _hy, ui_tr(_hitem.label_pt, _hitem.label_en), _dex_ink, _dex_ink_sh);
+        }
+
+        // Right column: Seen / Owned counters
+        var _seen_cnt = game_get_pokedex_seen_count();
+        var _own_cnt = game_get_pokedex_count();
+        var _seen_str = string_replace_all(string_format(_seen_cnt, 3, 0), " ", "0");
+        var _own_str = string_replace_all(string_format(_own_cnt, 3, 0), " ", "0");
+
+        ui_draw_text_shadow_2x(vx + 336, 44, ui_tr("Vistos:", "Seen:"), _dex_ink, _dex_ink_sh);
+        ui_draw_text_shadow_2x(vx + 350, 72, "KANTO", _dex_ink, _dex_ink_sh);
+        draw_set_halign(fa_right);
+        ui_draw_text_shadow_2x(vx + 468, 72, _seen_str, _dex_red, _dex_red_sh);
+        draw_set_halign(fa_left);
+
+        ui_draw_text_shadow_2x(vx + 336, 114, ui_tr("Obtidos:", "Owned:"), _dex_ink, _dex_ink_sh);
+        ui_draw_text_shadow_2x(vx + 350, 142, "KANTO", _dex_ink, _dex_ink_sh);
+        draw_set_halign(fa_right);
+        ui_draw_text_shadow_2x(vx + 468, 142, _own_str, _dex_red, _dex_red_sh);
+        draw_set_halign(fa_left);
+
+        // Orange downward chevron indicator for habitat scrolling
+        var _cx = vx + 400;
+        if (dex_toc_hab_scroll + 5 < array_length(dex_toc_items) - 1) {
+            var _bob = floor(sin(anim_time * 0.14) * 2);
+            draw_set_color(make_color_rgb(120, 36, 12));
+            draw_triangle(_cx - 12, 298 + _bob, _cx + 12, 298 + _bob, _cx, 314 + _bob, false);
+            draw_set_color(_dex_orange);
+            draw_triangle(_cx - 9, 300 + _bob, _cx + 9, 300 + _bob, _cx, 311 + _bob, false);
+        }
+
+        // Bottom bar controls
+        ui_use_gba_font_2x();
+        draw_set_halign(fa_right);
+        ui_draw_text_shadow_2x(vx + 468, 330, ui_tr("[+]MOVER  [Z]OK  [X]VOLTAR", "[+]PICK  [Z]OK  [X]CANCEL"), c_white, _dex_hdr_sh);
+        draw_set_halign(fa_left);
+        draw_set_color(c_white);
+        exit;
+    }
+
+    // SCREEN B: POKÉMON LIST
+    if (menu_state == "POKEDEX_LIST") {
+        ui_use_gba_font_2x();
+        draw_set_halign(fa_center);
+        ui_draw_text_shadow_2x(vcx, 4, dex_list_title, c_white, _dex_hdr_sh);
+        draw_set_halign(fa_left);
+
+        var _llen = array_length(dex_list_ids);
+        var _vis = 9;
+        var _bob2 = floor(sin(anim_time * 0.14) * 2);
+
+        // Top-right orange UP chevron
+        if (dex_list_scroll > 0) {
+            var _ax = vx + 402;
+            draw_set_color(make_color_rgb(120, 36, 12));
+            draw_triangle(_ax - 12, 52 - _bob2, _ax + 12, 52 - _bob2, _ax, 38 - _bob2, false);
+            draw_set_color(_dex_orange);
+            draw_triangle(_ax - 9, 50 - _bob2, _ax + 9, 50 - _bob2, _ax, 40 - _bob2, false);
+        }
+
+        for (var _ri = 0; _ri < _vis; _ri++) {
+            var _idx = dex_list_scroll + _ri;
+            if (_idx >= _llen) { break; }
+            var _pid = dex_list_ids[_idx];
+            var _ry = 44 + (_ri * 30);
+            var _is_sel_row = (_idx == dex_list_sel);
+            var _seen = game_is_pokedex_seen(_pid);
+            var _caught = game_is_pokedex_caught(_pid);
+            var _pdata = get_pokemon_data(_pid);
+
+            if (_is_sel_row) {
+                draw_set_color(_dex_ink);
+                draw_triangle(vx + 24, _ry + 4, vx + 24, _ry + 22, vx + 35, _ry + 13, false);
+            }
+
+            var _no_str = "No" + string_replace_all(string_format(_pid, 3, 0), " ", "0");
+            ui_draw_text_shadow_2x(vx + 42, _ry, _no_str, _dex_ink, _dex_ink_sh);
+
+            if (_caught) {
+                if (sprite_exists(spr_item_ball_1x)) {
+                    draw_sprite_ext(spr_item_ball_1x, 0, vx + 118, _ry + 13, 1.5, 1.5, 0, c_white, 1);
+                } else {
+                    draw_set_color(make_color_rgb(224, 60, 48));
+                    draw_circle(vx + 118, _ry + 13, 8, false);
+                    draw_set_color(c_white);
+                    draw_rectangle(vx + 110, _ry + 13, vx + 126, _ry + 21, false);
+                }
+            }
+
+            var _name_txt = (_seen && !is_undefined(_pdata)) ? string_upper(_pdata.name) : "-----";
+            ui_draw_text_shadow_2x(vx + 140, _ry, _name_txt, _dex_ink, _dex_ink_sh);
+
+            // Authentic FireRed: type badges only appear for OWNED Pokémon
+            if (_caught && !is_undefined(_pdata)) {
+                var _tx = vx + 286;
+                for (var _ti = 0; _ti < array_length(_pdata.types); _ti++) {
+                    var _dw = ui_draw_type_sprite(_pdata.types[_ti], _tx, _ry + 3, 1.5);
+                    _tx += _dw + 6;
+                }
+            }
+        }
+
+        // Bottom-right orange DOWN chevron
+        if (dex_list_scroll + _vis < _llen) {
+            var _ax2 = vx + 402;
+            draw_set_color(make_color_rgb(120, 36, 12));
+            draw_triangle(_ax2 - 12, 304 + _bob2, _ax2 + 12, 304 + _bob2, _ax2, 318 + _bob2, false);
+            draw_set_color(_dex_orange);
+            draw_triangle(_ax2 - 9, 306 + _bob2, _ax2 + 9, 306 + _bob2, _ax2, 316 + _bob2, false);
+        }
+
+        ui_use_gba_font_2x();
+        draw_set_halign(fa_right);
+        ui_draw_text_shadow_2x(vx + 468, 330, ui_tr("[+]MOVER  [Z]OK  [X]VOLTAR", "[+]PICK  [Z]OK  [X]CANCEL"), c_white, _dex_hdr_sh);
+        draw_set_halign(fa_left);
+        draw_set_color(c_white);
+        exit;
+    }
+
+    // SCREEN C: POKÉMON ENTRY DETAIL (Reference Image #3)
+    if (menu_state == "POKEDEX_ENTRY") {
+        var _ep = get_pokemon_data(dex_entry_id);
+        var _em = game_get_pokedex_meta(dex_entry_id);
+        var _ecaught = game_is_pokedex_caught(dex_entry_id);
+
+        ui_use_gba_font_2x();
+        draw_set_halign(fa_center);
+        ui_draw_text_shadow_2x(vcx, 4, ui_tr("LISTA POKÉMON", "POKÉMON LIST"), c_white, _dex_hdr_sh);
+        draw_set_halign(fa_left);
+
+        // Lime-green outer frame surrounding the white Pokédex entry card
+        draw_set_color(_dex_green);
+        draw_rectangle(vx, 34, 640, 326, false);
+
+        // Inner white card with subtle stripes
+        var _cx1 = vx + 12;
+        var _cy1 = 42;
+        var _cx2 = 628;
+        var _cy2 = 318;
+        draw_set_color(_dex_green_dark);
+        draw_rectangle(_cx1 - 2, _cy1 - 2, _cx2 + 2, _cy2 + 2, false);
+        draw_set_color(_dex_bg);
+        draw_rectangle(_cx1, _cy1, _cx2, _cy2, false);
+        draw_set_color(_dex_stripe);
+        for (var _ey = _cy1 + 2; _ey < _cy2; _ey += 4) {
+            draw_rectangle(_cx1, _ey, _cx2, _ey + 1, false);
+        }
+
+        // Horizontal divider between info and flavor text
+        draw_set_color(make_color_rgb(164, 176, 152));
+        draw_rectangle(_cx1 + 4, 194, _cx2 - 4, 198, false);
+
+        // Top-left: Number + Name, Category, HT, WT, Types
+        var _eno = "No" + string_replace_all(string_format(dex_entry_id, 3, 0), " ", "0");
+        var _ename = is_undefined(_ep) ? "POKÉMON" : string_upper(_ep.name);
+        ui_use_gba_font_2x();
+        ui_draw_text_shadow_2x(_cx1 + 18, _cy1 + 10, _eno + "  " + _ename, _dex_ink, _dex_ink_sh);
+        if (_ecaught && sprite_exists(spr_item_ball_1x)) {
+            draw_sprite_ext(spr_item_ball_1x, 0, _cx2 - 22, _cy1 + 22, 1.5, 1.5, 0, c_white, 1);
+        }
+
+        ui_draw_text_shadow_2x(_cx1 + 18, _cy1 + 42, _em.category + " POKÉMON", make_color_rgb(80, 86, 98), _dex_ink_sh);
+        ui_draw_text_shadow_2x(_cx1 + 18, _cy1 + 78, "HT", _dex_ink, _dex_ink_sh);
+        ui_draw_text_shadow_2x(_cx1 + 88, _cy1 + 78, _em.ht, _dex_ink, _dex_ink_sh);
+        ui_draw_text_shadow_2x(_cx1 + 18, _cy1 + 104, "WT", _dex_ink, _dex_ink_sh);
+        ui_draw_text_shadow_2x(_cx1 + 88, _cy1 + 104, _em.wt, _dex_ink, _dex_ink_sh);
+
+        if (_ecaught && !is_undefined(_ep)) {
+            var _etx = _cx1 + 18;
+            for (var _eti = 0; _eti < array_length(_ep.types); _eti++) {
+                var _edw = ui_draw_type_sprite(_ep.types[_eti], _etx, _cy1 + 132, 1.25);
+                _etx += _edw + 6;
+            }
+        }
+
+        // Top-right: Pokémon front sprite (2.0x crisp pixel art!)
+        var _efspr = game_get_summary_front_sprite(dex_entry_id, false);
+        if (sprite_exists(_efspr)) {
+            draw_sprite_ext(_efspr, 0, vx + 372, 118, 2.0, 2.0, 0, c_white, 1);
+        }
+
+        // Bottom half: Pokédex flavor text
+        var _edesc = _ecaught
+            ? ui_tr(_em.desc_pt, _em.desc_en)
+            : ui_tr("Capture este POKÉMON para registrar seus dados completos.", "Catch this POKÉMON to record its full POKÉDEX data.");
+        ui_use_gba_font_2x();
+        ui_draw_text_ext_shadow_2x(_cx1 + 18, 208, _edesc, 24, (_cx2 - _cx1) - 36, _dex_ink, _dex_ink_sh);
+
+        // Bottom green bar controls
+        ui_use_gba_font_2x();
+        ui_draw_text_shadow_2x(vx + 14, 330, ui_tr("[C]GRITO", "[C]CRY"), c_white, _dex_hdr_sh);
+        draw_set_halign(fa_right);
+        ui_draw_text_shadow_2x(vx + 468, 330, ui_tr("[Z]PRÓX.  [X]VOLTAR", "[Z]NEXT  [X]CANCEL"), c_white, _dex_hdr_sh);
+        draw_set_halign(fa_left);
+        draw_set_color(c_white);
+        exit;
+    }
+}
+
 // 2. FIRERED PARTY SCREEN (authentic FireRed party_menu bg.png + pokeball.png!)
 if (menu_state == "PARTY" || menu_state == "PARTY_ACTION" || menu_state == "BAG_TARGET") {
     if (sprite_exists(spr_fr_party_bg)) {
@@ -369,9 +627,14 @@ if (menu_state == "TRAINER_CARD") {
     ui_draw_text_shadow_2x(vx + 298, 196, game_get_play_time_string(), _tc_ink, _tc_sh);
     draw_set_halign(fa_left);
 
-    // Draw earned Gym Badges in the 8 Trainer Card slots!
-    if (variable_struct_exists(global.game, "badges") && global.game.badges >= 1 && sprite_exists(spr_badge_boulder)) {
-        draw_sprite(spr_badge_boulder, 0, vx + 64, 256);
+    // Draw earned Gym Badges centered inside the 8 Trainer Card slots!
+    // Slot centers: x = vx + 80 + (slot * 48), y = 271
+    var _b_cnt = variable_struct_exists(global.game, "badges") ? global.game.badges : 0;
+    if (_b_cnt >= 1 && sprite_exists(spr_badge_boulder)) {
+        draw_sprite(spr_badge_boulder, 0, vx + 80, 271);
+    }
+    if (_b_cnt >= 2 && sprite_exists(spr_badge_cascade)) {
+        draw_sprite(spr_badge_cascade, 0, vx + 128, 271);
     }
 
     draw_set_color(c_white);
@@ -534,6 +797,88 @@ if (menu_state == "OPTION") {
         }
     }
 
+    draw_set_color(c_white);
+    exit;
+}
+
+// 7. STONE EVOLUTION ANIMATION (identical to FireRed post-route evolution!)
+if (menu_state == "BAG_EVOLUTION" && !is_undefined(evo_cur)) {
+    if (evo_phase == "MORPH") {
+        draw_set_color(make_color_rgb(20, 28, 48));
+        draw_rectangle(vx, 0, 640, 250, false);
+        draw_set_color(make_color_rgb(32, 46, 78));
+        for (var _sy0 = 0; _sy0 < 250; _sy0 += 8) {
+            draw_rectangle(vx, _sy0, 640, _sy0 + 3, false);
+        }
+    } else {
+        draw_set_color(make_color_rgb(208, 232, 246));
+        draw_rectangle(vx, 0, 640, 64, false);
+        draw_set_color(make_color_rgb(196, 224, 240));
+        for (var _sy1 = 0; _sy1 < 64; _sy1 += 8) {
+            draw_rectangle(vx, _sy1, 640, _sy1 + 3, false);
+        }
+        draw_set_color(make_color_rgb(218, 238, 222));
+        draw_rectangle(vx, 64, 640, 250, false);
+        draw_set_color(make_color_rgb(206, 230, 212));
+        for (var _sy2 = 64; _sy2 < 250; _sy2 += 6) {
+            draw_rectangle(vx, _sy2, 640, _sy2 + 2, false);
+        }
+    }
+
+    var _ev_sh = variable_struct_exists(evo_cur.unit, "is_shiny") && evo_cur.unit.is_shiny;
+    var _spr_old = game_get_summary_front_sprite(evo_cur.old_id, _ev_sh);
+    var _spr_new = game_get_summary_front_sprite(evo_cur.new_id, _ev_sh);
+    var _py = 148;
+
+    if (evo_phase == "INTRO") {
+        if (sprite_exists(_spr_old)) {
+            draw_sprite_ext(_spr_old, 0, vcx, _py, 2.0, 2.0, 0, c_white, 1);
+        }
+    } else if (evo_phase == "MORPH") {
+        var _cur_spr = evo_show_new ? _spr_new : _spr_old;
+        var _pulse = 2.0 + sin(evo_timer * 0.25) * 0.12;
+        if (sprite_exists(_cur_spr)) {
+            gpu_set_fog(true, c_white, 0, 0);
+            draw_sprite_ext(_cur_spr, 0, vcx, _py, _pulse, _pulse, 0, c_white, 1);
+            gpu_set_fog(false, c_white, 0, 0);
+        }
+    } else if (evo_phase == "DONE") {
+        if (sprite_exists(_spr_new)) {
+            draw_sprite_ext(_spr_new, 0, vcx, _py, 2.0, 2.0, 0, c_white, 1);
+        }
+    }
+
+    if (evo_flash > 0.01) {
+        draw_set_alpha(evo_flash);
+        draw_set_color(c_white);
+        draw_rectangle(vx, 0, 640, 250, false);
+        draw_set_alpha(1);
+    }
+
+    draw_set_color(make_color_rgb(40, 48, 56));
+    draw_rectangle(vx, 250, 640, 360, false);
+    draw_set_color(make_color_rgb(208, 176, 80));
+    draw_rectangle(vx + 6, 256, 634, 354, false);
+    draw_set_color(make_color_rgb(240, 240, 224));
+    draw_rectangle(vx + 12, 262, 628, 348, false);
+    draw_set_color(make_color_rgb(40, 80, 104));
+    draw_rectangle(vx + 16, 266, 624, 344, false);
+
+    ui_use_gba_font_2x();
+    var _old_u = string_upper(evo_cur.old_name);
+    var _new_u = string_upper(evo_cur.new_name);
+    var _ev_txt = (evo_phase == "DONE")
+        ? ui_tr("Parabéns! " + _old_u + "\nevoluiu para " + _new_u + "!", "Congratulations! " + _old_u + "\nevolved into " + _new_u + "!")
+        : ui_tr("O quê?\n" + _old_u + " está evoluindo!", "What?\n" + _old_u + " is evolving!");
+    ui_draw_text_ext_shadow_2x(vx + 26, 276, _ev_txt, 28, 430, c_white, make_color_rgb(24, 48, 64));
+
+    ui_use_gba_font();
+    draw_set_halign(fa_right);
+    var _ev_hint = (evo_phase == "DONE")
+        ? ui_tr("[Z/Clique] Continuar", "[Z/Click] Continue")
+        : ui_tr("[Z/Clique] Pular", "[Z/Click] Skip");
+    ui_draw_text_shadow(618, 330, _ev_hint, make_color_rgb(248, 224, 120), make_color_rgb(20, 40, 56));
+    draw_set_halign(fa_left);
     draw_set_color(c_white);
     exit;
 }

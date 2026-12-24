@@ -2,10 +2,10 @@
   "$GMSprite": "v2",
   "%Name": "spr_poke_icon_041",
   "bboxMode": 0,
-  "bbox_bottom": 26,
-  "bbox_left": 11,
-  "bbox_right": 31,
-  "bbox_top": 7,
+  "bbox_bottom": 28,
+  "bbox_left": 6,
+  "bbox_right": 25,
+  "bbox_top": 11,
   "collisionKind": 1,
   "collisionTolerance": 0,
   "DynamicTexturePage": false,
@@ -18,11 +18,18 @@
       "name": "ba68d221-c701-5f97-8c05-8ee0b49f51dc",
       "resourceType": "GMSpriteFrame",
       "resourceVersion": "2.0"
+    },
+    {
+      "$GMSpriteFrame": "v1",
+      "%Name": "d8ee4cc6-cc95-5815-9d70-b882b4161840",
+      "name": "d8ee4cc6-cc95-5815-9d70-b882b4161840",
+      "resourceType": "GMSpriteFrame",
+      "resourceVersion": "2.0"
     }
   ],
   "gridX": 0,
   "gridY": 0,
-  "height": 30,
+  "height": 32,
   "HTile": false,
   "layers": [
     {
@@ -42,8 +49,8 @@
   "nineSlice": null,
   "origin": 4,
   "parent": {
-    "name": "Icons",
-    "path": "folders/Sprites/Pokemon/Icons.yy"
+    "name": "Pokemon",
+    "path": "folders/Sprites/Pokemon.yy"
   },
   "preMultiplyAlpha": false,
   "resourceType": "GMSprite",
@@ -66,7 +73,7 @@
     },
     "eventStubScript": null,
     "eventToFunction": {},
-    "length": 1.0,
+    "length": 2.0,
     "lockOrigin": false,
     "moments": {
       "$KeyframeStore<MomentsEventKeyframe>": "",
@@ -76,7 +83,7 @@
     },
     "name": "spr_poke_icon_041",
     "playback": 1,
-    "playbackSpeed": 0.0,
+    "playbackSpeed": 4.0,
     "playbackSpeedType": 0,
     "resourceType": "GMSequence",
     "resourceVersion": "2.0",
@@ -115,6 +122,28 @@
               "resourceType": "Keyframe<SpriteFrameKeyframe>",
               "resourceVersion": "2.0",
               "Stretch": false
+            },
+            {
+              "$Keyframe<SpriteFrameKeyframe>": "",
+              "Channels": {
+                "0": {
+                  "$SpriteFrameKeyframe": "",
+                  "Id": {
+                    "name": "d8ee4cc6-cc95-5815-9d70-b882b4161840",
+                    "path": "sprites/spr_poke_icon_041/spr_poke_icon_041.yy"
+                  },
+                  "resourceType": "SpriteFrameKeyframe",
+                  "resourceVersion": "2.0"
+                }
+              },
+              "Disabled": false,
+              "id": "31d4be73-c019-5e86-bc7b-9202b6fd6093",
+              "IsCreationKey": false,
+              "Key": 1.0,
+              "Length": 1.0,
+              "resourceType": "Keyframe<SpriteFrameKeyframe>",
+              "resourceVersion": "2.0",
+              "Stretch": false
             }
           ],
           "resourceType": "KeyframeStore<SpriteFrameKeyframe>",
@@ -132,16 +161,16 @@
     ],
     "visibleRange": null,
     "volume": 1.0,
-    "xorigin": 20,
-    "yorigin": 15
+    "xorigin": 16,
+    "yorigin": 16
   },
   "swatchColours": null,
   "swfPrecision": 2.525,
   "textureGroupId": {
-    "name": "tg_pokemon",
-    "path": "texturegroups/tg_pokemon"
+    "name": "Default",
+    "path": "texturegroups/Default"
   },
   "type": 0,
   "VTile": false,
-  "width": 40
+  "width": 32
 }

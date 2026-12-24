@@ -27,19 +27,24 @@ waypoints_cleared = undefined;
 waypoints_reverse = undefined;
 next_fwd = "viridian_done";
 next_rev = "moms_house";
+alt_fwd = "";
+alt_fwd_label_pt = "DESCER ESCADA";
+alt_fwd_label_en = "GO DOWN LADDER";
 fwd_label_pt = "AVANÇAR";
 fwd_label_en = "ADVANCE";
 rev_label_pt = "VOLTAR";
 rev_label_en = "BACK";
 guard_npc = undefined;
 
-calc_attack_range = function(_stats, _is_wild) {
+calc_attack_range = function(_stats, _level, _is_wild) {
+    var _lvl = is_undefined(_level) ? 5 : max(1, _level);
     var _off = max(5, max(_stats.attack, _stats.sp_atk));
     var _spd = max(5, _stats.speed);
     if (_is_wild) {
-        return clamp(96 + floor((_off + _spd) * 1.4), 104, 175);
+        // Low-level wilds (e.g. Route 1 Lv2-3) only attack close (~45px); scales smoothly with level, Attack, and Speed
+        return clamp(34 + floor((_lvl * 1.5) + ((_off + _spd) * 0.50)), 42, 150);
     }
-    return clamp(76 + floor((_off + _spd) * 0.9), 80, 145);
+    return clamp(40 + floor((_lvl * 1.6) + ((_off + _spd) * 0.55)), 48, 155);
 };
 
 make_trainer = function(_name, _spr, _x, _y, _reward, _party_defs) {
@@ -65,7 +70,7 @@ make_trainer = function(_name, _spr, _x, _y, _reward, _party_defs) {
             hp: _first.max_hp,
             atk_cd: 34,
             atk_cd_max: 62,
-            atk_range: calc_attack_range(_first.stats, false),
+            atk_range: calc_attack_range(_first.stats, _first.level, false),
             hit_flash: 0
         }
     };
@@ -297,6 +302,9 @@ if (area_id == "route_01_p1") {
     next_fwd = "pewter_done";
     fwd_label_pt = "PEWTER CITY";
     fwd_label_en = "PEWTER CITY";
+    alt_fwd = "diglett_cave_check";
+    alt_fwd_label_pt = "DIGLETT'S CAVE (CUT)";
+    alt_fwd_label_en = "DIGLETT'S CAVE (CUT)";
     next_rev = "vforest_p5";
     waypoints = [
         { x: vx + 144, y: 224 }, { x: vx + 144, y: 176 },
@@ -317,6 +325,468 @@ if (area_id == "route_01_p1") {
     guard_npc = { sprite: spr_gym_guy_1x, x: vx + 256, y: 266 };
     array_push(trainer_defs, { name: "CAMPER LIAM", sprite: spr_camper_1x, x: vx + 188, y: 198, reward: 220, party: [{ id: 50, level: 10 }, { id: 27, level: 11 }] });
     array_push(trainer_defs, { name: "LÍDER BROCK", sprite: spr_brock_1x,  x: vx + 240, y: 148, reward: 1400, party: [{ id: 74, level: 12 }, { id: 95, level: 14 }] });
+} else if (area_id == "route_03_p1") {
+    area_title = "ROTA 3 - PARTE 1";
+    bg_sprite = spr_bg_route_03_p1_43;
+    wild_table = "none";
+    next_fwd = "route_03_p2";
+    fwd_label_pt = "ROTA 3 - PARTE 2";
+    fwd_label_en = "ROUTE 3 - PART 2";
+    next_rev = "pewter_city";
+    // Blue forward path (Img 1)
+    waypoints = [
+        { x: vx + 12,  y: 168 }, { x: vx + 256, y: 168 },
+        { x: vx + 256, y: 152 }, { x: vx + 224, y: 152 },
+        { x: vx + 224, y: 88 },  { x: vx + 468, y: 88 }
+    ];
+    array_push(trainer_defs, { name: "BUG CATCHER COLTON", sprite: spr_bug_catcher_1x, x: vx + 288, y: 164, reward: 120, party: [{ id: 10, level: 10 }, { id: 13, level: 10 }, { id: 10, level: 10 }] });
+    array_push(trainer_defs, { name: "LASS JANICE",        sprite: spr_lass_1x,        x: vx + 178, y: 108, reward: 144, party: [{ id: 16, level: 9 },  { id: 16, level: 9 }] });
+    array_push(trainer_defs, { name: "YOUNGSTER BEN",      sprite: spr_youngster_1x,   x: vx + 276, y: 80,  reward: 176, party: [{ id: 19, level: 11 }, { id: 23, level: 11 }] });
+} else if (area_id == "route_03_p2") {
+    area_title = "ROTA 3 - PARTE 2";
+    bg_sprite = spr_bg_route_03_p2_43;
+    wild_table = "r3";
+    next_fwd = "route_03_p3";
+    fwd_label_pt = "ROTA 3 - PARTE 3";
+    fwd_label_en = "ROUTE 3 - PART 3";
+    next_rev = "route_03_p1";
+    // Blue path (with trainers, Img 2)
+    waypoints = [
+        { x: vx + 12,  y: 82 },  { x: vx + 72,  y: 82 },
+        { x: vx + 72,  y: 108 }, { x: vx + 152, y: 108 },
+        { x: vx + 152, y: 66 },  { x: vx + 196, y: 66 },
+        { x: vx + 196, y: 88 },  { x: vx + 300, y: 96 },
+        { x: vx + 300, y: 232 }, { x: vx + 468, y: 232 }
+    ];
+    // Green shortcut path (straight across top dirt once trainers are cleared!)
+    waypoints_cleared = [
+        { x: vx + 12,  y: 82 },  { x: vx + 300, y: 82 },
+        { x: vx + 300, y: 232 }, { x: vx + 468, y: 232 }
+    ];
+    grass_patches = [
+        { x1: vx + 256, y1: 192, x2: vx + 476, y2: 272, rustle: 0 }
+    ];
+    array_push(trainer_defs, { name: "BUG CATCHER GREG", sprite: spr_bug_catcher_1x, x: vx + 104, y: 82,  reward: 108, party: [{ id: 13, level: 9 }, { id: 14, level: 9 }, { id: 10, level: 9 }, { id: 11, level: 9 }] });
+    array_push(trainer_defs, { name: "YOUNGSTER CALVIN", sprite: spr_youngster_1x,   x: vx + 216, y: 68,  reward: 224, party: [{ id: 21, level: 14 }] });
+    array_push(trainer_defs, { name: "LASS SALLY",       sprite: spr_lass_1x,        x: vx + 256, y: 112, reward: 160, party: [{ id: 19, level: 10 }, { id: 29, level: 10 }] });
+    if (!game_is_item_collected("r3_p2_potion")) {
+        array_push(ground_items, { id: "r3_p2_potion", x: vx + 128, y: 172, kind: "potion_money", amount: 100, label: "POÇÃO + 100$", collected: false });
+    }
+} else if (area_id == "route_03_p3") {
+    area_title = "ROTA 3 - PARTE 3";
+    bg_sprite = spr_bg_route_03_p3_43;
+    wild_table = "r3";
+    next_fwd = "route_03_p4";
+    fwd_label_pt = "ROTA 3 - PARTE 4";
+    fwd_label_en = "ROUTE 3 - PART 4";
+    next_rev = "route_03_p2";
+    // Blue path (Img 3)
+    waypoints = [
+        { x: vx + 12,  y: 232 }, { x: vx + 206, y: 232 },
+        { x: vx + 206, y: 116 }, { x: vx + 356, y: 116 },
+        { x: vx + 356, y: 184 }, { x: vx + 468, y: 184 }
+    ];
+    grass_patches = [
+        { x1: vx + 4, y1: 192, x2: vx + 220, y2: 272, rustle: 0 }
+    ];
+    array_push(trainer_defs, { name: "LASS ROBIN", sprite: spr_lass_1x, x: vx + 52, y: 184, reward: 224, party: [{ id: 39, level: 14 }] });
+} else if (area_id == "route_03_p4") {
+    area_title = "ROTA 3 - PARTE 4";
+    bg_sprite = spr_bg_route_03_p4_43;
+    wild_table = "r3";
+    next_fwd = "mt_moon_center";
+    fwd_label_pt = "CENTRO MT. MOON";
+    fwd_label_en = "MT. MOON CENTER";
+    next_rev = "route_03_p3";
+    // Blue path (Img 4: tall grass -> fence/sign -> cliff corner -> north exit toward Mt. Moon)
+    waypoints = [
+        { x: vx + 12,  y: 224 }, { x: vx + 320, y: 224 },
+        { x: vx + 320, y: 176 }, { x: vx + 240, y: 176 },
+        { x: vx + 240, y: 16 }
+    ];
+    grass_patches = [
+        { x1: vx + 224, y1: 176, x2: vx + 368, y2: 272, rustle: 0 }
+    ];
+    array_push(trainer_defs, { name: "BUG CATCHER JAMES", sprite: spr_bug_catcher_1x, x: vx + 216, y: 208, reward: 132, party: [{ id: 10, level: 11 }, { id: 11, level: 11 }] });
+} else if (area_id == "mt_moon_02") {
+    area_title = "MT. MOON - 1F (1)";
+    bg_sprite = spr_bg_mt_moon_02_43;
+    wild_table = "mt_moon";
+    next_fwd = "mt_moon_05";
+    alt_fwd = "mt_moon_03";
+    alt_fwd_label_pt = "DESCER ESCADA";
+    alt_fwd_label_en = "GO DOWN LADDER";
+    next_rev = "mt_moon_center";
+    waypoints = [
+        { x: vx + 56,  y: 344 }, { x: vx + 56,  y: 282 },
+        { x: vx + 168, y: 282 }, { x: vx + 168, y: 88 },
+        { x: vx + 280, y: 88 }
+    ];
+    grass_patches = [
+        { x1: vx + 44,  y1: 256, x2: vx + 188, y2: 312, rustle: 0 },
+        { x1: vx + 148, y1: 72,  x2: vx + 284, y2: 268, rustle: 0 }
+    ];
+    array_push(trainer_defs, { name: "BUG CATCHER KENT", sprite: spr_bug_catcher_1x, x: vx + 112, y: 268, reward: 132, party: [{ id: 13, level: 11 }, { id: 14, level: 11 }] });
+    if (!game_is_item_collected("mtm_01_potion")) {
+        array_push(ground_items, { id: "mtm_01_potion", x: vx + 196, y: 344, kind: "potion_money", amount: 120, label: "POÇÃO + 120$", collected: false });
+    }
+} else if (area_id == "mt_moon_03") {
+    area_title = "MT. MOON - B1F (A)";
+    bg_sprite = spr_bg_mt_moon_03_43;
+    wild_table = "mt_moon";
+    next_fwd = "mt_moon_04";
+    next_rev = "mt_moon_05";
+    rev_label_pt = "SUBIR P/ 1F";
+    rev_label_en = "UP TO 1F";
+    waypoints = [
+        { x: vx + 392, y: 56 }, { x: vx + 392, y: 296 },
+        { x: vx + 120, y: 296 }
+    ];
+    grass_patches = [
+        { x1: vx + 372, y1: 64,  x2: vx + 416, y2: 308, rustle: 0 },
+        { x1: vx + 132, y1: 276, x2: vx + 412, y2: 312, rustle: 0 }
+    ];
+} else if (area_id == "mt_moon_04") {
+    area_title = "MT. MOON - B2F (A)";
+    bg_sprite = spr_bg_mt_moon_04_43;
+    wild_table = "mt_moon";
+    next_fwd = "mt_moon_03_back";
+    fwd_label_pt = "VOLTAR PELA ESCADA";
+    fwd_label_en = "RETURN UP LADDER";
+    next_rev = "mt_moon_03_back";
+    waypoints = [
+        { x: vx + 92,  y: 224 }, { x: vx + 92,  y: 164 },
+        { x: vx + 240, y: 164 }, { x: vx + 240, y: 224 },
+        { x: vx + 108, y: 224 }
+    ];
+    grass_patches = [{ x1: vx + 80, y1: 156, x2: vx + 312, y2: 244, rustle: 0 }];
+    array_push(trainer_defs, { name: "ROCKET GRUNT", sprite: spr_rocket_m_1x, x: vx + 92, y: 152, reward: 352, party: [{ id: 19, level: 11 }, { id: 41, level: 11 }] });
+    if (!game_is_item_collected("mtm_04_super")) {
+        array_push(ground_items, { id: "mtm_04_super", x: vx + 288, y: 152, kind: "super_potion", amount: 1, label: "SUPER POTION", collected: false });
+    }
+} else if (area_id == "mt_moon_05") {
+    area_title = "MT. MOON - 1F (2)";
+    bg_sprite = spr_bg_mt_moon_05_43;
+    wild_table = "mt_moon";
+    next_fwd = "mt_moon_08";
+    next_rev = "mt_moon_02";
+    // Blue path (Img 2: combines old 1F(5) + 1F(6) with both trainers & item!)
+    waypoints = [
+        { x: vx + 216, y: 68 },  { x: vx + 216, y: 276 },
+        { x: vx + 200, y: 276 }, { x: vx + 200, y: 200 },
+        { x: vx + 312, y: 200 }, { x: vx + 312, y: 296 },
+        { x: vx + 400, y: 296 }, { x: vx + 400, y: 128 }
+    ];
+    grass_patches = [
+        { x1: vx + 196, y1: 80,  x2: vx + 324, y2: 292, rustle: 0 },
+        { x1: vx + 380, y1: 132, x2: vx + 428, y2: 304, rustle: 0 }
+    ];
+    array_push(trainer_defs, { name: "SUPER NERD JOVAN", sprite: spr_super_nerd_1x, x: vx + 184, y: 300, reward: 264, party: [{ id: 81, level: 11 }, { id: 100, level: 11 }] });
+    array_push(trainer_defs, { name: "LASS IRIS",        sprite: spr_lass_1x,       x: vx + 296, y: 272, reward: 224, party: [{ id: 35, level: 14 }] });
+    if (!game_is_item_collected("mtm_06_potion")) {
+        array_push(ground_items, { id: "mtm_06_potion", x: vx + 132, y: 292, kind: "potion_money", amount: 150, label: "POÇÃO + 150$", collected: false });
+    }
+} else if (area_id == "mt_moon_08") {
+    area_title = "MT. MOON - 1F (3)";
+    bg_sprite = spr_bg_mt_moon_08_43;
+    wild_table = "mt_moon";
+    next_fwd = "mt_moon_09";
+    next_rev = "mt_moon_05";
+    waypoints = [
+        { x: vx + 400, y: 344 }, { x: vx + 400, y: 16 }
+    ];
+    grass_patches = [{ x1: vx + 372, y1: 48, x2: vx + 432, y2: 320, rustle: 0 }];
+    if (!game_is_item_collected("mtm_08_super")) {
+        array_push(ground_items, { id: "mtm_08_super", x: vx + 416, y: 288, kind: "super_potion", amount: 1, label: "SUPER POTION", collected: false });
+    }
+} else if (area_id == "mt_moon_09") {
+    area_title = "MT. MOON - 1F (4)";
+    bg_sprite = spr_bg_mt_moon_09_43;
+    wild_table = "mt_moon";
+    next_fwd = "mt_moon_14";
+    alt_fwd = "mt_moon_11";
+    alt_fwd_label_pt = "DESCER ESCADA";
+    alt_fwd_label_en = "GO DOWN LADDER";
+    next_rev = "mt_moon_08";
+    waypoints = [
+        { x: vx + 408, y: 224 }, { x: vx + 408, y: 68 },
+        { x: vx + 16,  y: 68 }
+    ];
+    grass_patches = [{ x1: vx + 48, y1: 48, x2: vx + 420, y2: 144, rustle: 0 }];
+    array_push(trainer_defs, { name: "HIKER MARCOS", sprite: spr_hiker_1x, x: vx + 384, y: 124, reward: 360, party: [{ id: 74, level: 10 }, { id: 74, level: 10 }, { id: 95, level: 10 }] });
+    array_push(trainer_defs, { name: "LASS MIRIAM",  sprite: spr_lass_1x,  x: vx + 144, y: 64,  reward: 176, party: [{ id: 43, level: 11 }, { id: 69, level: 11 }] });
+} else if (area_id == "mt_moon_11") {
+    area_title = "MT. MOON - B1F (B)";
+    bg_sprite = spr_bg_mt_moon_11_43;
+    wild_table = "mt_moon";
+    next_fwd = "mt_moon_12";
+    next_rev = "mt_moon_14";
+    rev_label_pt = "SUBIR P/ 1F";
+    rev_label_en = "UP TO 1F";
+    waypoints = [
+        { x: vx + 296, y: 192 }, { x: vx + 180, y: 208 }
+    ];
+    grass_patches = [{ x1: vx + 176, y1: 172, x2: vx + 304, y2: 216, rustle: 0 }];
+} else if (area_id == "mt_moon_12") {
+    area_title = "MT. MOON - B2F (B)";
+    bg_sprite = spr_bg_mt_moon_12_43;
+    wild_table = "mt_moon";
+    next_fwd = "mt_moon_11_back";
+    fwd_label_pt = "VOLTAR PELA ESCADA";
+    fwd_label_en = "RETURN UP LADDER";
+    next_rev = "mt_moon_11_back";
+    waypoints = [
+        { x: vx + 200, y: 176 }, { x: vx + 200, y: 132 },
+        { x: vx + 312, y: 132 }, { x: vx + 312, y: 192 },
+        { x: vx + 212, y: 192 }
+    ];
+    grass_patches = [{ x1: vx + 188, y1: 112, x2: vx + 368, y2: 208, rustle: 0 }];
+    array_push(trainer_defs, { name: "ROCKET GRUNT", sprite: spr_rocket_m_1x, x: vx + 276, y: 196, reward: 416, party: [{ id: 27, level: 11 }, { id: 19, level: 11 }, { id: 41, level: 11 }] });
+    if (!game_is_item_collected("mtm_12_super")) {
+        array_push(ground_items, { id: "mtm_12_super", x: vx + 256, y: 96, kind: "super_potion", amount: 1, label: "SUPER POTION", collected: false });
+    }
+} else if (area_id == "mt_moon_14") {
+    area_title = "MT. MOON - 1F (5)";
+    bg_sprite = spr_bg_mt_moon_14_43;
+    wild_table = "mt_moon";
+    next_fwd = "mt_moon_15";
+    next_rev = "mt_moon_09";
+    // Blue path (Img 5: starts near right ladder -> down -> around bottom -> up past Youngster Josh & Hiker -> left ladder)
+    waypoints = [
+        { x: vx + 296, y: 232 }, { x: vx + 296, y: 308 },
+        { x: vx + 184, y: 308 }, { x: vx + 184, y: 168 },
+        { x: vx + 148, y: 168 }, { x: vx + 148, y: 100 },
+        { x: vx + 96,  y: 100 }
+    ];
+    grass_patches = [
+        { x1: vx + 48,  y1: 88,  x2: vx + 184, y2: 280, rustle: 0 },
+        { x1: vx + 184, y1: 276, x2: vx + 308, y2: 320, rustle: 0 }
+    ];
+    array_push(trainer_defs, { name: "YOUNGSTER JOSH", sprite: spr_youngster_1x, x: vx + 216, y: 268, reward: 160, party: [{ id: 19, level: 10 }, { id: 19, level: 10 }, { id: 41, level: 10 }] });
+    array_push(trainer_defs, { name: "HIKER MARCOS",   sprite: spr_hiker_1x,     x: vx + 128, y: 164, reward: 360, party: [{ id: 74, level: 11 }, { id: 95, level: 12 }] });
+    if (!game_is_item_collected("mtm_14_moon_stone")) {
+        array_push(ground_items, { id: "mtm_14_moon_stone", x: vx + 36, y: 48, kind: "moon_stone", amount: 1, label: "MOON STONE", collected: false });
+    }
+} else if (area_id == "mt_moon_15") {
+    area_title = "MT. MOON - B1F (C)";
+    bg_sprite = spr_bg_mt_moon_15_43;
+    wild_table = "mt_moon";
+    next_fwd = "mt_moon_16";
+    next_rev = "mt_moon_14";
+    waypoints = [
+        { x: vx + 56,  y: 48 },  { x: vx + 56,  y: 272 },
+        { x: vx + 352, y: 272 }
+    ];
+    // Strictly inside the L-shaped floor (never in the blacked-out dark area!)
+    grass_patches = [
+        { x1: vx + 36,  y1: 64,  x2: vx + 104, y2: 284, rustle: 0 },
+        { x1: vx + 104, y1: 256, x2: vx + 340, y2: 288, rustle: 0 }
+    ];
+} else if (area_id == "mt_moon_16") {
+    area_title = "MT. MOON - B2F (1)";
+    bg_sprite = spr_bg_mt_moon_16_43;
+    wild_table = "mt_moon";
+    next_fwd = "mt_moon_19";
+    next_rev = "mt_moon_15";
+    waypoints = [
+        { x: vx + 132, y: 92 },  { x: vx + 132, y: 24 },
+        { x: vx + 220, y: 24 },  { x: vx + 220, y: 114 },
+        { x: vx + 328, y: 114 }, { x: vx + 328, y: 28 },
+        { x: vx + 416, y: 28 },  { x: vx + 416, y: 200 },
+        { x: vx + 336, y: 232 }, { x: vx + 324, y: 344 }
+    ];
+    grass_patches = [
+        { x1: vx + 196, y1: 68,  x2: vx + 360, y2: 124, rustle: 0 },
+        { x1: vx + 312, y1: 204, x2: vx + 372, y2: 332, rustle: 0 }
+    ];
+    array_push(trainer_defs, { name: "ROCKET GRUNT", sprite: spr_rocket_m_1x, x: vx + 268, y: 86, reward: 384, party: [{ id: 41, level: 12 }, { id: 23, level: 12 }] });
+} else if (area_id == "mt_moon_19") {
+    area_title = "MT. MOON - B2F (2)";
+    bg_sprite = spr_bg_mt_moon_19_43;
+    wild_table = "mt_moon";
+    next_fwd = "mt_moon_21";
+    next_rev = "mt_moon_16";
+    waypoints = [
+        { x: vx + 464, y: 316 }, { x: vx + 164, y: 316 },
+        { x: vx + 164, y: 84 },  { x: vx + 216, y: 68 },
+        { x: vx + 216, y: 16 }
+    ];
+    grass_patches = [{ x1: vx + 136, y1: 72, x2: vx + 200, y2: 312, rustle: 0 }];
+    array_push(trainer_defs, { name: "ROCKET GRUNT", sprite: spr_rocket_m_1x, x: vx + 148, y: 60, reward: 416, party: [{ id: 19, level: 13 }, { id: 41, level: 13 }] });
+} else if (area_id == "mt_moon_21") {
+    area_title = "MT. MOON - B2F (FÓSSEIS)";
+    bg_sprite = spr_bg_mt_moon_21_43;
+    wild_table = "mt_moon";
+    next_fwd = "route_04_east";
+    fwd_label_pt = "ROTA 4 (SAIR DO MT. MOON)";
+    fwd_label_en = "ROUTE 4 (EXIT MT. MOON)";
+    next_rev = "mt_moon_19";
+    waypoints = [
+        { x: vx + 220, y: 316 }, { x: vx + 220, y: 224 },
+        { x: vx + 236, y: 196 }, { x: vx + 236, y: 76 },
+        { x: vx + 72,  y: 76 },  { x: vx + 72,  y: 184 },
+        { x: vx + 96,  y: 184 }
+    ];
+    grass_patches = [{ x1: vx + 152, y1: 124, x2: vx + 312, y2: 184, rustle: 0 }];
+    array_push(trainer_defs, { name: "SUPER NERD MIGUEL", sprite: spr_super_nerd_1x, x: vx + 216, y: 168, reward: 288, party: [{ id: 88, level: 12 }, { id: 100, level: 12 }, { id: 109, level: 12 }] });
+    if (!game_is_item_collected("mtm_22_revive")) {
+        array_push(ground_items, { id: "mtm_22_revive", x: vx + 52, y: 184, kind: "super_potion", amount: 1, label: "SUPER POTION", collected: false });
+    }
+} else if (area_id == "route_04_east") {
+    area_title = "ROTA 4 - CERULEAN";
+    bg_sprite = spr_bg_route_04_east_43;
+    wild_table = "r4";
+    next_fwd = "cerulean_done";
+    fwd_label_pt = "CERULEAN CITY";
+    fwd_label_en = "CERULEAN CITY";
+    next_rev = "cerulean_city";
+    rev_label_pt = "VOLTAR P/ CERULEAN";
+    rev_label_en = "BACK TO CERULEAN";
+    waypoints = [
+        { x: vx + 80,  y: 192 }, { x: vx + 80,  y: 272 },
+        { x: vx + 204, y: 272 }, { x: vx + 204, y: 296 },
+        { x: vx + 300, y: 296 }, { x: vx + 300, y: 192 },
+        { x: vx + 468, y: 192 }
+    ];
+    // Authentic FireRed Route 4 return loop: goes into the tall grass to grind/catch and loops back to Cerulean!
+    waypoints_reverse = [
+        { x: vx + 468, y: 200 }, { x: vx + 300, y: 200 },
+        { x: vx + 300, y: 294 }, { x: vx + 48,  y: 272 },
+        { x: vx + 48,  y: 206 }, { x: vx + 188, y: 206 },
+        { x: vx + 196, y: 304 }, { x: vx + 324, y: 304 },
+        { x: vx + 324, y: 212 }, { x: vx + 468, y: 212 }
+    ];
+    grass_patches = [
+        { x1: vx + 4, y1: 192, x2: vx + 220, y2: 288, rustle: 0 }
+    ];
+} else if (area_id == "cerulean_gym") {
+    area_title = "GINÁSIO DE CERULEAN";
+    bg_sprite = spr_bg_cerulean_gym_43;
+    wild_table = "none";
+    next_fwd = "cerulean_city";
+    next_rev = "cerulean_city";
+    waypoints = [
+        { x: vx + 240, y: 316 }, { x: vx + 240, y: 272 },
+        { x: vx + 256, y: 272 }, { x: vx + 256, y: 192 },
+        { x: vx + 304, y: 192 }, { x: vx + 304, y: 144 },
+        { x: vx + 240, y: 144 }
+    ];
+    guard_npc = { sprite: spr_gym_guy_1x, x: vx + 224, y: 300 };
+    array_push(trainer_defs, { name: "SWIMMER LUIS",    sprite: spr_swimmer_1x,   x: vx + 278, y: 224, reward: 256,  party: [{ id: 116, level: 16 }, { id: 90, level: 16 }] });
+    array_push(trainer_defs, { name: "PICNICKER DIANA", sprite: spr_picnicker_1x, x: vx + 284, y: 144, reward: 380,  party: [{ id: 118, level: 19 }] });
+    array_push(trainer_defs, { name: "LÍDER MISTY",     sprite: spr_misty_1x,     x: vx + 240, y: 136, reward: 2100, party: [{ id: 120, level: 18 }, { id: 121, level: 21 }] });
+} else if (area_id == "route_24_rival") {
+    area_title = "ROTA 24 - RIVAL";
+    bg_sprite = spr_bg_route_24_rival_43;
+    wild_table = "r24";
+    next_fwd = "route_24_p1";
+    fwd_label_pt = "PONTE NUGGET (1)";
+    fwd_label_en = "NUGGET BRIDGE (1)";
+    next_rev = "cerulean_city";
+    waypoints = [
+        { x: vx + 224, y: 260 }, { x: vx + 224, y: 12 }
+    ];
+    water_patches = [{ x1: vx + 8, y1: 16, x2: vx + 184, y2: 72, rustle: 0 }];
+    var _r_st2 = (global.game.starter_id == 1) ? 5 : ((global.game.starter_id == 4) ? 8 : 2);
+    array_push(trainer_defs, { name: "RIVAL BLUE", sprite: spr_blue_1x, x: vx + 224, y: 112, reward: 648, party: [{ id: 17, level: 17 }, { id: 63, level: 16 }, { id: 19, level: 15 }, { id: _r_st2, level: 18 }] });
+} else if (area_id == "route_24_p1") {
+    area_title = "ROTA 24 - PONTE (1)";
+    bg_sprite = spr_bg_route_24_p1_43;
+    wild_table = "r24";
+    next_fwd = "route_24_p2";
+    fwd_label_pt = "PONTE NUGGET (2)";
+    fwd_label_en = "NUGGET BRIDGE (2)";
+    next_rev = "route_24_rival";
+    waypoints = [
+        { x: vx + 184, y: 348 }, { x: vx + 184, y: 12 }
+    ];
+    water_patches = [
+        { x1: vx + 96,  y1: 16,  x2: vx + 144, y2: 344, rustle: 0 },
+        { x1: vx + 288, y1: 152, x2: vx + 468, y2: 344, rustle: 0 }
+    ];
+    grass_patches = [{ x1: vx + 48, y1: 24, x2: vx + 96, y2: 232, rustle: 0 }];
+    array_push(trainer_defs, { name: "BUG CATCHER CALE", sprite: spr_bug_catcher_1x, x: vx + 200, y: 304, reward: 120, party: [{ id: 10, level: 10 }, { id: 13, level: 10 }, { id: 11, level: 10 }, { id: 14, level: 10 }] });
+    array_push(trainer_defs, { name: "LASS ALI",         sprite: spr_lass_1x,        x: vx + 168, y: 232, reward: 192, party: [{ id: 16, level: 12 }, { id: 43, level: 12 }, { id: 69, level: 12 }] });
+    array_push(trainer_defs, { name: "YOUNGSTER TIMMY",  sprite: spr_youngster_1x,   x: vx + 200, y: 160, reward: 224, party: [{ id: 27, level: 14 }, { id: 23, level: 14 }] });
+    array_push(trainer_defs, { name: "LASS RELI",        sprite: spr_lass_1x,        x: vx + 168, y: 88,  reward: 256, party: [{ id: 32, level: 16 }, { id: 29, level: 16 }] });
+    array_push(trainer_defs, { name: "CAMPER ETHAN",     sprite: spr_camper_1x,      x: vx + 200, y: 32,  reward: 360, party: [{ id: 56, level: 18 }] });
+} else if (area_id == "route_24_p2") {
+    area_title = "ROTA 24 - PONTE (2)";
+    bg_sprite = spr_bg_route_24_p2_43;
+    wild_table = "r24";
+    next_fwd = "route_25_p1";
+    fwd_label_pt = "ROTA 25 (1)";
+    fwd_label_en = "ROUTE 25 (1)";
+    next_rev = "route_24_p1";
+    waypoints = [
+        { x: vx + 184, y: 348 }, { x: vx + 184, y: 128 },
+        { x: vx + 472, y: 128 }
+    ];
+    water_patches = [{ x1: vx + 96, y1: 264, x2: vx + 144, y2: 352, rustle: 0 }];
+    grass_patches = [
+        { x1: vx + 48,  y1: 296, x2: vx + 96,  y2: 352, rustle: 0 },
+        { x1: vx + 400, y1: 48,  x2: vx + 476, y2: 88,  rustle: 0 }
+    ];
+    if (!game_is_item_collected("r24_nugget")) {
+        array_push(ground_items, { id: "r24_nugget", x: vx + 144, y: 80, kind: "super_potion", amount: 1, label: "SUPER POTION", collected: false });
+    }
+} else if (area_id == "route_25_p1") {
+    area_title = "ROTA 25 - PARTE 1";
+    bg_sprite = spr_bg_route_25_p1_43;
+    wild_table = "r24";
+    next_fwd = "route_25_p2";
+    fwd_label_pt = "ROTA 25 (2)";
+    fwd_label_en = "ROUTE 25 (2)";
+    next_rev = "route_24_p2";
+    waypoints = [
+        { x: vx + 8,   y: 144 }, { x: vx + 176, y: 144 },
+        { x: vx + 176, y: 84 },  { x: vx + 256, y: 84 },
+        { x: vx + 256, y: 118 }, { x: vx + 284, y: 118 },
+        { x: vx + 284, y: 84 },  { x: vx + 324, y: 84 },
+        { x: vx + 324, y: 140 }, { x: vx + 368, y: 140 },
+        { x: vx + 368, y: 158 }, { x: vx + 472, y: 158 }
+    ];
+    grass_patches = [{ x1: vx + 8, y1: 60, x2: vx + 128, y2: 96, rustle: 0 }];
+    array_push(trainer_defs, { name: "HIKER FRANKLIN", sprite: spr_hiker_1x,     x: vx + 168, y: 84,  reward: 540, party: [{ id: 66, level: 15 }, { id: 74, level: 15 }] });
+    array_push(trainer_defs, { name: "YOUNGSTER JOEY", sprite: spr_youngster_1x, x: vx + 256, y: 56,  reward: 240, party: [{ id: 19, level: 15 }, { id: 21, level: 15 }] });
+    array_push(trainer_defs, { name: "HIKER WAYNE",    sprite: spr_hiker_1x,     x: vx + 256, y: 118, reward: 500, party: [{ id: 95, level: 17 }] });
+    array_push(trainer_defs, { name: "YOUNGSTER DAN",  sprite: spr_youngster_1x, x: vx + 336, y: 84,  reward: 272, party: [{ id: 79, level: 17 }] });
+    array_push(trainer_defs, { name: "PICNICKER KELSEY", sprite: spr_picnicker_1x, x: vx + 336, y: 136, reward: 300, party: [{ id: 29, level: 15 }, { id: 32, level: 15 }] });
+} else if (area_id == "route_25_p2") {
+    area_title = "ROTA 25 - PARTE 2";
+    bg_sprite = spr_bg_route_25_p2_43;
+    wild_table = "r24";
+    next_fwd = "route_25_bill";
+    fwd_label_pt = "CASA DO BILL";
+    fwd_label_en = "BILL'S COTTAGE";
+    next_rev = "route_25_p1";
+    waypoints = [
+        { x: vx + 8,   y: 154 }, { x: vx + 88,  y: 154 },
+        { x: vx + 88,  y: 118 }, { x: vx + 208, y: 118 },
+        { x: vx + 208, y: 72 },  { x: vx + 316, y: 72 },
+        { x: vx + 316, y: 116 }, { x: vx + 472, y: 116 }
+    ];
+    water_patches = [
+        { x1: vx + 368, y1: 164, x2: vx + 460, y2: 204, rustle: 0 },
+        { x1: vx + 336, y1: 244, x2: vx + 472, y2: 348, rustle: 0 }
+    ];
+    array_push(trainer_defs, { name: "HIKER NOB",    sprite: spr_hiker_1x,  x: vx + 88,  y: 154, reward: 468, party: [{ id: 74, level: 13 }, { id: 74, level: 13 }, { id: 66, level: 13 }] });
+    array_push(trainer_defs, { name: "CAMPER FLINT", sprite: spr_camper_1x, x: vx + 120, y: 108, reward: 280, party: [{ id: 19, level: 14 }, { id: 23, level: 14 }] });
+    array_push(trainer_defs, { name: "LASS HALEY",   sprite: spr_lass_1x,   x: vx + 256, y: 82,  reward: 208, party: [{ id: 43, level: 13 }, { id: 16, level: 13 }, { id: 43, level: 13 }] });
+    array_push(trainer_defs, { name: "YOUNGSTER CHAD", sprite: spr_youngster_1x, x: vx + 356, y: 108, reward: 240, party: [{ id: 23, level: 14 }, { id: 27, level: 14 }] });
+    if (!game_is_item_collected("r25_super")) {
+        array_push(ground_items, { id: "r25_super", x: vx + 216, y: 148, kind: "super_potion", amount: 1, label: "SUPER POTION", collected: false });
+    }
+} else if (area_id == "route_25_bill") {
+    area_title = "CASA DO BILL";
+    bg_sprite = spr_bg_route_25_bill_43;
+    wild_table = "none";
+    next_fwd = "cerulean_city";
+    next_rev = "cerulean_city";
+    waypoints = [
+        { x: vx + 16, y: 120 }, { x: vx + 120, y: 120 },
+        { x: vx + 120, y: 96 }
+    ];
 } else {
     area_id = "route_01_p1";
     global.game.current_area_id = area_id;
@@ -424,10 +894,10 @@ for (var _i = 0; _i < _team_len; _i++) {
         y: waypoints[0].y,
         facing: 1,
         lane_offset: _lane_offsets[_spawn_order mod 6],
-        move_speed: 0.48 + (_spd / 100.0) * 0.65,
+        move_speed: 0.30 + (_spd / 100.0) * 0.42,
         atk_cd: 0,
         atk_cd_max: max(26, 60 - floor(_spd * 0.28)),
-        atk_range: calc_attack_range(_tm.stats, false),
+        atk_range: calc_attack_range(_tm.stats, _tm.level, false),
         blocked: false,
         hit_flash: 0,
         anim_frame: _spawn_order * 0.5
@@ -466,7 +936,7 @@ calc_damage = function(_atk_stats, _atk_type, _def_stats, _def_types, _lvl, _mov
     }
     var _off = max(5, max(_atk_stats.attack, _atk_stats.sp_atk));
     var _def = max(5, (_def_stats.defense + _def_stats.sp_def) * 0.5);
-    var _base = ((((2 * _lvl / 5) + 2) * _pwr * (_off / _def)) / 50) + 2;
+    var _base = ((((2 * _lvl / 5) + 2) * _pwr * (_off / _def)) / 90) + 1;
     var _dmg = max(1, round(_base * _mult));
     return { dmg: _dmg, mult: _mult };
 };
@@ -516,6 +986,9 @@ collect_ground_item = function(_item) {
     } else if (_item.kind == "super_potion") {
         game_add_bag_item("items", "super_potion", _item.amount);
         spawn_float(_item.x, _item.y - 16, "ACHOU " + _item.label + "!", make_color_rgb(112, 208, 248));
+    } else if (_item.kind == "moon_stone") {
+        game_add_bag_item("items", "moon_stone", _item.amount);
+        spawn_float(_item.x, _item.y - 16, "ACHOU " + _item.label + "!", make_color_rgb(196, 176, 255));
     }
 };
 
@@ -526,6 +999,9 @@ build_exit_options = function() {
         array_push(exit_options, { label: ui_tr(rev_label_pt, rev_label_en), action: next_rev, col: make_color_rgb(66, 162, 82) });
     } else {
         array_push(exit_options, { label: ui_tr(fwd_label_pt, fwd_label_en), action: next_fwd, col: make_color_rgb(66, 162, 82) });
+        if (alt_fwd != "") {
+            array_push(exit_options, { label: ui_tr(alt_fwd_label_pt, alt_fwd_label_en), action: alt_fwd, col: make_color_rgb(208, 132, 48) });
+        }
     }
     array_push(exit_options, { label: ui_tr("REVISITAR", "REPLAY"), action: area_id, col: make_color_rgb(76, 136, 208) });
     array_push(exit_options, { label: "MENU", action: "OPEN_MENU", col: make_color_rgb(124, 98, 184) });

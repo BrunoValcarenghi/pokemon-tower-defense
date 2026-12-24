@@ -49,7 +49,12 @@ if (menu_state == "START") {
 
     if (_in.confirm_key || (_in.mouse_click && _hstart != -1)) {
         var _choice = start_items[start_sel].id;
-        if (_choice == "POKEMON") {
+        if (_choice == "POKEDEX") {
+            sfx_play(snd_select);
+            dex_toc_sel = 0;
+            dex_toc_hab_scroll = 0;
+            menu_state = "POKEDEX_TOC";
+        } else if (_choice == "POKEMON") {
             sfx_play(snd_select);
             menu_state = "PARTY";
             party_sel = 0;
@@ -64,17 +69,187 @@ if (menu_state == "START") {
         } else if (_choice == "RED") {
             sfx_play(snd_select);
             menu_state = "TRAINER_CARD";
-        } else if (_choice == "SAVE") {
-            game_save_to_disk();
-            sfx_play(snd_item_get);
-            status_msg = ui_tr("Jogo salvo!", "Game saved!");
-            status_timer = 110;
         } else if (_choice == "OPTION") {
             sfx_play(snd_select);
             option_sel = 0;
             menu_state = "OPTION";
         } else {
             close_menu();
+        }
+    }
+    exit;
+}
+
+if (menu_state == "POKEDEX_TOC") {
+    var _toc_len = array_length(dex_toc_items);
+    if (_in.up || mouse_wheel_up()) {
+        dex_toc_sel = (dex_toc_sel + _toc_len - 1) mod _toc_len;
+        sfx_play(snd_cursor);
+    } else if (_in.down || mouse_wheel_down()) {
+        dex_toc_sel = (dex_toc_sel + 1) mod _toc_len;
+        sfx_play(snd_cursor);
+    }
+
+    // Keep habitat viewport (5 visible rows, indices 1..9) aligned with selection
+    if (dex_toc_sel >= 1) {
+        var _hab_idx = dex_toc_sel - 1;
+        if (_hab_idx < dex_toc_hab_scroll) {
+            dex_toc_hab_scroll = _hab_idx;
+        } else if (_hab_idx >= dex_toc_hab_scroll + 5) {
+            dex_toc_hab_scroll = _hab_idx - 4;
+        }
+    } else {
+        dex_toc_hab_scroll = 0;
+    }
+
+    var _htoc = -1;
+    if (ui_point_in_rect(_mx, _my, vx + 16, 70, vx + 318, 98)) {
+        _htoc = 0;
+    } else {
+        for (var _hi = 0; _hi < 5; _hi++) {
+            var _hy = 152 + (_hi * 30);
+            var _item_idx = 1 + dex_toc_hab_scroll + _hi;
+            if (_item_idx < _toc_len && ui_point_in_rect(_mx, _my, vx + 16, _hy, vx + 318, _hy + 28)) {
+                _htoc = _item_idx;
+                break;
+            }
+        }
+    }
+    if (_htoc != -1 && (_in.mouse_moved || _in.mouse_click)) {
+        if (dex_toc_sel != _htoc) { sfx_play(snd_cursor); }
+        dex_toc_sel = _htoc;
+    }
+
+    if (_in.cancel_key || _in.mouse_right_click) {
+        sfx_play(snd_cancel);
+        menu_state = "START";
+        exit;
+    }
+
+    if (_in.confirm_key || (_in.mouse_click && _htoc != -1)) {
+        var _picked = dex_toc_items[dex_toc_sel];
+        dex_list_ids = game_get_pokedex_habitat_ids(_picked.id);
+        dex_list_title = (_picked.id == "kanto")
+            ? ui_tr("LISTA POKÉMON", "POKÉMON LIST")
+            : string_upper(ui_tr(_picked.label_pt, _picked.label_en));
+        dex_list_sel = 0;
+        dex_list_scroll = 0;
+        sfx_play(snd_select);
+        menu_state = "POKEDEX_LIST";
+    }
+    exit;
+}
+
+if (menu_state == "POKEDEX_LIST") {
+    var _llen = array_length(dex_list_ids);
+    var _vis = 9;
+    if (_llen <= 0) {
+        menu_state = "POKEDEX_TOC";
+        exit;
+    }
+
+    if (_in.up || mouse_wheel_up()) {
+        dex_list_sel = max(0, dex_list_sel - 1);
+        sfx_play(snd_cursor);
+    } else if (_in.down || mouse_wheel_down()) {
+        dex_list_sel = min(_llen - 1, dex_list_sel + 1);
+        sfx_play(snd_cursor);
+    } else if (_in.left) {
+        dex_list_sel = max(0, dex_list_sel - _vis);
+        sfx_play(snd_cursor);
+    } else if (_in.right) {
+        dex_list_sel = min(_llen - 1, dex_list_sel + _vis);
+        sfx_play(snd_cursor);
+    }
+
+    if (dex_list_sel < dex_list_scroll) {
+        dex_list_scroll = dex_list_sel;
+    } else if (dex_list_sel >= dex_list_scroll + _vis) {
+        dex_list_scroll = dex_list_sel - _vis + 1;
+    }
+    dex_list_scroll = clamp(dex_list_scroll, 0, max(0, _llen - _vis));
+
+    // Clicking orange up/down scroll arrows
+    if (_in.mouse_click && ui_point_in_rect(_mx, _my, vx + 382, 34, vx + 422, 56) && dex_list_scroll > 0) {
+        dex_list_scroll = max(0, dex_list_scroll - _vis);
+        dex_list_sel = dex_list_scroll;
+        sfx_play(snd_cursor);
+        exit;
+    }
+    if (_in.mouse_click && ui_point_in_rect(_mx, _my, vx + 382, 300, vx + 422, 326) && dex_list_scroll + _vis < _llen) {
+        dex_list_scroll = min(max(0, _llen - _vis), dex_list_scroll + _vis);
+        dex_list_sel = dex_list_scroll;
+        sfx_play(snd_cursor);
+        exit;
+    }
+
+    var _hrow = -1;
+    for (var _ri = 0; _ri < _vis; _ri++) {
+        var _idx = dex_list_scroll + _ri;
+        if (_idx >= _llen) { break; }
+        var _ry = 44 + (_ri * 30);
+        if (ui_point_in_rect(_mx, _my, vx + 16, _ry, vx + 464, _ry + 28)) {
+            _hrow = _idx;
+            break;
+        }
+    }
+    if (_hrow != -1 && (_in.mouse_moved || _in.mouse_click)) {
+        if (dex_list_sel != _hrow) { sfx_play(snd_cursor); }
+        dex_list_sel = _hrow;
+    }
+
+    if (_in.cancel_key || _in.mouse_right_click) {
+        sfx_play(snd_cancel);
+        menu_state = "POKEDEX_TOC";
+        exit;
+    }
+
+    if (_in.confirm_key || (_in.mouse_click && _hrow != -1)) {
+        var _pid = dex_list_ids[dex_list_sel];
+        if (game_is_pokedex_seen(_pid)) {
+            dex_entry_id = _pid;
+            sfx_play(snd_select);
+            sfx_play_cry(_pid);
+            menu_state = "POKEDEX_ENTRY";
+        } else {
+            sfx_play(snd_cancel);
+        }
+    }
+    exit;
+}
+
+if (menu_state == "POKEDEX_ENTRY") {
+    if (_in.cancel_key || _in.mouse_right_click) {
+        sfx_play(snd_cancel);
+        menu_state = "POKEDEX_LIST";
+        exit;
+    }
+
+    // Play cry via M/Enter/C or clicking the Pokémon sprite
+    var _cry_click = (_in.mouse_click && ui_point_in_rect(_mx, _my, vx + 280, 48, vx + 460, 192));
+    if (_in.menu_key || keyboard_check_pressed(ord("C")) || _cry_click) {
+        sfx_play_cry(dex_entry_id);
+        exit;
+    }
+
+    // Next / Previous seen Pokémon in current list
+    var _step_dir = 0;
+    if (_in.right || _in.down || _in.confirm_key) { _step_dir = 1; }
+    else if (_in.left || _in.up) { _step_dir = -1; }
+
+    if (_step_dir != 0) {
+        var _elen = array_length(dex_list_ids);
+        if (_elen > 1) {
+            for (var _k = 1; _k < _elen; _k++) {
+                var _cand_idx = (dex_list_sel + (_step_dir * _k) + (_elen * 2)) mod _elen;
+                var _cand_id = dex_list_ids[_cand_idx];
+                if (game_is_pokedex_seen(_cand_id)) {
+                    dex_list_sel = _cand_idx;
+                    dex_entry_id = _cand_id;
+                    sfx_play_cry(_cand_id);
+                    break;
+                }
+            }
         }
     }
     exit;
@@ -418,6 +593,36 @@ if (menu_state == "BAG_TARGET") {
                 bag_pending_item = undefined;
                 menu_state = "BAG";
             }
+        } else if (bag_pending_item.id == "moon_stone") {
+            var _ms_evo = -1;
+            if (_tp.id == 30) { _ms_evo = 31; }      // Nidorina -> Nidoqueen
+            else if (_tp.id == 33) { _ms_evo = 34; } // Nidorino -> Nidoking
+            else if (_tp.id == 35) { _ms_evo = 36; } // Clefairy -> Clefable
+            else if (_tp.id == 39) { _ms_evo = 40; } // Jigglypuff -> Wigglytuff
+            if (_ms_evo <= 0) {
+                sfx_play(snd_cancel);
+                status_msg = ui_tr("Sem efeito em " + string_upper(_tp.name) + "!", "No effect on " + string_upper(_tp.name) + "!");
+                status_timer = 100;
+            } else {
+                var _ne = get_pokemon_data(_ms_evo);
+                var _new_nm = is_undefined(_ne) ? ("POKÉMON #" + string(_ms_evo)) : _ne.name;
+                bag_pending_item.qty -= 1;
+                bag_pending_item = undefined;
+                evo_cur = {
+                    unit: _tp,
+                    old_id: _tp.id,
+                    old_name: _tp.name,
+                    new_id: _ms_evo,
+                    new_name: _new_nm
+                };
+                evo_phase = "INTRO";
+                evo_timer = 0;
+                evo_flash = 0.0;
+                evo_show_new = false;
+                evo_toggle_cd = 14;
+                sfx_play_cry(_tp.id);
+                menu_state = "BAG_EVOLUTION";
+            }
         } else if (bag_pending_item.revive) {
             if (_tp.hp <= 0) {
                 _tp.hp = max(1, floor(_tp.max_hp * 0.5));
@@ -450,6 +655,61 @@ if (menu_state == "BAG_TARGET") {
                 bag_pending_item = undefined;
                 menu_state = "BAG";
             }
+        }
+    }
+    exit;
+}
+
+if (menu_state == "BAG_EVOLUTION") {
+    if (is_undefined(evo_cur)) {
+        menu_state = "BAG";
+        exit;
+    }
+    evo_timer += 1;
+    if (evo_flash > 0.0) {
+        evo_flash = max(0.0, evo_flash - 0.05);
+    }
+
+    var _ev_confirm = (_in.confirm_key || _in.mouse_click);
+    if (evo_phase == "INTRO") {
+        if (evo_timer >= 42 || _ev_confirm) {
+            evo_phase = "MORPH";
+            evo_timer = 0;
+            evo_show_new = false;
+            evo_toggle_cd = 14;
+        }
+    } else if (evo_phase == "MORPH") {
+        if (_ev_confirm) {
+            game_evolve_unit_once(evo_cur.unit, evo_cur.new_id);
+            game_save_to_disk();
+            evo_phase = "DONE";
+            evo_timer = 0;
+            evo_flash = 1.0;
+            sfx_play(snd_level_up);
+            sfx_play_cry(evo_cur.new_id);
+        } else {
+            evo_toggle_cd -= 1;
+            if (evo_toggle_cd <= 0) {
+                evo_show_new = !evo_show_new;
+                var _prog = clamp(evo_timer / 150.0, 0, 1);
+                evo_toggle_cd = max(3, round(lerp(14, 3, _prog)));
+                sfx_play(snd_cursor);
+            }
+            if (evo_timer >= 150) {
+                game_evolve_unit_once(evo_cur.unit, evo_cur.new_id);
+                game_save_to_disk();
+                evo_phase = "DONE";
+                evo_timer = 0;
+                evo_flash = 1.0;
+                sfx_play(snd_level_up);
+                sfx_play_cry(evo_cur.new_id);
+            }
+        }
+    } else if (evo_phase == "DONE") {
+        if (evo_timer >= 16 && (_ev_confirm || _in.cancel_key || _in.mouse_right_click)) {
+            sfx_play(snd_select);
+            evo_cur = undefined;
+            menu_state = "BAG";
         }
     }
     exit;

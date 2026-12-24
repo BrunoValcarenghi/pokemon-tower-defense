@@ -292,22 +292,25 @@ if (ui_mode == "HUB") {
     exit;
 } else if (ui_mode == "PATHS") {
     var _plen = array_length(path_options);
-    ui_draw_panel(vx + 12, 34, vx + 288, 84 + (_plen * 36));
-    ui_draw_text_shadow_2x(vx + 24, 46, ui_tr("CAMINHOS:", "PATHS:"), make_color_rgb(56, 60, 72));
+    var _py0 = (_plen >= 6) ? 62 : 76;
+    var _pstep = (_plen >= 6) ? 30 : 36;
+    var _ph = (_plen >= 6) ? 26 : 30;
+    ui_draw_panel(vx + 12, 30, vx + 288, _py0 + (_plen * _pstep) + 6);
+    ui_draw_text_shadow_2x(vx + 24, 38, ui_tr("CAMINHOS:", "PATHS:"), make_color_rgb(56, 60, 72));
 
     for (var _p = 0; _p < _plen; _p++) {
-        var _py1 = 76 + (_p * 36);
+        var _py1 = _py0 + (_p * _pstep);
         var _pact = (_p == path_sel);
         draw_set_color(_pact ? make_color_rgb(48, 52, 68) : make_color_rgb(156, 162, 178));
-        draw_rectangle(vx + 22, _py1, vx + 276, _py1 + 30, false);
+        draw_rectangle(vx + 22, _py1, vx + 276, _py1 + _ph, false);
         draw_set_color(_pact ? make_color_rgb(72, 136, 208) : make_color_rgb(234, 232, 222));
-        draw_rectangle(vx + 24, _py1 + 2, vx + 274, _py1 + 28, false);
+        draw_rectangle(vx + 24, _py1 + 2, vx + 274, _py1 + _ph - 2, false);
 
         var _plbl = ui_tr(path_options[_p].label_pt, path_options[_p].label_en);
         if (_pact) {
-            ui_draw_text_shadow_2x(vx + 32, _py1 + 4, "> " + _plbl, c_white, make_color_rgb(38, 42, 54));
+            ui_draw_text_shadow_2x(vx + 32, _py1 + ((_plen >= 6) ? 2 : 4), "> " + _plbl, c_white, make_color_rgb(38, 42, 54));
         } else {
-            ui_draw_text_shadow_2x(vx + 32, _py1 + 4, _plbl, make_color_rgb(72, 78, 94));
+            ui_draw_text_shadow_2x(vx + 32, _py1 + ((_plen >= 6) ? 2 : 4), _plbl, make_color_rgb(72, 78, 94));
         }
     }
 } else if (ui_mode == "MART") {
@@ -374,6 +377,19 @@ if (ui_mode == "HUB") {
 }
 
 // 5. Bottom Dialogue Panel (taller box so all 2x text fits with generous margin!)
+if (ui_mode == "BUY_MAGIKARP") {
+    ui_draw_panel(vx + 286, 156, vx + 474, 240);
+    ui_use_gba_font_2x();
+    var _mk_lbls = [ui_tr("SIM ($500)", "YES ($500)"), ui_tr("NÃO", "NO")];
+    for (var _mki = 0; _mki < 2; _mki++) {
+        var _mky = 170 + (_mki * 32);
+        if (_mki == magikarp_confirm_sel) {
+            ui_draw_text_shadow_2x(vx + 298, _mky, ">", make_color_rgb(224, 56, 48));
+        }
+        ui_draw_text_shadow_2x(vx + 316, _mky, _mk_lbls[_mki], make_color_rgb(56, 60, 72));
+    }
+}
+
 ui_draw_panel(vx + 10, 252, 630, 356);
 ui_draw_text_shadow_2x(vx + 22, 264, dialog_speaker, make_color_rgb(184, 72, 92));
 ui_draw_text_ext_shadow_2x(vx + 22, 290, dialog_text, 24, 436, make_color_rgb(56, 60, 72));

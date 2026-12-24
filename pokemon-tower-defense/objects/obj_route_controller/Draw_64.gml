@@ -228,14 +228,17 @@ if (global.game.repel_active) {
 
 draw_set_color(make_color_rgb(236, 198, 76));
 draw_rectangle(btn_speed_rect[0], btn_speed_rect[1], btn_speed_rect[2], btn_speed_rect[3], false);
-draw_set_color((game_speed == 2) ? make_color_rgb(66, 162, 82) : make_color_rgb(56, 66, 92));
+var _spd_bg = (game_speed == 3)
+    ? make_color_rgb(212, 88, 44)
+    : ((game_speed == 2) ? make_color_rgb(66, 162, 82) : make_color_rgb(56, 66, 92));
+draw_set_color(_spd_bg);
 draw_rectangle(btn_speed_rect[0] + 1, btn_speed_rect[1] + 1, btn_speed_rect[2] - 1, btn_speed_rect[3] - 1, false);
 draw_set_halign(fa_center);
 ui_draw_text_shadow((btn_speed_rect[0] + btn_speed_rect[2]) * 0.5, 6, "VEL " + string(game_speed) + "x", c_white, make_color_rgb(20, 24, 34));
 draw_set_halign(fa_left);
 
 // Temporary hint banner at bottom of 4:3 viewport
-if (banner_timer > 0 && route_state == "PLAYING") {
+if (banner_timer > 0 && (route_state == "PLAYING" || route_state == "EXIT_CHOICE")) {
     draw_set_alpha(clamp(banner_timer / 30.0, 0, 1));
     ui_draw_panel(vx + 12, 326, 628, 354);
     draw_set_halign(fa_center);
@@ -384,26 +387,53 @@ if (route_state == "GYM_VICTORY") {
     ui_draw_panel(vcx - 210, 56, vcx + 210, 304);
     ui_use_gba_font_2x();
     draw_set_halign(fa_center);
+    var _is_misty = (area_id == "cerulean_gym");
     ui_draw_text_shadow_2x(vcx, 72, ui_tr("VITÓRIA NO GINÁSIO!", "GYM VICTORY!"), make_color_rgb(208, 148, 36));
     ui_draw_text_ext_shadow_2x(
         vcx, 106,
-        ui_tr("BROCK: Você superou minha\ndefesa de pedra!", "BROCK: You broke through\nmy rock-hard defense!"),
+        _is_misty
+            ? ui_tr("MISTY: Uau! Você superou\nmeus POKÉMON de Água!", "MISTY: Wow! You beat\nmy Water POKÉMON!")
+            : ui_tr("BROCK: Você superou minha\ndefesa de pedra!", "BROCK: You broke through\nmy rock-hard defense!"),
         24, 380, make_color_rgb(56, 60, 72)
     );
 
-    if (sprite_exists(spr_badge_boulder)) {
-        draw_sprite(spr_badge_boulder, 0, vcx - 96, 184);
+    var _badge_spr = _is_misty ? spr_badge_cascade : spr_badge_boulder;
+    var _tm_spr = _is_misty ? spr_item_tm_water : spr_item_tm_rock;
+    if (sprite_exists(_badge_spr)) {
+        draw_sprite(_badge_spr, 0, vcx - 96, 184);
     }
-    if (sprite_exists(spr_item_tm_rock)) {
-        draw_sprite_ext(spr_item_tm_rock, 0, vcx + 96, 184, 1.5, 1.5, 0, c_white, 1);
+    if (sprite_exists(_tm_spr)) {
+        draw_sprite_ext(_tm_spr, 0, vcx + 96, 184, 1.5, 1.5, 0, c_white, 1);
     }
 
     ui_draw_text_ext_shadow_2x(
         vcx, 212,
-        ui_tr("Ganhou INSÍGNIA ROCHA\ne TM39 ROCK TOMB!", "Earned BOULDER BADGE\nand TM39 ROCK TOMB!"),
+        _is_misty
+            ? ui_tr("Ganhou INSÍGNIA CASCATA\ne TM03 WATER PULSE!", "Earned CASCADE BADGE\nand TM03 WATER PULSE!")
+            : ui_tr("Ganhou INSÍGNIA ROCHA\ne TM39 ROCK TOMB!", "Earned BOULDER BADGE\nand TM39 ROCK TOMB!"),
         24, 380, make_color_rgb(56, 136, 64)
     );
     ui_draw_text_shadow_2x(vcx, 268, ui_tr("[Z / Clique] Continuar", "[Z / Click] Continue"), make_color_rgb(76, 124, 196));
+    draw_set_halign(fa_left);
+}
+
+if (route_state == "BILL_EVENT") {
+    draw_set_alpha(0.65);
+    draw_set_color(c_black);
+    draw_rectangle(vx, 0, 640, 360, false);
+    draw_set_alpha(1);
+
+    ui_draw_panel(vcx - 210, 72, vcx + 210, 288);
+    ui_use_gba_font_2x();
+    draw_set_halign(fa_center);
+    ui_draw_text_shadow_2x(vcx, 90, ui_tr("CASA DO BILL", "BILL'S SEA COTTAGE"), make_color_rgb(56, 120, 196));
+    ui_draw_text_ext_shadow_2x(
+        vcx, 128,
+        ui_tr("BILL: Valeu pela visita!\nFique com este S.S. TICKET\npara embarcar no S.S. Anne!", "BILL: Thanks for visiting!\nTake this S.S. TICKET\nto board the S.S. Anne!"),
+        26, 384, make_color_rgb(56, 60, 72)
+    );
+    ui_draw_text_shadow_2x(vcx, 218, ui_tr("Recebeu S.S. TICKET!", "Received S.S. TICKET!"), make_color_rgb(56, 136, 64));
+    ui_draw_text_shadow_2x(vcx, 252, ui_tr("[Z / Clique] Voltar p/ Cerulean", "[Z / Click] Back to Cerulean"), make_color_rgb(76, 124, 196));
     draw_set_halign(fa_left);
 }
 

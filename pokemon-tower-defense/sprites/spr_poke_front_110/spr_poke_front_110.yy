@@ -2,10 +2,10 @@
   "$GMSprite": "v2",
   "%Name": "spr_poke_front_110",
   "bboxMode": 0,
-  "bbox_bottom": 77,
-  "bbox_left": 12,
-  "bbox_right": 89,
-  "bbox_top": 14,
+  "bbox_bottom": 56,
+  "bbox_left": 2,
+  "bbox_right": 61,
+  "bbox_top": 3,
   "collisionKind": 1,
   "collisionTolerance": 0,
   "DynamicTexturePage": false,
@@ -22,7 +22,7 @@
   ],
   "gridX": 0,
   "gridY": 0,
-  "height": 96,
+  "height": 64,
   "HTile": false,
   "layers": [
     {
@@ -42,8 +42,8 @@
   "nineSlice": null,
   "origin": 4,
   "parent": {
-    "name": "Front",
-    "path": "folders/Sprites/Pokemon/Front.yy"
+    "name": "Pokemon",
+    "path": "folders/Sprites/Pokemon.yy"
   },
   "preMultiplyAlpha": false,
   "resourceType": "GMSprite",
@@ -132,16 +132,16 @@
     ],
     "visibleRange": null,
     "volume": 1.0,
-    "xorigin": 48,
-    "yorigin": 48
+    "xorigin": 32,
+    "yorigin": 32
   },
   "swatchColours": null,
   "swfPrecision": 2.525,
   "textureGroupId": {
-    "name": "tg_pokemon",
-    "path": "texturegroups/tg_pokemon"
+    "name": "Default",
+    "path": "texturegroups/Default"
   },
   "type": 0,
   "VTile": false,
-  "width": 96
+  "width": 64
 }

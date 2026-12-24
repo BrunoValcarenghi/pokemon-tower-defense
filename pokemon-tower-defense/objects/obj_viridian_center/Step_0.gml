@@ -84,10 +84,13 @@ if (ui_mode == "PATHS") {
         sfx_play(snd_cursor);
     }
 
+    var _py0 = (_plen >= 6) ? 62 : 76;
+    var _pstep = (_plen >= 6) ? 30 : 36;
+    var _ph = (_plen >= 6) ? 26 : 30;
     var _phov = -1;
     for (var _p = 0; _p < _plen; _p++) {
-        var _py1 = 76 + (_p * 36);
-        if (ui_point_in_rect(_mx, _my, vx + 22, _py1, vx + 276, _py1 + 30)) {
+        var _py1 = _py0 + (_p * _pstep);
+        if (ui_point_in_rect(_mx, _my, vx + 22, _py1, vx + 276, _py1 + _ph)) {
             _phov = _p;
             break;
         }
@@ -133,17 +136,63 @@ if (ui_mode == "PATHS") {
             }
         } else if (_pact == "route_03") {
             var _bc3 = variable_struct_exists(global.game, "badges") ? global.game.badges : 0;
-            sfx_play(snd_cancel);
-            dialog_speaker = ui_tr("GUARDA:", "GUARD:");
             if (_bc3 < 1) {
+                sfx_play(snd_cancel);
+                dialog_speaker = ui_tr("GUARDA:", "GUARD:");
                 dialog_text = ui_tr("Bloqueado! Vença o Ginásio de Pewter primeiro!", "Blocked! Beat Pewter Gym first!");
             } else {
-                dialog_text = ui_tr("Em breve!", "Coming soon!");
+                sfx_play(snd_select);
+                global.game.route_reverse = false;
+                game_enter_area("route_03_p1");
             }
         } else if (_pact == "route_02_back") {
             sfx_play(snd_select);
             global.game.route_reverse = true;
             game_enter_area("route_02_north");
+        } else if (_pact == "cerulean_gym") {
+            var _bc_cg = variable_struct_exists(global.game, "badges") ? global.game.badges : 0;
+            if (_bc_cg >= 2) {
+                sfx_play(snd_cursor);
+                dialog_speaker = "CERULEAN:";
+                dialog_text = ui_tr("Você já venceu o Ginásio de Cerulean!", "You already cleared Cerulean Gym!");
+            } else {
+                sfx_play(snd_select);
+                global.game.route_reverse = false;
+                game_enter_area("cerulean_gym");
+            }
+        } else if (_pact == "route_24") {
+            sfx_play(snd_select);
+            global.game.route_reverse = false;
+            game_enter_area("route_24_rival");
+        } else if (_pact == "route_05") {
+            var _bc5 = variable_struct_exists(global.game, "badges") ? global.game.badges : 0;
+            sfx_play(snd_cancel);
+            dialog_speaker = ui_tr("GUARDA:", "GUARD:");
+            if (_bc5 < 2) {
+                dialog_text = ui_tr("Bloqueado! Vença o Ginásio de Cerulean primeiro!", "Blocked! Beat Cerulean Gym first!");
+            } else {
+                dialog_text = ui_tr("Em breve!", "Coming soon!");
+            }
+        } else if (_pact == "route_09") {
+            sfx_play(snd_cancel);
+            dialog_speaker = ui_tr("ROTA 9:", "ROUTE 9:");
+            if (!game_has_hm("hm01_cut")) {
+                dialog_text = ui_tr("Bloqueado! Você precisa do HM01 CUT na mochila!", "Blocked! You need HM01 CUT in your Bag!");
+            } else {
+                dialog_text = ui_tr("Em breve!", "Coming soon!");
+            }
+        } else if (_pact == "route_04_back") {
+            sfx_play(snd_select);
+            global.game.route_reverse = true;
+            game_enter_area("route_04_east");
+        } else if (_pact == "mt_moon_enter") {
+            sfx_play(snd_select);
+            global.game.route_reverse = false;
+            game_enter_area("mt_moon_02");
+        } else if (_pact == "route_03_back") {
+            sfx_play(snd_select);
+            global.game.route_reverse = true;
+            game_enter_area("route_03_p4");
         }
     }
     exit;
@@ -523,6 +572,57 @@ if (ui_mode == "TALK") {
 
     if (_in.confirm_key || (_in.mouse_click && _nhov != -1)) {
         talk_to_npc(npcs[talk_sel]);
+    }
+    exit;
+}
+
+if (ui_mode == "BUY_MAGIKARP") {
+    if (_in.up || _in.down || _in.left || _in.right) {
+        magikarp_confirm_sel = 1 - magikarp_confirm_sel;
+        sfx_play(snd_cursor);
+    }
+
+    var _mkh = -1;
+    for (var _mki = 0; _mki < 2; _mki++) {
+        var _mky = 170 + (_mki * 32);
+        if (ui_point_in_rect(_mx, _my, vx + 296, _mky, vx + 468, _mky + 28)) {
+            _mkh = _mki;
+            break;
+        }
+    }
+    if (_mkh != -1 && (_in.mouse_moved || _in.mouse_click)) {
+        if (magikarp_confirm_sel != _mkh) { sfx_play(snd_cursor); }
+        magikarp_confirm_sel = _mkh;
+    }
+
+    if (_in.cancel_key || _in.mouse_right_click) {
+        sfx_play(snd_cancel);
+        dialog_text = ui_tr("Que pena! É o negócio da sua vida!", "Too bad! It's the deal of a lifetime!");
+        ui_mode = "TALK";
+        exit;
+    }
+
+    if (_in.confirm_key || (_in.mouse_click && _mkh != -1)) {
+        var _mknpc = magikarp_npc_ref;
+        if (magikarp_confirm_sel == 0 && !is_undefined(_mknpc)) {
+            if (global.game.money >= _mknpc.price) {
+                global.game.money -= _mknpc.price;
+                game_mark_item_collected(_mknpc.flag);
+                var _dest_mk = game_add_captured_pokemon(129, 5, "MT. MOON CENTER", undefined, false);
+                game_save_to_disk();
+                sfx_play(snd_item_get);
+                dialog_text = (_dest_mk == "team")
+                    ? ui_tr("Negócio fechado! Comprou MAGIKARP Lv.5 por $500!", "Deal! Bought MAGIKARP Lv.5 for $500!")
+                    : ui_tr("Negócio fechado! MAGIKARP Lv.5 foi pro seu PC!", "Deal! MAGIKARP Lv.5 sent to your PC!");
+            } else {
+                sfx_play(snd_cancel);
+                dialog_text = ui_tr("Você não tem $500! Volte quando tiver dinheiro.", "You don't have $500! Come back with more money.");
+            }
+        } else {
+            sfx_play(snd_cancel);
+            dialog_text = ui_tr("Que pena! É o negócio da sua vida!", "Too bad! It's the deal of a lifetime!");
+        }
+        ui_mode = "TALK";
     }
     exit;
 }

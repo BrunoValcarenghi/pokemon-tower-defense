@@ -268,13 +268,14 @@ function ui_get_item_sprite(_item_id) {
         case "revive": return spr_item_revive;
         case "repel": return spr_item_repel;
         case "tm_rock": return spr_item_tm_rock;
+        case "tm_water": return spr_item_tm_water;
         default: return spr_item_poke_ball;
     }
 }
 
 function sfx_play(_snd) {
     if (!is_undefined(_snd) && audio_exists(_snd)) {
-        var _vol = 0.5;
+        var _vol = 1.0;
         if (variable_global_exists("game") && variable_struct_exists(global.game, "sfx_volume")) {
             _vol = clamp(global.game.sfx_volume / 100.0, 0, 1);
         }
@@ -282,7 +283,7 @@ function sfx_play(_snd) {
             return;
         }
         var _inst = audio_play_sound(_snd, 10, false);
-        audio_sound_gain(_inst, 0.20 * _vol, 0);
+        audio_sound_gain(_inst, 0.45 * _vol, 0);
     }
 }
 
@@ -296,7 +297,7 @@ function sfx_play_cry(_poke_id) {
         case 19: _snd = snd_cry_019; break;
     }
     if (!is_undefined(_snd) && audio_exists(_snd)) {
-        var _vol = 0.5;
+        var _vol = 1.0;
         if (variable_global_exists("game") && variable_struct_exists(global.game, "sfx_volume")) {
             _vol = clamp(global.game.sfx_volume / 100.0, 0, 1);
         }
@@ -304,7 +305,7 @@ function sfx_play_cry(_poke_id) {
             return;
         }
         var _inst = audio_play_sound(_snd, 10, false);
-        audio_sound_gain(_inst, 0.30 * _vol, 0);
+        audio_sound_gain(_inst, 0.55 * _vol, 0);
     }
 }
 
