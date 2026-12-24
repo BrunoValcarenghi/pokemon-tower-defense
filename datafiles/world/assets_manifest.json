@@ -1,0 +1,631 @@
+{
+  "schema_version": "1.0.0",
+  "project": "pokemon-reverse-tower-defense",
+  "target_platform": "html5_itchio",
+  "base_resolution": {
+    "width": 640,
+    "height": 360,
+    "aspect_ratio": "16:9",
+    "tile_size": 16,
+    "unit_sprite_size": 32
+  },
+  "routes": [
+    {
+      "id": "route_01",
+      "name": "Route 1",
+      "biome": "grassland",
+      "tileset": "assets_raw/routes/tileset_grassland.png",
+      "tile_size": 16,
+      "map_tiles": { "cols": 40, "rows": 22 },
+      "lanes": 1,
+      "tall_grass_zones": 3,
+      "trainer_tower_slots": 2,
+      "wild_pool_ids": [16, 19],
+      "trainers": ["youngster"]
+    },
+    {
+      "id": "route_02",
+      "name": "Route 2 / Viridian Forest Edge",
+      "biome": "forest",
+      "tileset": "assets_raw/routes/tileset_forest.png",
+      "tile_size": 16,
+      "map_tiles": { "cols": 40, "rows": 22 },
+      "lanes": 2,
+      "tall_grass_zones": 4,
+      "trainer_tower_slots": 4,
+      "wild_pool_ids": [10, 13, 16, 19, 25],
+      "trainers": ["bug_catcher", "youngster"]
+    },
+    {
+      "id": "route_03",
+      "name": "Route 3",
+      "biome": "mountain_path",
+      "tileset": "assets_raw/routes/tileset_mountain.png",
+      "tile_size": 16,
+      "map_tiles": { "cols": 44, "rows": 22 },
+      "lanes": 2,
+      "tall_grass_zones": 3,
+      "trainer_tower_slots": 6,
+      "wild_pool_ids": [16, 21, 39, 56],
+      "trainers": ["lass", "youngster", "bug_catcher"]
+    },
+    {
+      "id": "route_04",
+      "name": "Route 4 / Mt. Moon Exit",
+      "biome": "mountain_path",
+      "tileset": "assets_raw/routes/tileset_mountain.png",
+      "tile_size": 16,
+      "map_tiles": { "cols": 44, "rows": 22 },
+      "lanes": 1,
+      "tall_grass_zones": 3,
+      "trainer_tower_slots": 5,
+      "wild_pool_ids": [19, 21, 23, 27, 41, 74],
+      "trainers": ["hiker", "rocket_grunt"]
+    },
+    {
+      "id": "route_05",
+      "name": "Route 5",
+      "biome": "grassland",
+      "tileset": "assets_raw/routes/tileset_grassland.png",
+      "tile_size": 16,
+      "map_tiles": { "cols": 40, "rows": 22 },
+      "lanes": 2,
+      "tall_grass_zones": 2,
+      "trainer_tower_slots": 5,
+      "wild_pool_ids": [16, 43, 52, 69],
+      "trainers": ["lass", "camper", "blue_rival"]
+    },
+    {
+      "id": "route_06",
+      "name": "Route 6",
+      "biome": "grassland",
+      "tileset": "assets_raw/routes/tileset_grassland.png",
+      "tile_size": 16,
+      "map_tiles": { "cols": 40, "rows": 22 },
+      "lanes": 2,
+      "tall_grass_zones": 3,
+      "trainer_tower_slots": 6,
+      "wild_pool_ids": [16, 43, 52, 54],
+      "trainers": ["bug_catcher", "camper", "picnicker"]
+    },
+    {
+      "id": "route_07",
+      "name": "Route 7",
+      "biome": "urban_path",
+      "tileset": "assets_raw/routes/tileset_urban.png",
+      "tile_size": 16,
+      "map_tiles": { "cols": 36, "rows": 22 },
+      "lanes": 2,
+      "tall_grass_zones": 2,
+      "trainer_tower_slots": 5,
+      "wild_pool_ids": [16, 37, 52, 58, 63],
+      "trainers": ["gambler", "lass"]
+    },
+    {
+      "id": "route_08",
+      "name": "Route 8",
+      "biome": "urban_path",
+      "tileset": "assets_raw/routes/tileset_urban.png",
+      "tile_size": 16,
+      "map_tiles": { "cols": 44, "rows": 22 },
+      "lanes": 2,
+      "tall_grass_zones": 3,
+      "trainer_tower_slots": 7,
+      "wild_pool_ids": [16, 23, 37, 52, 58],
+      "trainers": ["gambler", "lass", "biker"]
+    },
+    {
+      "id": "route_09",
+      "name": "Route 9",
+      "biome": "mountain_path",
+      "tileset": "assets_raw/routes/tileset_mountain.png",
+      "tile_size": 16,
+      "map_tiles": { "cols": 44, "rows": 22 },
+      "lanes": 2,
+      "tall_grass_zones": 3,
+      "trainer_tower_slots": 7,
+      "wild_pool_ids": [19, 21, 23, 27, 100],
+      "trainers": ["hiker", "bug_catcher", "picnicker"]
+    },
+    {
+      "id": "route_10",
+      "name": "Route 10 / Rock Tunnel Approach",
+      "biome": "mountain_path",
+      "tileset": "assets_raw/routes/tileset_mountain.png",
+      "tile_size": 16,
+      "map_tiles": { "cols": 42, "rows": 24 },
+      "lanes": 2,
+      "tall_grass_zones": 3,
+      "trainer_tower_slots": 7,
+      "wild_pool_ids": [21, 23, 81, 100, 125],
+      "trainers": ["hiker", "picnicker", "ace_trainer"]
+    },
+    {
+      "id": "route_11",
+      "name": "Route 11",
+      "biome": "grassland",
+      "tileset": "assets_raw/routes/tileset_grassland.png",
+      "tile_size": 16,
+      "map_tiles": { "cols": 46, "rows": 22 },
+      "lanes": 2,
+      "tall_grass_zones": 4,
+      "trainer_tower_slots": 8,
+      "wild_pool_ids": [21, 23, 96],
+      "trainers": ["youngster", "gambler", "psychic"]
+    },
+    {
+      "id": "route_12",
+      "name": "Route 12 / Silence Bridge",
+      "biome": "coast_bridge",
+      "tileset": "assets_raw/routes/tileset_coast.png",
+      "tile_size": 16,
+      "map_tiles": { "cols": 48, "rows": 22 },
+      "lanes": 1,
+      "tall_grass_zones": 2,
+      "trainer_tower_slots": 8,
+      "wild_pool_ids": [16, 43, 48, 72, 129, 143],
+      "trainers": ["swimmer", "camper", "ace_trainer"]
+    },
+    {
+      "id": "route_13",
+      "name": "Route 13",
+      "biome": "coast_bridge",
+      "tileset": "assets_raw/routes/tileset_coast.png",
+      "tile_size": 16,
+      "map_tiles": { "cols": 48, "rows": 24 },
+      "lanes": 3,
+      "tall_grass_zones": 3,
+      "trainer_tower_slots": 9,
+      "wild_pool_ids": [16, 43, 48, 83, 132],
+      "trainers": ["picnicker", "biker", "lass"]
+    },
+    {
+      "id": "route_14",
+      "name": "Route 14",
+      "biome": "grassland",
+      "tileset": "assets_raw/routes/tileset_grassland.png",
+      "tile_size": 16,
+      "map_tiles": { "cols": 44, "rows": 24 },
+      "lanes": 2,
+      "tall_grass_zones": 4,
+      "trainer_tower_slots": 9,
+      "wild_pool_ids": [17, 44, 48, 132],
+      "trainers": ["biker", "ace_trainer"]
+    },
+    {
+      "id": "route_15",
+      "name": "Route 15",
+      "biome": "grassland",
+      "tileset": "assets_raw/routes/tileset_grassland.png",
+      "tile_size": 16,
+      "map_tiles": { "cols": 46, "rows": 22 },
+      "lanes": 2,
+      "tall_grass_zones": 3,
+      "trainer_tower_slots": 9,
+      "wild_pool_ids": [17, 44, 48, 132],
+      "trainers": ["picnicker", "biker", "ace_trainer"]
+    },
+    {
+      "id": "route_16",
+      "name": "Route 16 / Cycling Road North",
+      "biome": "cycling_road",
+      "tileset": "assets_raw/routes/tileset_urban.png",
+      "tile_size": 16,
+      "map_tiles": { "cols": 44, "rows": 22 },
+      "lanes": 2,
+      "tall_grass_zones": 2,
+      "trainer_tower_slots": 8,
+      "wild_pool_ids": [20, 21, 84, 143],
+      "trainers": ["biker", "rocket_grunt"]
+    },
+    {
+      "id": "route_17",
+      "name": "Route 17 / Cycling Road",
+      "biome": "cycling_road",
+      "tileset": "assets_raw/routes/tileset_urban.png",
+      "tile_size": 16,
+      "map_tiles": { "cols": 50, "rows": 22 },
+      "lanes": 3,
+      "tall_grass_zones": 2,
+      "trainer_tower_slots": 10,
+      "wild_pool_ids": [20, 22, 84],
+      "trainers": ["biker", "ace_trainer"]
+    },
+    {
+      "id": "route_18",
+      "name": "Route 18",
+      "biome": "coast_bridge",
+      "tileset": "assets_raw/routes/tileset_coast.png",
+      "tile_size": 16,
+      "map_tiles": { "cols": 44, "rows": 22 },
+      "lanes": 2,
+      "tall_grass_zones": 3,
+      "trainer_tower_slots": 8,
+      "wild_pool_ids": [20, 22, 84],
+      "trainers": ["biker", "ace_trainer"]
+    },
+    {
+      "id": "route_19",
+      "name": "Route 19 / Sea Route",
+      "biome": "sea_route",
+      "tileset": "assets_raw/routes/tileset_sea.png",
+      "tile_size": 16,
+      "map_tiles": { "cols": 46, "rows": 24 },
+      "lanes": 3,
+      "tall_grass_zones": 4,
+      "trainer_tower_slots": 9,
+      "wild_pool_ids": [72, 73, 116, 120, 129],
+      "trainers": ["swimmer"]
+    },
+    {
+      "id": "route_20",
+      "name": "Route 20 / Seafoam Islands",
+      "biome": "sea_route",
+      "tileset": "assets_raw/routes/tileset_sea.png",
+      "tile_size": 16,
+      "map_tiles": { "cols": 50, "rows": 24 },
+      "lanes": 3,
+      "tall_grass_zones": 4,
+      "trainer_tower_slots": 10,
+      "wild_pool_ids": [72, 73, 86, 90, 116, 144],
+      "trainers": ["swimmer", "ace_trainer"]
+    },
+    {
+      "id": "route_21",
+      "name": "Route 21",
+      "biome": "sea_route",
+      "tileset": "assets_raw/routes/tileset_sea.png",
+      "tile_size": 16,
+      "map_tiles": { "cols": 44, "rows": 24 },
+      "lanes": 2,
+      "tall_grass_zones": 4,
+      "trainer_tower_slots": 9,
+      "wild_pool_ids": [17, 20, 72, 114],
+      "trainers": ["swimmer", "ace_trainer"]
+    },
+    {
+      "id": "route_22",
+      "name": "Route 22 / Victory Road Gate",
+      "biome": "victory_gate",
+      "tileset": "assets_raw/routes/tileset_mountain.png",
+      "tile_size": 16,
+      "map_tiles": { "cols": 48, "rows": 24 },
+      "lanes": 3,
+      "tall_grass_zones": 3,
+      "trainer_tower_slots": 10,
+      "wild_pool_ids": [21, 29, 32, 56, 61],
+      "trainers": ["ace_trainer", "rocket_grunt", "blue_rival"]
+    }
+  ],
+  "route_tilesets": [
+    {
+      "id": "tileset_grassland",
+      "path": "assets_raw/routes/tileset_grassland.png",
+      "resolution": [256, 256],
+      "tile_size": 16,
+      "frames": 1,
+      "includes": ["path_lane", "tall_grass_wild", "trees_border", "ledges", "tower_pad", "flowers"]
+    },
+    {
+      "id": "tileset_forest",
+      "path": "assets_raw/routes/tileset_forest.png",
+      "resolution": [256, 256],
+      "tile_size": 16,
+      "frames": 1,
+      "includes": ["dirt_lane", "dense_tall_grass", "canopy_trees", "stumps", "tower_pad"]
+    },
+    {
+      "id": "tileset_mountain",
+      "path": "assets_raw/routes/tileset_mountain.png",
+      "resolution": [256, 256],
+      "tile_size": 16,
+      "frames": 1,
+      "includes": ["rock_lane", "cliff_walls", "tall_grass_wild", "boulders", "tower_pad"]
+    },
+    {
+      "id": "tileset_urban",
+      "path": "assets_raw/routes/tileset_urban.png",
+      "resolution": [256, 256],
+      "tile_size": 16,
+      "frames": 1,
+      "includes": ["asphalt_lane", "fences", "street_lamps", "grass_patch", "tower_pad"]
+    },
+    {
+      "id": "tileset_coast",
+      "path": "assets_raw/routes/tileset_coast.png",
+      "resolution": [256, 256],
+      "tile_size": 16,
+      "frames": 1,
+      "includes": ["wooden_bridge_lane", "shallow_water", "sand_bank", "tall_grass_wild", "tower_pad"]
+    },
+    {
+      "id": "tileset_sea",
+      "path": "assets_raw/routes/tileset_sea.png",
+      "resolution": [256, 256],
+      "tile_size": 16,
+      "frames": 2,
+      "includes": ["water_lane_anim", "reef_border", "island_sand", "wild_water_zone", "tower_pad"]
+    }
+  ],
+  "interiors": {
+    "pokecenter": [
+      {
+        "id": "pokecenter_floor_wall",
+        "path": "assets_raw/interiors/pokecenter/pokecenter_tileset.png",
+        "resolution": [256, 128],
+        "tile_size": 16,
+        "frames": 1,
+        "notes": "Floor tiles, red pokeball emblem carpet, walls, windows, entrance mat"
+      },
+      {
+        "id": "pokecenter_counter",
+        "path": "assets_raw/interiors/pokecenter/pokecenter_counter.png",
+        "resolution": [128, 48],
+        "tile_size": 16,
+        "frames": 1,
+        "notes": "Nurse Joy reception desk with rounded corners"
+      },
+      {
+        "id": "pokecenter_heal_machine",
+        "path": "assets_raw/interiors/pokecenter/pokecenter_heal_machine.png",
+        "resolution": [48, 48],
+        "tile_size": 16,
+        "frames": 4,
+        "notes": "4-frame animation: idle, loading pokeballs, flashing glow, heal complete"
+      },
+      {
+        "id": "pokecenter_pc_terminal",
+        "path": "assets_raw/interiors/pokecenter/pokecenter_pc.png",
+        "resolution": [32, 48],
+        "tile_size": 16,
+        "frames": 2,
+        "notes": "Team/Box management PC with blinking screen"
+      }
+    ],
+    "pokemart": [
+      {
+        "id": "pokemart_floor_wall",
+        "path": "assets_raw/interiors/pokemart/pokemart_tileset.png",
+        "resolution": [256, 128],
+        "tile_size": 16,
+        "frames": 1,
+        "notes": "Blue-accented shop tiles, walls, welcome mat, display sign"
+      },
+      {
+        "id": "pokemart_counter",
+        "path": "assets_raw/interiors/pokemart/pokemart_counter.png",
+        "resolution": [96, 48],
+        "tile_size": 16,
+        "frames": 1,
+        "notes": "Checkout counter with blue trim"
+      },
+      {
+        "id": "pokemart_shelves",
+        "path": "assets_raw/interiors/pokemart/pokemart_shelves.png",
+        "resolution": [64, 64],
+        "tile_size": 16,
+        "frames": 1,
+        "notes": "Shelves stocked with Poké Balls, Potions, and upgrade items"
+      },
+      {
+        "id": "pokemart_register",
+        "path": "assets_raw/interiors/pokemart/pokemart_register.png",
+        "resolution": [32, 32],
+        "tile_size": 16,
+        "frames": 2,
+        "notes": "Cash register idle and purchase flash frame"
+      }
+    ]
+  },
+  "trainers": [
+    {
+      "id": "blue_rival",
+      "name": "Blue (Rival)",
+      "role": "tower_rival",
+      "path": "assets_raw/trainers/trainer_blue_rival.png",
+      "resolution": [32, 32],
+      "frames": 4,
+      "states": ["idle", "command", "hurt", "defeated"]
+    },
+    {
+      "id": "bug_catcher",
+      "name": "Bug Catcher",
+      "role": "tower_trainer",
+      "path": "assets_raw/trainers/trainer_bug_catcher.png",
+      "resolution": [32, 32],
+      "frames": 3,
+      "states": ["idle", "command", "defeated"]
+    },
+    {
+      "id": "youngster",
+      "name": "Youngster",
+      "role": "tower_trainer",
+      "path": "assets_raw/trainers/trainer_youngster.png",
+      "resolution": [32, 32],
+      "frames": 3,
+      "states": ["idle", "command", "defeated"]
+    },
+    {
+      "id": "lass",
+      "name": "Lass",
+      "role": "tower_trainer",
+      "path": "assets_raw/trainers/trainer_lass.png",
+      "resolution": [32, 32],
+      "frames": 3,
+      "states": ["idle", "command", "defeated"]
+    },
+    {
+      "id": "hiker",
+      "name": "Hiker",
+      "role": "tower_trainer",
+      "path": "assets_raw/trainers/trainer_hiker.png",
+      "resolution": [32, 32],
+      "frames": 3,
+      "states": ["idle", "command", "defeated"]
+    },
+    {
+      "id": "rocket_grunt",
+      "name": "Team Rocket Grunt",
+      "role": "tower_elite",
+      "path": "assets_raw/trainers/trainer_rocket_grunt.png",
+      "resolution": [32, 32],
+      "frames": 4,
+      "states": ["idle", "command", "hurt", "defeated"]
+    },
+    {
+      "id": "camper",
+      "name": "Camper",
+      "role": "tower_trainer",
+      "path": "assets_raw/trainers/trainer_camper.png",
+      "resolution": [32, 32],
+      "frames": 3,
+      "states": ["idle", "command", "defeated"]
+    },
+    {
+      "id": "picnicker",
+      "name": "Picnicker",
+      "role": "tower_trainer",
+      "path": "assets_raw/trainers/trainer_picnicker.png",
+      "resolution": [32, 32],
+      "frames": 3,
+      "states": ["idle", "command", "defeated"]
+    },
+    {
+      "id": "gambler",
+      "name": "Gambler",
+      "role": "tower_trainer",
+      "path": "assets_raw/trainers/trainer_gambler.png",
+      "resolution": [32, 32],
+      "frames": 3,
+      "states": ["idle", "command", "defeated"]
+    },
+    {
+      "id": "psychic",
+      "name": "Psychic",
+      "role": "tower_elite",
+      "path": "assets_raw/trainers/trainer_psychic.png",
+      "resolution": [32, 32],
+      "frames": 3,
+      "states": ["idle", "command", "defeated"]
+    },
+    {
+      "id": "biker",
+      "name": "Biker",
+      "role": "tower_elite",
+      "path": "assets_raw/trainers/trainer_biker.png",
+      "resolution": [32, 32],
+      "frames": 3,
+      "states": ["idle", "command", "defeated"]
+    },
+    {
+      "id": "swimmer",
+      "name": "Swimmer",
+      "role": "tower_trainer",
+      "path": "assets_raw/trainers/trainer_swimmer.png",
+      "resolution": [32, 32],
+      "frames": 3,
+      "states": ["idle", "command", "defeated"]
+    },
+    {
+      "id": "ace_trainer",
+      "name": "Ace Trainer",
+      "role": "tower_elite",
+      "path": "assets_raw/trainers/trainer_ace_trainer.png",
+      "resolution": [32, 32],
+      "frames": 4,
+      "states": ["idle", "command", "hurt", "defeated"]
+    },
+    {
+      "id": "npc_nurse_joy",
+      "name": "Nurse Joy",
+      "role": "npc_pokecenter",
+      "path": "assets_raw/trainers/npc_nurse_joy.png",
+      "resolution": [32, 32],
+      "frames": 2,
+      "states": ["idle", "bow"]
+    },
+    {
+      "id": "npc_mart_clerk",
+      "name": "Poké Mart Clerk",
+      "role": "npc_pokemart",
+      "path": "assets_raw/trainers/npc_mart_clerk.png",
+      "resolution": [32, 32],
+      "frames": 2,
+      "states": ["idle", "talk"]
+    }
+  ],
+  "ui": [
+    {
+      "id": "ui_unit_panel",
+      "path": "assets_raw/ui/ui_unit_panel.png",
+      "resolution": [640, 72],
+      "tile_size": 16,
+      "frames": 1,
+      "notes": "Bottom HUD bar for selecting and deploying Pokémon units"
+    },
+    {
+      "id": "ui_unit_card",
+      "path": "assets_raw/ui/ui_unit_card.png",
+      "resolution": [56, 60],
+      "tile_size": 8,
+      "frames": 3,
+      "notes": "Frames: ready, selected/hover, cooldown/disabled"
+    },
+    {
+      "id": "ui_energy_meter",
+      "path": "assets_raw/ui/ui_energy_meter.png",
+      "resolution": [144, 28],
+      "tile_size": 8,
+      "frames": 2,
+      "notes": "Deploy energy / PokéDollar counter frame and fill bar"
+    },
+    {
+      "id": "ui_hp_bar_unit",
+      "path": "assets_raw/ui/ui_hp_bar_unit.png",
+      "resolution": [32, 6],
+      "tile_size": 2,
+      "frames": 3,
+      "notes": "Ally Pokémon HP bar: green (>50%), yellow (20-50%), red (<20%)"
+    },
+    {
+      "id": "ui_hp_bar_tower",
+      "path": "assets_raw/ui/ui_hp_bar_tower.png",
+      "resolution": [40, 8],
+      "tile_size": 2,
+      "frames": 2,
+      "notes": "Enemy trainer/wild tower HP bar background and fill"
+    },
+    {
+      "id": "ui_btn_speed",
+      "path": "assets_raw/ui/ui_btn_speed.png",
+      "resolution": [36, 24],
+      "tile_size": 8,
+      "frames": 2,
+      "notes": "Frame 0: 1x speed, Frame 1: 2x fast-forward"
+    },
+    {
+      "id": "ui_btn_pause",
+      "path": "assets_raw/ui/ui_btn_pause.png",
+      "resolution": [24, 24],
+      "tile_size": 8,
+      "frames": 2,
+      "notes": "Frame 0: Pause, Frame 1: Play"
+    },
+    {
+      "id": "ui_btn_deploy",
+      "path": "assets_raw/ui/ui_btn_deploy.png",
+      "resolution": [64, 24],
+      "tile_size": 8,
+      "frames": 3,
+      "notes": "Frames: normal, hover, pressed"
+    },
+    {
+      "id": "ui_type_icons_atlas",
+      "path": "assets_raw/ui/ui_type_icons_atlas.png",
+      "resolution": [288, 16],
+      "tile_size": 16,
+      "frames": 18,
+      "notes": "18 horizontal 16x16 pixel type badges in alphabetical or standard order"
+    }
+  ]
+}
