@@ -11,7 +11,63 @@ var _in = global.ui_input;
 var _mx = _in.mouse_x_gui;
 var _my = _in.mouse_y_gui;
 
-if (state == "BROWSE") {
+if (state == "TUTORIAL_ASK") {
+    if (_in.left || _in.up) {
+        if (tut_ask_sel != 0) { sfx_play(snd_cursor); }
+        tut_ask_sel = 0;
+    } else if (_in.right || _in.down) {
+        if (tut_ask_sel != 1) { sfx_play(snd_cursor); }
+        tut_ask_sel = 1;
+    }
+
+    var _ht_ask = -1;
+    if (ui_point_in_rect(_mx, _my, tut_yes_rect[0], tut_yes_rect[1], tut_yes_rect[2], tut_yes_rect[3])) {
+        _ht_ask = 0;
+    } else if (ui_point_in_rect(_mx, _my, tut_no_rect[0], tut_no_rect[1], tut_no_rect[2], tut_no_rect[3])) {
+        _ht_ask = 1;
+    }
+    if (_ht_ask != -1 && (_in.mouse_moved || _in.mouse_click)) {
+        if (tut_ask_sel != _ht_ask) { sfx_play(snd_cursor); }
+        tut_ask_sel = _ht_ask;
+    }
+
+    if (_in.cancel_key || _in.mouse_right_click) {
+        sfx_play(snd_cancel);
+        state = "BROWSE";
+    } else if (_in.confirm_key || (_in.mouse_click && _ht_ask != -1)) {
+        if (tut_ask_sel == 0) {
+            tut_page = 0;
+            sfx_play(snd_select);
+            state = "TUTORIAL";
+        } else {
+            sfx_play(snd_select);
+            state = "BROWSE";
+        }
+    }
+} else if (state == "TUTORIAL") {
+    var _tlen_p = array_length(tut_pages);
+    var _c_prev = _in.mouse_click && ui_point_in_rect(_mx, _my, tut_prev_rect[0], tut_prev_rect[1], tut_prev_rect[2], tut_prev_rect[3]);
+    var _c_skip = _in.mouse_click && ui_point_in_rect(_mx, _my, tut_skip_rect[0], tut_skip_rect[1], tut_skip_rect[2], tut_skip_rect[3]);
+    var _c_next = _in.mouse_click && ui_point_in_rect(_mx, _my, tut_next_rect[0], tut_next_rect[1], tut_next_rect[2], tut_next_rect[3]);
+
+    if (_in.cancel_key || _in.mouse_right_click || _c_skip) {
+        sfx_play(snd_cancel);
+        state = "BROWSE";
+    } else if (_in.left || _c_prev) {
+        if (tut_page > 0) {
+            tut_page -= 1;
+            sfx_play(snd_cursor);
+        }
+    } else if (_in.right || _in.confirm_key || _c_next) {
+        if (tut_page < _tlen_p - 1) {
+            tut_page += 1;
+            sfx_play(snd_cursor);
+        } else {
+            sfx_play(snd_select);
+            state = "BROWSE";
+        }
+    }
+} else if (state == "BROWSE") {
     confirm_anim = max(0.0, confirm_anim - 0.16);
 
     if (_in.left || _in.up) {

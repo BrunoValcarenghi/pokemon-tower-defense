@@ -166,21 +166,104 @@ if (ui_mode == "PATHS") {
             game_enter_area("route_24_rival");
         } else if (_pact == "route_05") {
             var _bc5 = variable_struct_exists(global.game, "badges") ? global.game.badges : 0;
-            sfx_play(snd_cancel);
-            dialog_speaker = ui_tr("GUARDA:", "GUARD:");
             if (_bc5 < 2) {
+                sfx_play(snd_cancel);
+                dialog_speaker = ui_tr("GUARDA:", "GUARD:");
                 dialog_text = ui_tr("Bloqueado! Vença o Ginásio de Cerulean primeiro!", "Blocked! Beat Cerulean Gym first!");
             } else {
-                dialog_text = ui_tr("Em breve!", "Coming soon!");
+                sfx_play(snd_select);
+                global.game.route_reverse = false;
+                game_enter_area("route_05_p1");
             }
-        } else if (_pact == "route_09") {
-            sfx_play(snd_cancel);
-            dialog_speaker = ui_tr("ROTA 9:", "ROUTE 9:");
+        } else if (_pact == "route_06_back") {
+            sfx_play(snd_select);
+            global.game.route_reverse = true;
+            game_enter_area("route_06");
+        } else if (_pact == "underground_back") {
+            sfx_play(snd_select);
+            global.game.route_reverse = true;
+            game_enter_area("underground_5_6");
+        } else if (_pact == "ss_anne_enter") {
+            if (game_is_item_collected("ss_anne_departed")) {
+                sfx_play(snd_cancel);
+                dialog_speaker = "PORTO:";
+                dialog_text = ui_tr("O navio S.S. Anne já zarpou!", "The S.S. Anne has already set sail!");
+            } else if (!game_has_key_item("ss_ticket")) {
+                sfx_play(snd_cancel);
+                dialog_speaker = "MARINHEIRO:";
+                dialog_text = ui_tr("Precisa do S.S. TICKET do Bill para embarcar!", "You need Bill's S.S. TICKET to board!");
+            } else {
+                sfx_play(snd_select);
+                global.game.route_reverse = false;
+                game_enter_area("ss_anne_1f");
+            }
+        } else if (_pact == "vermilion_gym") {
+            var _bc_vg = variable_struct_exists(global.game, "badges") ? global.game.badges : 0;
             if (!game_has_hm("hm01_cut")) {
+                sfx_play(snd_cancel);
+                dialog_speaker = "VERMILION:";
+                dialog_text = ui_tr("Bloqueado! Você precisa do HM01 CUT na mochila!", "Blocked! You need HM01 CUT in your Bag!");
+            } else if (_bc_vg >= 3) {
+                sfx_play(snd_cursor);
+                dialog_speaker = "VERMILION:";
+                dialog_text = ui_tr("Você já venceu o Ginásio de Vermilion!", "You already cleared Vermilion Gym!");
+            } else {
+                sfx_play(snd_select);
+                global.game.route_reverse = false;
+                game_enter_area("vermilion_gym");
+            }
+        } else if (_pact == "route_11") {
+            sfx_play(snd_select);
+            global.game.route_reverse = false;
+            game_enter_area("route_11_p1");
+        } else if (_pact == "diglett_cave") {
+            sfx_play(snd_select);
+            global.game.route_reverse = false;
+            game_enter_area("diglett_cave");
+        } else if (_pact == "route_09") {
+            if (!game_has_hm("hm01_cut")) {
+                sfx_play(snd_cancel);
+                dialog_speaker = ui_tr("ROTA 9:", "ROUTE 9:");
                 dialog_text = ui_tr("Bloqueado! Você precisa do HM01 CUT na mochila!", "Blocked! You need HM01 CUT in your Bag!");
             } else {
-                dialog_text = ui_tr("Em breve!", "Coming soon!");
+                sfx_play(snd_select);
+                global.game.route_reverse = false;
+                game_enter_area("route_09_start");
             }
+        } else if (_pact == "rock_tunnel_enter") {
+            sfx_play(snd_select);
+            global.game.route_reverse = false;
+            game_enter_area("rock_tunnel_1");
+        } else if (_pact == "route_10_back") {
+            sfx_play(snd_select);
+            global.game.route_reverse = true;
+            game_enter_area("route_10_south");
+        } else if (_pact == "route_08_enter") {
+            sfx_play(snd_cancel);
+            dialog_speaker = ui_tr("ROTA 8:", "ROUTE 8:");
+            dialog_text = ui_tr("Em breve!", "Coming soon!");
+        } else if (_pact == "pokemon_tower_enter") {
+            sfx_play(snd_cancel);
+            dialog_speaker = ui_tr("TORRE POKÉMON:", "POKÉMON TOWER:");
+            dialog_text = ui_tr("Em breve!", "Coming soon!");
+        } else if (_pact == "route_12_enter") {
+            sfx_play(snd_cancel);
+            dialog_speaker = ui_tr("ROTA 12:", "ROUTE 12:");
+            dialog_text = ui_tr("Em breve!", "Coming soon!");
+        } else if (_pact == "power_plant_enter") {
+            if (!game_has_hm("hm03_surf")) {
+                sfx_play(snd_cancel);
+                dialog_speaker = ui_tr("USINA:", "POWER PLANT:");
+                dialog_text = ui_tr("Bloqueado! Precisa do HM03 SURF na mochila!", "Blocked! You need HM03 SURF in your Bag!");
+            } else {
+                sfx_play(snd_select);
+                global.game.route_reverse = false;
+                game_enter_area("power_plant_1");
+            }
+        } else if (_pact == "route_09_back") {
+            sfx_play(snd_select);
+            global.game.route_reverse = true;
+            game_enter_area("route_09_p3");
         } else if (_pact == "route_04_back") {
             sfx_play(snd_select);
             global.game.route_reverse = true;
@@ -222,6 +305,10 @@ if (ui_mode == "PC") {
         if (_in.confirm_key || (_in.mouse_click && _hrel != -1)) {
             if (pc_release_sel == 0) {
                 var _rt = pc_action_target;
+                if (!is_undefined(_rt.unit) && variable_struct_exists(_rt.unit, "item") && _rt.unit.item != "NONE") {
+                    var _rel_hi = game_held_name_to_id(_rt.unit.item);
+                    if (_rel_hi != "") { game_add_bag_item("items", _rel_hi, 1); }
+                }
                 if (_rt.kind == "box") {
                     global.game.pc_boxes[_rt.box][_rt.slot] = undefined;
                 } else if (array_length(global.game.team) > 1) {
@@ -500,11 +587,13 @@ if (ui_mode == "MART") {
         sfx_play(snd_cursor);
     }
 
+    var _mvis = min(7, _mtot);
+    var _moff = clamp(mart_sel - 3, 0, max(0, _mtot - _mvis));
     var _mhov = -1;
-    for (var _mi = 0; _mi < _mtot; _mi++) {
-        var _my1 = 38 + (_mi * 28);
+    for (var _vi = 0; _vi < _mvis; _vi++) {
+        var _my1 = 38 + (_vi * 28);
         if (ui_point_in_rect(_mx, _my, vx + 178, _my1, vx + 462, _my1 + 26)) {
-            _mhov = _mi;
+            _mhov = _moff + _vi;
             break;
         }
     }
@@ -526,9 +615,17 @@ if (ui_mode == "MART") {
             exit;
         }
         var _it = mart_items[mart_sel];
-        if (global.game.money >= _it.price) {
+        if (is_mart_item_sold_out(_it.id)) {
+            sfx_play(snd_cancel);
+            status_msg = ui_tr("Item único! Já comprado.", "One-time item! Already bought.");
+            status_timer = 90;
+        } else if (global.game.money >= _it.price) {
             global.game.money -= _it.price;
             game_add_bag_item(_it.pocket, _it.id, 1);
+            if (is_held_mart_item(_it.id)) {
+                game_mark_item_collected("mart_bought_" + _it.id);
+                game_save_to_disk();
+            }
             sfx_play(snd_item_get);
             status_msg = ui_tr("Comprou " + _it.name + "!", "Bought " + _it.name + "!");
             status_timer = 90;
@@ -576,6 +673,70 @@ if (ui_mode == "TALK") {
     exit;
 }
 
+if (ui_mode == "DIALOG_MORE") {
+    if (_in.confirm_key || _in.mouse_click || _in.cancel_key || _in.mouse_right_click) {
+        sfx_play(snd_cursor);
+        dialog_page_idx += 1;
+        if (dialog_page_idx < array_length(dialog_pages)) {
+            dialog_text = dialog_pages[dialog_page_idx];
+            if (dialog_page_idx >= array_length(dialog_pages) - 1) {
+                ui_mode = dialog_after_mode;
+            }
+        } else {
+            ui_mode = dialog_after_mode;
+        }
+    }
+    exit;
+}
+
+if (ui_mode == "GIFT_CONFIRM") {
+    if (_in.up || _in.down || _in.left || _in.right) {
+        gift_confirm_sel = 1 - gift_confirm_sel;
+        sfx_play(snd_cursor);
+    }
+
+    var _gh = -1;
+    for (var _gi = 0; _gi < 2; _gi++) {
+        var _gy = 170 + (_gi * 32);
+        if (ui_point_in_rect(_mx, _my, vx + 316, _gy, vx + 468, _gy + 28)) {
+            _gh = _gi;
+            break;
+        }
+    }
+    if (_gh != -1 && (_in.mouse_moved || _in.mouse_click)) {
+        if (gift_confirm_sel != _gh) { sfx_play(snd_cursor); }
+        gift_confirm_sel = _gh;
+    }
+
+    if (_in.cancel_key || _in.mouse_right_click) {
+        sfx_play(snd_cancel);
+        set_dialog(dialog_speaker, ui_tr("Tudo bem! Volte se mudar de ideia.", "No problem! Come back if you change your mind."), "TALK");
+        exit;
+    }
+
+    if (_in.confirm_key || (_in.mouse_click && _gh != -1)) {
+        var _gnpc = gift_npc_ref;
+        if (gift_confirm_sel == 0 && !is_undefined(_gnpc)) {
+            game_mark_item_collected(_gnpc.flag);
+            var _gname = "";
+            if (_gnpc.kind == "gift_key_item") {
+                game_add_key_item(_gnpc.key_id, _gnpc.key_name, _gnpc.desc_pt, _gnpc.desc_en);
+                _gname = _gnpc.key_name;
+            } else {
+                game_add_bag_item(_gnpc.pocket, _gnpc.item_id, _gnpc.qty);
+                _gname = string_upper(string_replace_all(_gnpc.item_id, "_", " ")) + " x" + string(_gnpc.qty);
+            }
+            game_save_to_disk();
+            sfx_play(snd_item_get);
+            set_dialog(dialog_speaker, ui_tr("Você recebeu " + _gname + "! Guardado na mochila.", "You received " + _gname + "! Put it in your Bag."), "TALK");
+        } else {
+            sfx_play(snd_cancel);
+            set_dialog(dialog_speaker, ui_tr("Tudo bem! Volte se mudar de ideia.", "No problem! Come back if you change your mind."), "TALK");
+        }
+    }
+    exit;
+}
+
 if (ui_mode == "BUY_MAGIKARP") {
     if (_in.up || _in.down || _in.left || _in.right) {
         magikarp_confirm_sel = 1 - magikarp_confirm_sel;
@@ -611,18 +772,223 @@ if (ui_mode == "BUY_MAGIKARP") {
                 var _dest_mk = game_add_captured_pokemon(129, 5, "MT. MOON CENTER", undefined, false);
                 game_save_to_disk();
                 sfx_play(snd_item_get);
-                dialog_text = (_dest_mk == "team")
+                var _mk_msg = (_dest_mk == "team")
                     ? ui_tr("Negócio fechado! Comprou MAGIKARP Lv.5 por $500!", "Deal! Bought MAGIKARP Lv.5 for $500!")
                     : ui_tr("Negócio fechado! MAGIKARP Lv.5 foi pro seu PC!", "Deal! MAGIKARP Lv.5 sent to your PC!");
+                set_dialog(dialog_speaker, _mk_msg, "TALK");
             } else {
                 sfx_play(snd_cancel);
-                dialog_text = ui_tr("Você não tem $500! Volte quando tiver dinheiro.", "You don't have $500! Come back with more money.");
+                set_dialog(dialog_speaker, ui_tr("Você não tem $500! Volte quando tiver dinheiro.", "You don't have $500! Come back with more money."), "TALK");
             }
         } else {
             sfx_play(snd_cancel);
-            dialog_text = ui_tr("Que pena! É o negócio da sua vida!", "Too bad! It's the deal of a lifetime!");
+            set_dialog(dialog_speaker, ui_tr("Que pena! É o negócio da sua vida!", "Too bad! It's the deal of a lifetime!"), "TALK");
         }
+    }
+    exit;
+}
+
+if (ui_mode == "TUTOR_CHOICE") {
+    if (_in.up || _in.left) {
+        tutor_sel = (tutor_sel + 2) mod 3;
+        sfx_play(snd_cursor);
+    } else if (_in.down || _in.right) {
+        tutor_sel = (tutor_sel + 1) mod 3;
+        sfx_play(snd_cursor);
+    }
+
+    var _th = -1;
+    for (var _ti = 0; _ti < 3; _ti++) {
+        var _ty = 132 + (_ti * 32);
+        if (ui_point_in_rect(_mx, _my, vx + 236, _ty, vx + 470, _ty + 28)) {
+            _th = _ti;
+            break;
+        }
+    }
+    if (_th != -1 && (_in.mouse_moved || _in.mouse_click)) {
+        if (tutor_sel != _th) { sfx_play(snd_cursor); }
+        tutor_sel = _th;
+    }
+
+    if (_in.cancel_key || _in.mouse_right_click) {
+        sfx_play(snd_cancel);
+        dialog_text = ui_tr("Volte quando decidir qual golpe aprender!", "Come back when you decide which move to learn!");
         ui_mode = "TALK";
+        exit;
+    }
+
+    if (_in.confirm_key || (_in.mouse_click && _th != -1)) {
+        if (tutor_sel < 2) {
+            tutor_chosen_move = tutor_moves[tutor_sel];
+            tutor_party_sel = 0;
+            sfx_play(snd_select);
+            dialog_text = ui_tr("Quem vai aprender " + tutor_chosen_move.name + "? (Bloqueia o outro golpe!)", "Who should learn " + tutor_chosen_move.name + "? (Locks out the other move!)");
+            ui_mode = "TUTOR_PARTY";
+        } else {
+            sfx_play(snd_cancel);
+            dialog_text = ui_tr("Volte quando decidir qual golpe aprender!", "Come back when you decide which move to learn!");
+            ui_mode = "TALK";
+        }
+    }
+    exit;
+}
+
+if (ui_mode == "TUTOR_PARTY") {
+    var _tm_list = global.game.team;
+    var _tcnt = array_length(_tm_list);
+    var _trows = _tcnt + 1;
+
+    if (_in.up || _in.left) {
+        tutor_party_sel = (tutor_party_sel + _trows - 1) mod _trows;
+        sfx_play(snd_cursor);
+    } else if (_in.down || _in.right) {
+        tutor_party_sel = (tutor_party_sel + 1) mod _trows;
+        sfx_play(snd_cursor);
+    }
+
+    var _tph = -1;
+    var _tp_y0 = 42;
+    for (var _tpi = 0; _tpi < _trows; _tpi++) {
+        var _tpy = _tp_y0 + (_tpi * 28);
+        if (ui_point_in_rect(_mx, _my, vx + 188, _tpy, vx + 470, _tpy + 25)) {
+            _tph = _tpi;
+            break;
+        }
+    }
+    if (_tph != -1 && (_in.mouse_moved || _in.mouse_click)) {
+        if (tutor_party_sel != _tph) { sfx_play(snd_cursor); }
+        tutor_party_sel = _tph;
+    }
+
+    if (_in.cancel_key || _in.mouse_right_click) {
+        sfx_play(snd_cancel);
+        if (!is_undefined(tutor_npc_ref) && tutor_npc_ref.kind == "single_tutor") {
+            set_dialog(dialog_speaker, ui_tr("Volte quando quiser aprender " + tutor_chosen_move.name + "!", "Come back when you want to learn " + tutor_chosen_move.name + "!"), "TALK");
+        } else {
+            dialog_text = ui_tr("Posso ensinar MEGA PUNCH ou MEGA KICK — mas só UM deles! Qual escolhe?", "I can teach MEGA PUNCH or MEGA KICK — but only ONE! Which do you choose?");
+            ui_mode = "TUTOR_CHOICE";
+        }
+        exit;
+    }
+
+    if (_in.confirm_key || (_in.mouse_click && _tph != -1)) {
+        if (tutor_party_sel >= _tcnt) {
+            sfx_play(snd_cancel);
+            if (!is_undefined(tutor_npc_ref) && tutor_npc_ref.kind == "single_tutor") {
+                set_dialog(dialog_speaker, ui_tr("Volte quando quiser aprender " + tutor_chosen_move.name + "!", "Come back when you want to learn " + tutor_chosen_move.name + "!"), "TALK");
+            } else {
+                dialog_text = ui_tr("Posso ensinar MEGA PUNCH ou MEGA KICK — mas só UM deles! Qual escolhe?", "I can teach MEGA PUNCH or MEGA KICK — but only ONE! Which do you choose?");
+                ui_mode = "TUTOR_CHOICE";
+            }
+        } else if (!is_undefined(tutor_chosen_move)) {
+            var _target_p = _tm_list[tutor_party_sel];
+            if (!game_can_learn_tutor(_target_p.id, tutor_chosen_move.id)) {
+                sfx_play(snd_cancel);
+                dialog_text = ui_tr(string_upper(_target_p.name) + " não pode aprender " + tutor_chosen_move.name + "!", string_upper(_target_p.name) + " cannot learn " + tutor_chosen_move.name + "!");
+            } else {
+                _target_p.moves = [{
+                    name: tutor_chosen_move.name,
+                    type: tutor_chosen_move.type,
+                    power: tutor_chosen_move.power,
+                    pp: tutor_chosen_move.pp,
+                    max_pp: tutor_chosen_move.pp
+                }];
+                if (!is_undefined(tutor_npc_ref)) {
+                    game_mark_item_collected(tutor_npc_ref.flag);
+                }
+                game_save_to_disk();
+                sfx_play(snd_level_up);
+                set_dialog(dialog_speaker, ui_tr(string_upper(_target_p.name) + " aprendeu " + tutor_chosen_move.name + "! Técnica suprema concluída!", string_upper(_target_p.name) + " learned " + tutor_chosen_move.name + "! Ultimate technique mastered!"), "TALK");
+            }
+        }
+    }
+    exit;
+}
+
+if (ui_mode == "TRADE_SELECT" && !is_undefined(trade_cfg)) {
+    var _tm_tr = global.game.team;
+    var _tlen_tr = array_length(_tm_tr);
+    var _rows_tr = _tlen_tr + 1;
+    if (_in.up || _in.left) {
+        trade_sel = (trade_sel + _rows_tr - 1) mod _rows_tr;
+        sfx_play(snd_cursor);
+    } else if (_in.down || _in.right) {
+        trade_sel = (trade_sel + 1) mod _rows_tr;
+        sfx_play(snd_cursor);
+    }
+    var _trh = -1;
+    for (var _tri = 0; _tri < _rows_tr; _tri++) {
+        var _try = 128 + (_tri * 28);
+        if (ui_point_in_rect(_mx, _my, vcx - 178, _try, vcx + 178, _try + 24)) {
+            _trh = _tri;
+            break;
+        }
+    }
+    if (_trh != -1 && (_in.mouse_moved || _in.mouse_click)) {
+        if (trade_sel != _trh) { sfx_play(snd_cursor); }
+        trade_sel = _trh;
+    }
+    if (_in.cancel_key || _in.mouse_right_click) {
+        sfx_play(snd_cancel);
+        set_dialog(dialog_speaker, ui_tr("Volte se quiser trocar um " + trade_cfg.give_name + " por " + trade_cfg.recv_name + "!", "Come back to trade " + trade_cfg.give_name + " for " + trade_cfg.recv_name + "!"), "TALK");
+        exit;
+    }
+    if (_in.confirm_key || (_in.mouse_click && _trh != -1)) {
+        if (trade_sel >= _tlen_tr) {
+            sfx_play(snd_cancel);
+            set_dialog(dialog_speaker, ui_tr("Volte se quiser trocar um " + trade_cfg.give_name + " por " + trade_cfg.recv_name + "!", "Come back to trade " + trade_cfg.give_name + " for " + trade_cfg.recv_name + "!"), "TALK");
+        } else {
+            var _cand = _tm_tr[trade_sel];
+            if (_cand.id != trade_cfg.give_id) {
+                sfx_play(snd_cancel);
+                status_msg = ui_tr("SELECIONE UM " + trade_cfg.give_name + "!", "PICK A " + trade_cfg.give_name + "!");
+                status_timer = 130;
+            } else {
+                trade_slot_idx = trade_sel;
+                trade_new_unit = game_create_unit_from_pokedex(trade_cfg.recv_id, _cand.level, trade_cfg.met_loc, false);
+                trade_phase = "DEPART";
+                trade_timer = 0;
+                trade_flash = 0.0;
+                sfx_play_cry(_cand.id);
+                ui_mode = "TRADE_ANIM";
+            }
+        }
+    }
+    exit;
+}
+
+if (ui_mode == "TRADE_ANIM" && !is_undefined(trade_cfg)) {
+    trade_timer += 1;
+    if (trade_flash > 0.0) { trade_flash = max(0.0, trade_flash - 0.05); }
+    if (trade_phase == "DEPART") {
+        if (trade_timer == 42) { trade_flash = 0.85; sfx_play(snd_ball_throw); }
+        if (trade_timer >= 100) { trade_phase = "CROSSING"; trade_timer = 0; sfx_play(snd_select); }
+    } else if (trade_phase == "CROSSING") {
+        if (trade_timer >= 96) { trade_phase = "ARRIVE"; trade_timer = 0; sfx_play(snd_ball_catch); }
+    } else if (trade_phase == "ARRIVE") {
+        if (trade_timer == 44) {
+            var _old_vc = global.game.team[trade_slot_idx];
+            if (!is_undefined(_old_vc) && variable_struct_exists(_old_vc, "item") && _old_vc.item != "NONE") {
+                var _ret_vc = game_held_name_to_id(_old_vc.item);
+                if (_ret_vc != "") { game_add_bag_item("items", _ret_vc, 1); }
+            }
+            global.game.team[trade_slot_idx] = trade_new_unit;
+            game_mark_pokedex_seen(trade_new_unit.id);
+            variable_struct_set(global.game.pokedex_caught, string(trade_new_unit.id), true);
+            game_mark_item_collected(trade_cfg.flag);
+            game_save_to_disk();
+            trade_flash = 1.0;
+            sfx_play(snd_level_up);
+            sfx_play_cry(trade_new_unit.id);
+            trade_phase = "DONE";
+            trade_timer = 0;
+        }
+    } else if (trade_phase == "DONE") {
+        if (trade_timer >= 24 && (_in.confirm_key || _in.mouse_click || _in.cancel_key || _in.mouse_right_click)) {
+            sfx_play(snd_select);
+            dialog_text = ui_tr("Troca concluída! Recebeu " + trade_cfg.recv_name + "!", "Trade complete! Received " + trade_cfg.recv_name + "!");
+            ui_mode = "TALK";
+        }
     }
     exit;
 }

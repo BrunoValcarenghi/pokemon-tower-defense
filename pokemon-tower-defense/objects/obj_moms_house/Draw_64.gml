@@ -19,13 +19,6 @@ if (sprite_exists(spr_player_red_2x)) {
     draw_sprite(spr_player_red_2x, 0, red_pos.x, red_pos.y);
 }
 
-if (heal_flash > 0) {
-    draw_set_alpha((heal_flash / 48.0) * 0.45);
-    draw_set_color(make_color_rgb(255, 244, 176));
-    draw_circle(red_pos.x, red_pos.y - 24, 34, false);
-    draw_set_alpha(1);
-}
-
 // Top header inside 4:3 viewport
 draw_set_alpha(0.9);
 draw_set_color(make_color_rgb(28, 34, 50));

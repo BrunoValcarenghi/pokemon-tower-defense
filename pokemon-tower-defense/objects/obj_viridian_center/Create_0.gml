@@ -19,9 +19,12 @@ city_id = variable_struct_exists(global.game, "current_city") ? global.game.curr
 is_pewter = (city_id == "pewter_city");
 is_mt_moon = (city_id == "mt_moon_center");
 is_cerulean = (city_id == "cerulean_city");
-city_short = is_cerulean ? "CERULEAN" : (is_mt_moon ? "MT. MOON" : (is_pewter ? "PEWTER" : "VIRIDIAN"));
-city_header_pt = is_cerulean ? "CERULEAN CITY - CENTRO POKÉMON" : (is_mt_moon ? "MT. MOON - CENTRO POKÉMON" : (is_pewter ? "PEWTER CITY - CENTRO POKÉMON" : "VIRIDIAN CITY - CENTRO POKÉMON"));
-city_header_en = is_cerulean ? "CERULEAN CITY - POKÉMON CENTER" : (is_mt_moon ? "MT. MOON - POKÉMON CENTER" : (is_pewter ? "PEWTER CITY - POKÉMON CENTER" : "VIRIDIAN CITY - POKÉMON CENTER"));
+is_vermilion = (city_id == "vermilion_city");
+is_rock_tunnel = (city_id == "rock_tunnel_center");
+is_lavender = (city_id == "lavender_town");
+city_short = is_lavender ? "LAVENDER" : (is_rock_tunnel ? "ROCK TUNNEL" : (is_vermilion ? "VERMILION" : (is_cerulean ? "CERULEAN" : (is_mt_moon ? "MT. MOON" : (is_pewter ? "PEWTER" : "VIRIDIAN")))));
+city_header_pt = is_lavender ? "LAVENDER TOWN - CENTRO POKÉMON" : (is_rock_tunnel ? "ROCK TUNNEL - CENTRO POKÉMON" : (is_vermilion ? "VERMILION CITY - CENTRO POKÉMON" : (is_cerulean ? "CERULEAN CITY - CENTRO POKÉMON" : (is_mt_moon ? "MT. MOON - CENTRO POKÉMON" : (is_pewter ? "PEWTER CITY - CENTRO POKÉMON" : "VIRIDIAN CITY - CENTRO POKÉMON")))));
+city_header_en = is_lavender ? "LAVENDER TOWN - POKÉMON CENTER" : (is_rock_tunnel ? "ROCK TUNNEL - POKÉMON CENTER" : (is_vermilion ? "VERMILION CITY - POKÉMON CENTER" : (is_cerulean ? "CERULEAN CITY - POKÉMON CENTER" : (is_mt_moon ? "MT. MOON - POKÉMON CENTER" : (is_pewter ? "PEWTER CITY - POKÉMON CENTER" : "VIRIDIAN CITY - POKÉMON CENTER")))));
 
 global.game.last_pokecenter = city_id;
 game_heal_team();
@@ -39,6 +42,26 @@ mart_sel = 0;
 talk_sel = 0;
 magikarp_confirm_sel = 0;
 magikarp_npc_ref = undefined;
+gift_confirm_sel = 0;
+gift_npc_ref = undefined;
+dialog_pages = [];
+dialog_page_idx = 0;
+dialog_after_mode = "TALK";
+tutor_sel = 0;
+tutor_party_sel = 0;
+tutor_chosen_move = undefined;
+tutor_npc_ref = undefined;
+tutor_moves = [
+    { id: "mega_punch", name: "MEGA PUNCH", type: "normal", power: 80,  pp: 20 },
+    { id: "mega_kick",  name: "MEGA KICK",  type: "normal", power: 120, pp: 5 }
+];
+trade_cfg = undefined;
+trade_sel = 0;
+trade_phase = "DEPART";
+trade_timer = 0;
+trade_flash = 0.0;
+trade_slot_idx = -1;
+trade_new_unit = undefined;
 
 // PC Storage Box state
 pc_box = 0;
@@ -56,13 +79,19 @@ pc_release_confirm = false;
 pc_release_sel = 1; // default NO for safety!
 
 dialog_speaker = ui_tr("JOY:", "JOY:");
-dialog_text = is_cerulean
-    ? ui_tr("Equipe curada em Cerulean!", "Team healed in Cerulean!")
-    : (is_mt_moon
-        ? ui_tr("Equipe curada antes do Mt. Moon!", "Team healed before Mt. Moon!")
-        : (is_pewter
-            ? ui_tr("Equipe curada em Pewter!", "Team healed in Pewter!")
-            : ui_tr("Equipe curada em Viridian!", "Team healed in Viridian!")));
+dialog_text = is_lavender
+    ? ui_tr("Equipe curada em Lavender!", "Team healed in Lavender!")
+    : (is_rock_tunnel
+        ? ui_tr("Equipe curada antes do Rock Tunnel!", "Team healed before Rock Tunnel!")
+        : (is_vermilion
+            ? ui_tr("Equipe curada em Vermilion!", "Team healed in Vermilion!")
+            : (is_cerulean
+                ? ui_tr("Equipe curada em Cerulean!", "Team healed in Cerulean!")
+                : (is_mt_moon
+                    ? ui_tr("Equipe curada antes do Mt. Moon!", "Team healed before Mt. Moon!")
+                    : (is_pewter
+                        ? ui_tr("Equipe curada em Pewter!", "Team healed in Pewter!")
+                        : ui_tr("Equipe curada em Viridian!", "Team healed in Viridian!"))))));
 status_msg = "";
 status_timer = 0;
 
@@ -74,7 +103,31 @@ hub_options = [
     { label_pt: "MENU",      label_en: "MENU",      action: "MENU" }
 ];
 
-if (is_cerulean) {
+if (is_lavender) {
+    path_options = [
+        { label_pt: "ROTA 8",           label_en: "ROUTE 8",        action: "route_08_enter" },
+        { label_pt: "TORRE POKÉMON",    label_en: "POKÉMON TOWER",  action: "pokemon_tower_enter" },
+        { label_pt: "ROTA 12",          label_en: "ROUTE 12",       action: "route_12_enter" },
+        { label_pt: "ROTA 10 (VOLTAR)", label_en: "ROUTE 10 (BACK)",action: "route_10_back" },
+        { label_pt: "VOLTAR",           label_en: "BACK",           action: "BACK" }
+    ];
+} else if (is_rock_tunnel) {
+    path_options = [
+        { label_pt: "ROCK TUNNEL",           label_en: "ROCK TUNNEL",          action: "rock_tunnel_enter" },
+        { label_pt: "USINA ELÉTRICA (SURF)", label_en: "POWER PLANT (SURF)",   action: "power_plant_enter" },
+        { label_pt: "ROTA 9 (VOLTAR)",       label_en: "ROUTE 9 (BACK)",       action: "route_09_back" },
+        { label_pt: "VOLTAR",                label_en: "BACK",                 action: "BACK" }
+    ];
+} else if (is_vermilion) {
+    path_options = [
+        { label_pt: "S.S. ANNE",         label_en: "S.S. ANNE",          action: "ss_anne_enter" },
+        { label_pt: "GINÁSIO VERMILION", label_en: "VERMILION GYM",      action: "vermilion_gym" },
+        { label_pt: "ROTA 11",           label_en: "ROUTE 11",           action: "route_11" },
+        { label_pt: "DIGLETT'S CAVE",    label_en: "DIGLETT'S CAVE",     action: "diglett_cave" },
+        { label_pt: "ROTA 6 (VOLTA)",    label_en: "ROUTE 6 (BACK)",     action: "route_06_back" },
+        { label_pt: "VOLTAR",            label_en: "BACK",               action: "BACK" }
+    ];
+} else if (is_cerulean) {
     path_options = [
         { label_pt: "GINÁSIO CERULEAN", label_en: "CERULEAN GYM",   action: "cerulean_gym" },
         { label_pt: "ROTA 24 (PONTE)",  label_en: "ROUTE 24",       action: "route_24" },
@@ -105,34 +158,126 @@ if (is_cerulean) {
     ];
 }
 
-if (is_cerulean) {
-    // Cerulean City Poké Mart: unlocks Super Potion, Great Ball & Revive!
+if (is_lavender) {
+    // Official FireRed Lavender Town Poké Mart: Great Ball, Super Potion, Revive, Repel, Status cures
     mart_items = [
-        { id: "poke_ball",    pocket: "pokeballs", name: "POKÉ BALL",    price: 200,  desc_pt: "Captura selvagens.",   desc_en: "Catches wild POKÉMON." },
-        { id: "great_ball",   pocket: "pokeballs", name: "GREAT BALL",   price: 600,  desc_pt: "Taxa de captura 1.5x.", desc_en: "1.5x catch rate." },
-        { id: "potion",       pocket: "items",     name: "POTION",       price: 300,  desc_pt: "Restaura 20 HP.",      desc_en: "Restores 20 HP." },
-        { id: "super_potion", pocket: "items",     name: "SUPER POTION", price: 700,  desc_pt: "Restaura 50 HP.",      desc_en: "Restores 50 HP." },
-        { id: "repel",        pocket: "items",     name: "REPEL",        price: 350,  desc_pt: "Evita selvagens.",     desc_en: "Repels wild POKÉMON." },
-        { id: "revive",       pocket: "items",     name: "REVIVE",       price: 1500, desc_pt: "Revive com 50% HP.",   desc_en: "Revives with 50% HP." }
+        { id: "great_ball",    pocket: "pokeballs", name: "GREAT BALL",    price: 600,  desc_pt: "Taxa de captura 1.5x.",      desc_en: "1.5x catch rate." },
+        { id: "ultra_ball",    pocket: "pokeballs", name: "ULTRA BALL",    price: 1200, desc_pt: "Taxa de captura 2x.",        desc_en: "2x catch rate." },
+        { id: "super_potion",  pocket: "items",     name: "SUPER POTION",  price: 700,  desc_pt: "Restaura 50 HP.",            desc_en: "Restores 50 HP." },
+        { id: "revive",        pocket: "items",     name: "REVIVE",        price: 1500, desc_pt: "Revive com 50% HP.",         desc_en: "Revives with 50% HP." },
+        { id: "repel",         pocket: "items",     name: "REPEL",         price: 350,  desc_pt: "Evita selvagens.",           desc_en: "Repels wild POKÉMON." },
+        { id: "antidote",      pocket: "items",     name: "ANTIDOTE",      price: 100,  desc_pt: "Cura veneno (PSN).",         desc_en: "Cures poison (PSN)." },
+        { id: "paralyze_heal", pocket: "items",     name: "PARALYZE HEAL", price: 200,  desc_pt: "Cura paralisia (PAR).",      desc_en: "Cures paralysis (PAR)." },
+        { id: "burn_heal",     pocket: "items",     name: "BURN HEAL",     price: 250,  desc_pt: "Cura queimadura (BRN).",     desc_en: "Cures burn (BRN)." }
+    ];
+} else if (is_rock_tunnel) {
+    // Rock Tunnel Center Poké Mart: Great/Ultra Balls, Super Potion, Revive, Repel, Status cures!
+    mart_items = [
+        { id: "great_ball",    pocket: "pokeballs", name: "GREAT BALL",    price: 600,  desc_pt: "Taxa de captura 1.5x.",      desc_en: "1.5x catch rate." },
+        { id: "ultra_ball",    pocket: "pokeballs", name: "ULTRA BALL",    price: 1200, desc_pt: "Taxa de captura 2x.",        desc_en: "2x catch rate." },
+        { id: "super_potion",  pocket: "items",     name: "SUPER POTION",  price: 700,  desc_pt: "Restaura 50 HP.",            desc_en: "Restores 50 HP." },
+        { id: "revive",        pocket: "items",     name: "REVIVE",        price: 1500, desc_pt: "Revive com 50% HP.",         desc_en: "Revives with 50% HP." },
+        { id: "repel",         pocket: "items",     name: "REPEL",         price: 350,  desc_pt: "Evita selvagens.",           desc_en: "Repels wild POKÉMON." },
+        { id: "antidote",      pocket: "items",     name: "ANTIDOTE",      price: 100,  desc_pt: "Cura veneno (PSN).",         desc_en: "Cures poison (PSN)." },
+        { id: "paralyze_heal", pocket: "items",     name: "PARALYZE HEAL", price: 200,  desc_pt: "Cura paralisia (PAR).",      desc_en: "Cures paralysis (PAR)." },
+        { id: "burn_heal",     pocket: "items",     name: "BURN HEAL",     price: 250,  desc_pt: "Cura queimadura (BRN).",     desc_en: "Cures burn (BRN)." }
+    ];
+} else if (is_vermilion) {
+    // Vermilion City Poké Mart: Magnet & Leftovers + Super Potion / Great Ball / Revive / Status cures!
+    mart_items = [
+        { id: "poke_ball",     pocket: "pokeballs", name: "POKÉ BALL",     price: 200,  desc_pt: "Captura selvagens.",         desc_en: "Catches wild POKÉMON." },
+        { id: "great_ball",    pocket: "pokeballs", name: "GREAT BALL",    price: 600,  desc_pt: "Taxa de captura 1.5x.",      desc_en: "1.5x catch rate." },
+        { id: "super_potion",  pocket: "items",     name: "SUPER POTION",  price: 700,  desc_pt: "Restaura 50 HP.",            desc_en: "Restores 50 HP." },
+        { id: "revive",        pocket: "items",     name: "REVIVE",        price: 1500, desc_pt: "Revive com 50% HP.",         desc_en: "Revives with 50% HP." },
+        { id: "paralyze_heal", pocket: "items",     name: "PARALYZE HEAL", price: 200,  desc_pt: "Cura paralisia (PAR).",      desc_en: "Cures paralysis (PAR)." },
+        { id: "burn_heal",     pocket: "items",     name: "BURN HEAL",     price: 250,  desc_pt: "Cura queimadura (BRN).",     desc_en: "Cures burn (BRN)." },
+        { id: "magnet",        pocket: "items",     name: "MAGNET",        price: 1500, desc_pt: "Segurável: +25% Elétrico.",  desc_en: "Held: +25% Electric dmg." },
+        { id: "leftovers",     pocket: "items",     name: "LEFTOVERS",     price: 3500, desc_pt: "Segurável: regenera HP.",    desc_en: "Held: regenerates HP." }
+    ];
+} else if (is_cerulean) {
+    // Cerulean City Poké Mart: Mystic Water, Quick Claw, Exp. Share + Great Ball / Super Potion / Revive!
+    mart_items = [
+        { id: "poke_ball",     pocket: "pokeballs", name: "POKÉ BALL",     price: 200,  desc_pt: "Captura selvagens.",         desc_en: "Catches wild POKÉMON." },
+        { id: "great_ball",    pocket: "pokeballs", name: "GREAT BALL",    price: 600,  desc_pt: "Taxa de captura 1.5x.",      desc_en: "1.5x catch rate." },
+        { id: "potion",        pocket: "items",     name: "POTION",        price: 300,  desc_pt: "Restaura 20 HP.",            desc_en: "Restores 20 HP." },
+        { id: "super_potion",  pocket: "items",     name: "SUPER POTION",  price: 700,  desc_pt: "Restaura 50 HP.",            desc_en: "Restores 50 HP." },
+        { id: "revive",        pocket: "items",     name: "REVIVE",        price: 1500, desc_pt: "Revive com 50% HP.",         desc_en: "Revives with 50% HP." },
+        { id: "antidote",      pocket: "items",     name: "ANTIDOTE",      price: 100,  desc_pt: "Cura veneno (PSN).",         desc_en: "Cures poison (PSN)." },
+        { id: "paralyze_heal", pocket: "items",     name: "PARALYZE HEAL", price: 200,  desc_pt: "Cura paralisia (PAR).",      desc_en: "Cures paralysis (PAR)." },
+        { id: "mystic_water",  pocket: "items",     name: "MYSTIC WATER",  price: 1500, desc_pt: "Segurável: +25% Água.",      desc_en: "Held: +25% Water dmg." },
+        { id: "quick_claw",    pocket: "items",     name: "QUICK CLAW",    price: 2000, desc_pt: "Segurável: ataca 20% +ráp.", desc_en: "Held: 20% faster attacks." },
+        { id: "exp_share",     pocket: "items",     name: "EXP. SHARE",    price: 2500, desc_pt: "Segurável: 65% EXP passivo.",desc_en: "Held: 65% passive EXP." }
     ];
 } else if (is_pewter || is_mt_moon) {
-    // Pewter City & Mt. Moon Center: unlocks Repel (authentic FireRed progression!)
+    // Pewter City & Mt. Moon Center: Repel, Status cures, Oran Berry, Miracle Seed & Charcoal!
     mart_items = [
-        { id: "poke_ball",    pocket: "pokeballs", name: "POKÉ BALL",    price: 200,  desc_pt: "Captura selvagens.",   desc_en: "Catches wild POKÉMON." },
-        { id: "potion",       pocket: "items",     name: "POTION",       price: 300,  desc_pt: "Restaura 20 HP.",      desc_en: "Restores 20 HP." },
-        { id: "repel",        pocket: "items",     name: "REPEL",        price: 350,  desc_pt: "Evita selvagens.",     desc_en: "Repels wild POKÉMON." }
+        { id: "poke_ball",    pocket: "pokeballs", name: "POKÉ BALL",    price: 200,  desc_pt: "Captura selvagens.",        desc_en: "Catches wild POKÉMON." },
+        { id: "potion",       pocket: "items",     name: "POTION",       price: 300,  desc_pt: "Restaura 20 HP.",           desc_en: "Restores 20 HP." },
+        { id: "repel",        pocket: "items",     name: "REPEL",        price: 350,  desc_pt: "Evita selvagens.",          desc_en: "Repels wild POKÉMON." },
+        { id: "antidote",     pocket: "items",     name: "ANTIDOTE",     price: 100,  desc_pt: "Cura veneno (PSN).",        desc_en: "Cures poison (PSN)." },
+        { id: "burn_heal",    pocket: "items",     name: "BURN HEAL",    price: 250,  desc_pt: "Cura queimadura (BRN).",    desc_en: "Cures burn (BRN)." },
+        { id: "oran_berry",   pocket: "items",     name: "ORAN BERRY",   price: 400,  desc_pt: "Segurável: cura 1x/rota.",  desc_en: "Held: auto-heals 1x/route." },
+        { id: "miracle_seed", pocket: "items",     name: "MIRACLE SEED", price: 1500, desc_pt: "Segurável: +25% Planta.",   desc_en: "Held: +25% Grass dmg." },
+        { id: "charcoal",     pocket: "items",     name: "CHARCOAL",     price: 1500, desc_pt: "Segurável: +25% Fogo.",     desc_en: "Held: +25% Fire dmg." }
     ];
 } else {
-    // Viridian City Poké Mart: authentic FireRed early-game stock (Poké Ball + Potion)
+    // Viridian City Poké Mart: early-game stock + Antidote, Paralyze Heal & Oran Berry!
     mart_items = [
-        { id: "poke_ball",    pocket: "pokeballs", name: "POKÉ BALL",    price: 200,  desc_pt: "Captura selvagens.",   desc_en: "Catches wild POKÉMON." },
-        { id: "potion",       pocket: "items",     name: "POTION",       price: 300,  desc_pt: "Restaura 20 HP.",      desc_en: "Restores 20 HP." }
+        { id: "poke_ball",     pocket: "pokeballs", name: "POKÉ BALL",     price: 200, desc_pt: "Captura selvagens.",        desc_en: "Catches wild POKÉMON." },
+        { id: "potion",        pocket: "items",     name: "POTION",        price: 300, desc_pt: "Restaura 20 HP.",           desc_en: "Restores 20 HP." },
+        { id: "antidote",      pocket: "items",     name: "ANTIDOTE",      price: 100, desc_pt: "Cura veneno (PSN).",        desc_en: "Cures poison (PSN)." },
+        { id: "paralyze_heal", pocket: "items",     name: "PARALYZE HEAL", price: 200, desc_pt: "Cura paralisia (PAR).",     desc_en: "Cures paralysis (PAR)." },
+        { id: "oran_berry",    pocket: "items",     name: "ORAN BERRY",    price: 400, desc_pt: "Segurável: cura 1x/rota.",  desc_en: "Held: auto-heals 1x/route." }
     ];
 }
 
 red_pos = { x: vx + 240, y: 188 };
 
-if (is_mt_moon) {
+if (is_lavender) {
+    npcs = [
+        {
+            id: "nurse", name_pt: "JOY:", name_en: "JOY:",
+            sprite: spr_npc_nurse_2x, x: vx + 240, y: 106, kind: "heal",
+            msg_pt: "Seus POKÉMON foram curados!", msg_en: "Your POKÉMON are fully healed!"
+        },
+        {
+            id: "rock_slide_tutor", name_pt: "MESTRE:", name_en: "TUTOR:",
+            sprite: spr_npc_gentleman_2x, x: vx + 368, y: 172, kind: "single_tutor",
+            flag: "lavender_rock_slide_done",
+            move: { id: "rock_slide", name: "ROCK SLIDE", type: "rock", power: 75, pp: 10 },
+            offer_pt: "Eu domino o golpe ROCK SLIDE! Posso ensinar a 1 POKÉMON. Quem vai aprender?",
+            offer_en: "I master ROCK SLIDE! I can teach it to 1 POKÉMON. Who should learn it?",
+            msg_pt: "Já ensinei ROCK SLIDE! Esmague seus rivais com pedras!",
+            msg_en: "I already taught ROCK SLIDE! Crush your rivals with boulders!"
+        },
+        {
+            id: "boy", name_pt: "GAROTO:", name_en: "BOY:",
+            sprite: spr_npc_boy_2x, x: vx + 144, y: 234, kind: "flavor",
+            msg_pt: "Dizem que a Torre Pokémon de Lavender está cheia de fantasmas!",
+            msg_en: "They say Lavender's Pokémon Tower is haunted by ghosts!"
+        }
+    ];
+} else if (is_rock_tunnel) {
+    npcs = [
+        {
+            id: "nurse", name_pt: "JOY:", name_en: "JOY:",
+            sprite: spr_npc_nurse_2x, x: vx + 240, y: 106, kind: "heal",
+            msg_pt: "Seus POKÉMON foram curados!", msg_en: "Your POKÉMON are fully healed!"
+        },
+        {
+            id: "hiker_info", name_pt: "MONTANHISTA:", name_en: "HIKER:",
+            sprite: spr_npc_gentleman_2x, x: vx + 368, y: 172, kind: "flavor",
+            msg_pt: "O Rock Tunnel é escuro! Leve o HM05 FLASH da Rota 2 Sul!",
+            msg_en: "Rock Tunnel is pitch black! Bring HM05 FLASH from Route 2 South!"
+        },
+        {
+            id: "boy", name_pt: "GAROTO:", name_en: "BOY:",
+            sprite: spr_npc_boy_2x, x: vx + 144, y: 234, kind: "flavor",
+            msg_pt: "Descendo o rio com HM03 SURF você chega na Usina Elétrica!",
+            msg_en: "Surfing down the river with HM03 SURF leads to the Power Plant!"
+        }
+    ];
+} else if (is_mt_moon) {
     npcs = [
         {
             id: "nurse", name_pt: "JOY:", name_en: "JOY:",
@@ -153,12 +298,47 @@ if (is_mt_moon) {
             msg_en: "I heard Team Rocket is searching for fossils inside Mt. Moon!"
         }
     ];
+} else if (is_vermilion) {
+    npcs = [
+        {
+            id: "nurse", name_pt: "JOY:", name_en: "JOY:",
+            sprite: spr_npc_nurse_2x, x: vx + 240, y: 106, kind: "heal",
+            msg_pt: "Seus POKÉMON foram curados!", msg_en: "Your POKÉMON are fully healed!"
+        },
+        {
+            id: "fishing_guru", name_pt: "PESCADOR:", name_en: "FISHING GURU:",
+            sprite: spr_npc_gentleman_2x, x: vx + 368, y: 172, kind: "gift_key_item",
+            flag: "vermilion_old_rod", key_id: "old_rod", key_name: "OLD ROD",
+            desc_pt: "Permite pescar em lagos.", desc_en: "Lets you fish in ponds.",
+            gift_pt: "Você gosta de pescar? Leve minha OLD ROD! Agora POKÉMON de água aparecem nas rotas!",
+            gift_en: "Do you like fishing? Take my OLD ROD! Water POKÉMON now appear on water routes!",
+            msg_pt: "Com a OLD ROD na mochila, POKÉMON de água aparecem nas rotas com lagos!",
+            msg_en: "With the OLD ROD in your Bag, Water POKÉMON appear on water routes!"
+        },
+        {
+            id: "trade_farfetchd", name_pt: "TREINADORA:", name_en: "TRAINER:",
+            sprite: spr_npc_boy_2x, x: vx + 144, y: 234, kind: "trade_npc",
+            flag: "trade_farfetchd_done",
+            give_id: 21, give_name: "SPEAROW",
+            recv_id: 83, recv_name: "FARFETCH'D",
+            npc_name: "ELYSSA", met_loc: "VERMILION CITY",
+            msg_pt: "Obrigado pelo SPEAROW! Cuide bem do FARFETCH'D!",
+            msg_en: "Thanks for the SPEAROW! Take good care of FARFETCH'D!"
+        }
+    ];
 } else if (is_cerulean) {
     npcs = [
         {
             id: "nurse", name_pt: "JOY:", name_en: "JOY:",
             sprite: spr_npc_nurse_2x, x: vx + 240, y: 106, kind: "heal",
             msg_pt: "Seus POKÉMON foram curados!", msg_en: "Your POKÉMON are fully healed!"
+        },
+        {
+            id: "move_tutor", name_pt: "MESTRE:", name_en: "TUTOR:",
+            sprite: spr_npc_gentleman_2x, x: vx + 368, y: 172, kind: "move_tutor",
+            flag: "cerulean_tutor_done",
+            msg_pt: "Já ensinei minha técnica suprema! Use-a com sabedoria!",
+            msg_en: "I already taught my ultimate technique! Use it wisely!"
         },
         {
             id: "boy", name_pt: "GAROTO:", name_en: "BOY:",
@@ -238,6 +418,34 @@ get_bag_qty = function(_pocket, _item_id) {
         }
     }
     return 0;
+};
+
+is_held_mart_item = function(_item_id) {
+    return (_item_id == "oran_berry" || _item_id == "miracle_seed" || _item_id == "charcoal"
+        || _item_id == "mystic_water" || _item_id == "magnet" || _item_id == "quick_claw"
+        || _item_id == "leftovers" || _item_id == "exp_share");
+};
+
+is_mart_item_sold_out = function(_item_id) {
+    if (!is_held_mart_item(_item_id)) { return false; }
+    if (game_is_item_collected("mart_bought_" + _item_id)) { return true; }
+    if (get_bag_qty("items", _item_id) > 0) { return true; }
+    var _t = global.game.team;
+    for (var _i = 0; _i < array_length(_t); _i++) {
+        if (variable_struct_exists(_t[_i], "item") && game_held_name_to_id(_t[_i].item) == _item_id) {
+            return true;
+        }
+    }
+    game_pc_ensure_boxes();
+    for (var _b = 0; _b < array_length(global.game.pc_boxes); _b++) {
+        var _sl = global.game.pc_boxes[_b];
+        for (var _s = 0; _s < 30; _s++) {
+            if (!is_undefined(_sl[_s]) && variable_struct_exists(_sl[_s], "item") && game_held_name_to_id(_sl[_s].item) == _item_id) {
+                return true;
+            }
+        }
+    }
+    return false;
 };
 
 pc_get_party_slot_center = function(_slot) {
@@ -331,36 +539,108 @@ pc_interact_slot = function(_kind, _box_idx, _slot_idx) {
     }
 };
 
+set_dialog = function(_speaker, _full_text, _after_mode) {
+    dialog_speaker = _speaker;
+    dialog_after_mode = is_undefined(_after_mode) ? ui_mode : _after_mode;
+    // Automatically split text into <= 50-char pages (fits 2 crisp lines in 2x GBA font!)
+    dialog_pages = [];
+    var _rem = string_trim(_full_text);
+    var _limit = 50;
+    while (string_length(_rem) > _limit) {
+        var _cut = _limit;
+        for (var _k = _limit; _k >= 20; _k--) {
+            if (string_char_at(_rem, _k) == " ") {
+                _cut = _k;
+                break;
+            }
+        }
+        array_push(dialog_pages, string_trim(string_copy(_rem, 1, _cut)));
+        _rem = string_trim(string_delete(_rem, 1, _cut));
+    }
+    if (string_length(_rem) > 0 || array_length(dialog_pages) == 0) {
+        array_push(dialog_pages, _rem);
+    }
+    dialog_page_idx = 0;
+    dialog_text = dialog_pages[0];
+    if (array_length(dialog_pages) > 1) {
+        ui_mode = "DIALOG_MORE";
+    } else {
+        ui_mode = dialog_after_mode;
+    }
+};
+
 talk_to_npc = function(_npc) {
-    dialog_speaker = ui_tr(_npc.name_pt, _npc.name_en);
+    var _spk = ui_tr(_npc.name_pt, _npc.name_en);
     if (_npc.kind == "heal") {
         game_heal_team();
-        heal_flash = 36;
         sfx_play(snd_heal);
-        dialog_text = ui_tr(_npc.msg_pt, _npc.msg_en);
-    } else if (_npc.kind == "gift_item") {
+        set_dialog(_spk, ui_tr(_npc.msg_pt, _npc.msg_en), "TALK");
+    } else if (_npc.kind == "gift_item" || _npc.kind == "gift_key_item") {
         if (!game_is_item_collected(_npc.flag)) {
-            game_mark_item_collected(_npc.flag);
-            game_add_bag_item(_npc.pocket, _npc.item_id, _npc.qty);
-            sfx_play(snd_item_get);
-            dialog_text = ui_tr(_npc.gift_pt, _npc.gift_en);
+            sfx_play(snd_cursor);
+            gift_npc_ref = _npc;
+            gift_confirm_sel = 0;
+            var _offer = (_npc.kind == "gift_key_item")
+                ? ui_tr("Quer aceitar " + _npc.key_name + "?", "Want to take " + _npc.key_name + "?")
+                : ui_tr("Quer aceitar este item?", "Want to accept this item?");
+            set_dialog(_spk, ui_tr(_npc.gift_pt, _npc.gift_en) + " " + _offer, "GIFT_CONFIRM");
         } else {
             sfx_play(snd_cursor);
-            dialog_text = ui_tr(_npc.msg_pt, _npc.msg_en);
+            set_dialog(_spk, ui_tr(_npc.msg_pt, _npc.msg_en), "TALK");
         }
     } else if (_npc.kind == "buy_magikarp") {
         if (game_is_item_collected(_npc.flag)) {
             sfx_play(snd_cursor);
-            dialog_text = ui_tr(_npc.msg_pt, _npc.msg_en);
+            set_dialog(_spk, ui_tr(_npc.msg_pt, _npc.msg_en), "TALK");
         } else {
             sfx_play(snd_cursor);
             magikarp_npc_ref = _npc;
             magikarp_confirm_sel = 0;
-            dialog_text = ui_tr("Tenho um MAGIKARP raro por só $500! Quer comprar?", "I have a rare MAGIKARP for just $500! Want to buy it?");
-            ui_mode = "BUY_MAGIKARP";
+            set_dialog(_spk, ui_tr("Tenho um MAGIKARP raro por só $500! Quer comprar?", "I have a rare MAGIKARP for just $500! Want to buy it?"), "BUY_MAGIKARP");
+        }
+    } else if (_npc.kind == "trade_npc") {
+        if (game_is_item_collected(_npc.flag)) {
+            sfx_play(snd_cursor);
+            set_dialog(_spk, ui_tr(_npc.msg_pt, _npc.msg_en), "TALK");
+        } else {
+            sfx_play(snd_cursor);
+            dialog_speaker = _spk;
+            trade_cfg = {
+                flag: _npc.flag,
+                give_id: _npc.give_id,
+                give_name: _npc.give_name,
+                recv_id: _npc.recv_id,
+                recv_name: _npc.recv_name,
+                npc_name: _npc.npc_name,
+                met_loc: _npc.met_loc
+            };
+            trade_sel = 0;
+            ui_mode = "TRADE_SELECT";
+        }
+    } else if (_npc.kind == "move_tutor") {
+        if (game_is_item_collected(_npc.flag)) {
+            sfx_play(snd_cursor);
+            set_dialog(_spk, ui_tr(_npc.msg_pt, _npc.msg_en), "TALK");
+        } else {
+            sfx_play(snd_cursor);
+            tutor_npc_ref = _npc;
+            tutor_sel = 0;
+            tutor_chosen_move = undefined;
+            set_dialog(_spk, ui_tr("Posso ensinar MEGA PUNCH ou MEGA KICK, mas só UM! Qual escolhe?", "I can teach MEGA PUNCH or MEGA KICK, only ONE! Which do you pick?"), "TUTOR_CHOICE");
+        }
+    } else if (_npc.kind == "single_tutor") {
+        if (game_is_item_collected(_npc.flag)) {
+            sfx_play(snd_cursor);
+            set_dialog(_spk, ui_tr(_npc.msg_pt, _npc.msg_en), "TALK");
+        } else {
+            sfx_play(snd_cursor);
+            tutor_npc_ref = _npc;
+            tutor_chosen_move = _npc.move;
+            tutor_party_sel = 0;
+            set_dialog(_spk, ui_tr(_npc.offer_pt, _npc.offer_en), "TUTOR_PARTY");
         }
     } else {
         sfx_play(snd_cursor);
-        dialog_text = ui_tr(_npc.msg_pt, _npc.msg_en);
+        set_dialog(_spk, ui_tr(_npc.msg_pt, _npc.msg_en), "TALK");
     }
 };

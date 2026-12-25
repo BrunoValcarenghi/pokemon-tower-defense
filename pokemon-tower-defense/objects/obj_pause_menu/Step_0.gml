@@ -328,7 +328,7 @@ if (menu_state == "PARTY_ACTION") {
 
     var _hact = -1;
     for (var _ai = 0; _ai < _alen; _ai++) {
-        var _ay1 = 210 + (_ai * 28);
+        var _ay1 = 182 + (_ai * 28);
         if (ui_point_in_rect(_mx, _my, vx + 314, _ay1, vx + 468, _ay1 + 26)) {
             _hact = _ai;
             break;
@@ -357,9 +357,262 @@ if (menu_state == "PARTY_ACTION") {
             sfx_play(snd_select);
             switch_from = party_sel;
             menu_state = "PARTY";
+        } else if (_act == "ITEM") {
+            var _ip = global.game.team[party_sel];
+            var _has_hi = (variable_struct_exists(_ip, "item") && _ip.item != "NONE");
+            party_item_options = [];
+            if (_has_hi) {
+                array_push(party_item_options, { id: "GIVE_OTHER", label_pt: "DAR A OUTRO",  label_en: "MOVE ITEM" });
+                array_push(party_item_options, { id: "TAKE",       label_pt: "REMOVER ITEM", label_en: "TAKE ITEM" });
+                array_push(party_item_options, { id: "EQUIP_BAG",  label_pt: "TROCAR (BAG)", label_en: "SWAP (BAG)" });
+                array_push(party_item_options, { id: "CANCEL",     label_pt: "CANCELAR",     label_en: "CANCEL" });
+            } else {
+                array_push(party_item_options, { id: "EQUIP_BAG",  label_pt: "DAR DA BAG",   label_en: "GIVE (BAG)" });
+                array_push(party_item_options, { id: "CANCEL",     label_pt: "CANCELAR",     label_en: "CANCEL" });
+            }
+            party_item_owner_idx = party_sel;
+            party_item_sel = 0;
+            sfx_play(snd_select);
+            menu_state = "PARTY_ITEM_ACTION";
         } else {
             sfx_play(snd_cancel);
             menu_state = "PARTY";
+        }
+    }
+    exit;
+}
+
+if (menu_state == "PARTY_ITEM_ACTION") {
+    var _ilen = array_length(party_item_options);
+    if (_ilen <= 0 || party_item_owner_idx < 0 || party_item_owner_idx >= array_length(global.game.team)) {
+        menu_state = "PARTY";
+        exit;
+    }
+    if (_in.up) {
+        party_item_sel = (party_item_sel + _ilen - 1) mod _ilen;
+        sfx_play(snd_cursor);
+    } else if (_in.down) {
+        party_item_sel = (party_item_sel + 1) mod _ilen;
+        sfx_play(snd_cursor);
+    }
+
+    var _iy_top = 304 - (_ilen * 28) - 16;
+    var _hi_hov = -1;
+    for (var _ii = 0; _ii < _ilen; _ii++) {
+        var _iy1 = _iy_top + 10 + (_ii * 28);
+        if (ui_point_in_rect(_mx, _my, vx + 262, _iy1, vx + 468, _iy1 + 26)) {
+            _hi_hov = _ii;
+            break;
+        }
+    }
+    if (_hi_hov != -1 && (_in.mouse_moved || _in.mouse_click)) {
+        if (party_item_sel != _hi_hov) { sfx_play(snd_cursor); }
+        party_item_sel = _hi_hov;
+    }
+
+    if (_in.cancel_key || _in.mouse_right_click) {
+        sfx_play(snd_cancel);
+        menu_state = "PARTY";
+        exit;
+    }
+
+    if (_in.confirm_key || (_in.mouse_click && _hi_hov != -1)) {
+        var _iact = party_item_options[party_item_sel].id;
+        var _own = global.game.team[party_item_owner_idx];
+        if (_iact == "TAKE") {
+            var _old_it = _own.item;
+            var _old_id = game_held_name_to_id(_old_it);
+            if (_old_id != "") {
+                game_add_bag_item("items", _old_id, 1);
+            }
+            _own.item = "NONE";
+            game_save_to_disk();
+            sfx_play(snd_item_get);
+            status_msg = ui_tr("Guardou " + _old_it + " na mochila!", "Returned " + _old_it + " to Bag!");
+            status_timer = 110;
+            menu_state = "PARTY";
+        } else if (_iact == "GIVE_OTHER") {
+            if (array_length(global.game.team) <= 1) {
+                sfx_play(snd_cancel);
+                status_msg = ui_tr("Só há 1 POKÉMON na equipe!", "Only 1 POKÉMON in party!");
+                status_timer = 90;
+                menu_state = "PARTY";
+            } else {
+                sfx_play(snd_select);
+                party_sel = (party_item_owner_idx == 0) ? 1 : 0;
+                menu_state = "PARTY_GIVE_TARGET";
+            }
+        } else if (_iact == "EQUIP_BAG") {
+            party_equip_list = [];
+            var _bag_its = global.game.bag.items;
+            for (var _bi = 0; _bi < array_length(_bag_its); _bi++) {
+                var _bit = _bag_its[_bi];
+                if (variable_struct_exists(_bit, "is_held") && _bit.is_held && _bit.qty > 0) {
+                    array_push(party_equip_list, _bit);
+                }
+            }
+            if (array_length(party_equip_list) == 0) {
+                sfx_play(snd_cancel);
+                status_msg = ui_tr("Sem itens seguráveis na Bag!", "No held items in Bag!");
+                status_timer = 100;
+                menu_state = "PARTY";
+            } else {
+                party_equip_sel = 0;
+                sfx_play(snd_select);
+                menu_state = "PARTY_EQUIP_BAG";
+            }
+        } else {
+            sfx_play(snd_cancel);
+            menu_state = "PARTY";
+        }
+    }
+    exit;
+}
+
+if (menu_state == "PARTY_GIVE_TARGET") {
+    var _tlen_g = array_length(global.game.team);
+    if (_tlen_g <= 1 || party_item_owner_idx < 0 || party_item_owner_idx >= _tlen_g) {
+        menu_state = "PARTY";
+        exit;
+    }
+    party_sel = clamp(party_sel, 0, _tlen_g - 1);
+
+    if (_in.up) {
+        party_sel = (party_sel + _tlen_g - 1) mod _tlen_g;
+        sfx_play(snd_cursor);
+    } else if (_in.down) {
+        party_sel = (party_sel + 1) mod _tlen_g;
+        sfx_play(snd_cursor);
+    } else if (_in.left) {
+        if (party_sel != 0) { sfx_play(snd_cursor); }
+        party_sel = 0;
+    } else if (_in.right && _tlen_g > 1) {
+        if (party_sel == 0) { party_sel = 1; sfx_play(snd_cursor); }
+    }
+
+    var _hg = -1;
+    for (var _sig = 0; _sig < _tlen_g; _sig++) {
+        var _rg = get_party_slot_rect(_sig);
+        if (ui_point_in_rect(_mx, _my, _rg[0], _rg[1], _rg[2], _rg[3])) {
+            _hg = _sig;
+            break;
+        }
+    }
+    if (_hg != -1 && (_in.mouse_moved || _in.mouse_click)) {
+        if (party_sel != _hg) { sfx_play(snd_cursor); }
+        party_sel = _hg;
+    }
+
+    var _hcg = ui_point_in_rect(_mx, _my, vx + 370, 266, vx + 476, 308);
+    if (_in.cancel_key || _in.mouse_right_click || (_in.mouse_click && _hcg)) {
+        sfx_play(snd_cancel);
+        party_sel = party_item_owner_idx;
+        menu_state = "PARTY";
+        exit;
+    }
+
+    if (_in.confirm_key || (_in.mouse_click && _hg != -1)) {
+        if (party_sel == party_item_owner_idx) {
+            sfx_play(snd_cancel);
+            status_msg = ui_tr("Escolha outro POKÉMON!", "Choose another POKÉMON!");
+            status_timer = 90;
+        } else {
+            var _src_p = global.game.team[party_item_owner_idx];
+            var _dst_p = global.game.team[party_sel];
+            var _src_it = _src_p.item;
+            var _dst_it = variable_struct_exists(_dst_p, "item") ? _dst_p.item : "NONE";
+            if (_dst_it == _src_it) {
+                sfx_play(snd_cancel);
+                status_msg = ui_tr("Já segura " + _src_it + "!", "Already holding " + _src_it + "!");
+                status_timer = 90;
+            } else if (_dst_it == "NONE") {
+                _dst_p.item = _src_it;
+                _src_p.item = "NONE";
+                game_save_to_disk();
+                sfx_play(snd_item_get);
+                status_msg = ui_tr("Deu " + _src_it + " p/ " + string_upper(_dst_p.name) + "!", "Gave " + _src_it + " to " + string_upper(_dst_p.name) + "!");
+                status_timer = 110;
+                menu_state = "PARTY";
+            } else {
+                // Strictly 1 held item per Pokémon: cleanly swap their held items!
+                _dst_p.item = _src_it;
+                _src_p.item = _dst_it;
+                game_save_to_disk();
+                sfx_play(snd_item_get);
+                status_msg = ui_tr("Trocou " + _src_it + " <-> " + _dst_it + "!", "Swapped " + _src_it + " <-> " + _dst_it + "!");
+                status_timer = 110;
+                menu_state = "PARTY";
+            }
+        }
+    }
+    exit;
+}
+
+if (menu_state == "PARTY_EQUIP_BAG") {
+    var _elen = array_length(party_equip_list);
+    var _etot = _elen + 1;
+    if (_elen <= 0 || party_item_owner_idx < 0 || party_item_owner_idx >= array_length(global.game.team)) {
+        menu_state = "PARTY";
+        exit;
+    }
+    if (_in.up) {
+        party_equip_sel = (party_equip_sel + _etot - 1) mod _etot;
+        sfx_play(snd_cursor);
+    } else if (_in.down) {
+        party_equip_sel = (party_equip_sel + 1) mod _etot;
+        sfx_play(snd_cursor);
+    }
+
+    var _evis = min(7, _etot);
+    var _eoff = clamp(party_equip_sel - 3, 0, max(0, _etot - _evis));
+    var _eh = -1;
+    for (var _vi = 0; _vi < _evis; _vi++) {
+        var _ey1 = 68 + (_vi * 30);
+        if (ui_point_in_rect(_mx, _my, vx + 68, _ey1, vx + 412, _ey1 + 28)) {
+            _eh = _eoff + _vi;
+            break;
+        }
+    }
+    if (_eh != -1 && (_in.mouse_moved || _in.mouse_click)) {
+        if (party_equip_sel != _eh) { sfx_play(snd_cursor); }
+        party_equip_sel = _eh;
+    }
+
+    if (_in.cancel_key || _in.mouse_right_click) {
+        sfx_play(snd_cancel);
+        menu_state = "PARTY";
+        exit;
+    }
+
+    if (_in.confirm_key || (_in.mouse_click && _eh != -1)) {
+        if (party_equip_sel >= _elen) {
+            sfx_play(snd_cancel);
+            menu_state = "PARTY";
+        } else {
+            var _chosen = party_equip_list[party_equip_sel];
+            var _ep = global.game.team[party_item_owner_idx];
+            var _old_e = variable_struct_exists(_ep, "item") ? _ep.item : "NONE";
+            if (_old_e == _chosen.name) {
+                sfx_play(snd_cancel);
+                status_msg = ui_tr("Já está segurando " + _old_e + "!", "Already holding " + _old_e + "!");
+                status_timer = 90;
+            } else if (_old_e != "NONE") {
+                swap_confirm_sel = 0;
+                swap_confirm_target = _ep;
+                swap_confirm_item = _chosen;
+                swap_confirm_return_state = "PARTY";
+                swap_confirm_cancel_state = "PARTY_EQUIP_BAG";
+                sfx_play(snd_cursor);
+                menu_state = "CONFIRM_ITEM_SWAP";
+            } else {
+                _ep.item = _chosen.name;
+                _chosen.qty -= 1;
+                game_save_to_disk();
+                sfx_play(snd_item_get);
+                status_msg = ui_tr(string_upper(_ep.name) + " equipou " + _chosen.name + "!", string_upper(_ep.name) + " equipped " + _chosen.name + "!");
+                status_timer = 110;
+                menu_state = "PARTY";
+            }
         }
     }
     exit;
@@ -442,11 +695,13 @@ if (menu_state == "BAG") {
         sfx_play(snd_cursor);
     }
 
+    var _b_vis = min(7, _total);
+    var _b_off = clamp(bag_sel - 3, 0, max(0, _total - _b_vis));
     var _hrow = -1;
-    for (var _ri = 0; _ri < _total; _ri++) {
-        var _ry1 = 18 + (_ri * 32);
+    for (var _vi = 0; _vi < _b_vis; _vi++) {
+        var _ry1 = 18 + (_vi * 32);
         if (ui_point_in_rect(_mx, _my, vx + 180, _ry1, vx + 462, _ry1 + 30)) {
-            _hrow = _ri;
+            _hrow = _b_off + _vi;
             break;
         }
     }
@@ -593,12 +848,8 @@ if (menu_state == "BAG_TARGET") {
                 bag_pending_item = undefined;
                 menu_state = "BAG";
             }
-        } else if (bag_pending_item.id == "moon_stone") {
-            var _ms_evo = -1;
-            if (_tp.id == 30) { _ms_evo = 31; }      // Nidorina -> Nidoqueen
-            else if (_tp.id == 33) { _ms_evo = 34; } // Nidorino -> Nidoking
-            else if (_tp.id == 35) { _ms_evo = 36; } // Clefairy -> Clefable
-            else if (_tp.id == 39) { _ms_evo = 40; } // Jigglypuff -> Wigglytuff
+        } else if (game_is_evolution_stone(bag_pending_item.id)) {
+            var _ms_evo = game_get_stone_evolution(_tp.id, bag_pending_item.id);
             if (_ms_evo <= 0) {
                 sfx_play(snd_cancel);
                 status_msg = ui_tr("Sem efeito em " + string_upper(_tp.name) + "!", "No effect on " + string_upper(_tp.name) + "!");
@@ -622,6 +873,45 @@ if (menu_state == "BAG_TARGET") {
                 evo_toggle_cd = 14;
                 sfx_play_cry(_tp.id);
                 menu_state = "BAG_EVOLUTION";
+            }
+        } else if (variable_struct_exists(bag_pending_item, "cure_status") && bag_pending_item.cure_status != "") {
+            var _cur_st = variable_struct_exists(_tp, "status") ? _tp.status : "NONE";
+            if (_cur_st == bag_pending_item.cure_status) {
+                _tp.status = "NONE";
+                bag_pending_item.qty -= 1;
+                sfx_play(snd_heal);
+                status_msg = ui_tr(string_upper(_tp.name) + " curado de " + _cur_st + "!", string_upper(_tp.name) + " cured of " + _cur_st + "!");
+                status_timer = 110;
+                bag_pending_item = undefined;
+                menu_state = "BAG";
+            } else {
+                sfx_play(snd_cancel);
+                status_msg = ui_tr("Sem efeito em " + string_upper(_tp.name) + "!", "No effect on " + string_upper(_tp.name) + "!");
+                status_timer = 90;
+            }
+        } else if (variable_struct_exists(bag_pending_item, "is_held") && bag_pending_item.is_held) {
+            var _old_held = variable_struct_exists(_tp, "item") ? _tp.item : "NONE";
+            if (_old_held == bag_pending_item.name) {
+                sfx_play(snd_cancel);
+                status_msg = ui_tr("Já está segurando este item!", "Already holding this item!");
+                status_timer = 90;
+            } else if (_old_held != "NONE") {
+                swap_confirm_sel = 0;
+                swap_confirm_target = _tp;
+                swap_confirm_item = bag_pending_item;
+                swap_confirm_return_state = "BAG";
+                swap_confirm_cancel_state = "BAG_TARGET";
+                sfx_play(snd_cursor);
+                menu_state = "CONFIRM_ITEM_SWAP";
+            } else {
+                _tp.item = bag_pending_item.name;
+                bag_pending_item.qty -= 1;
+                game_save_to_disk();
+                sfx_play(snd_item_get);
+                status_msg = ui_tr(string_upper(_tp.name) + " equipou " + bag_pending_item.name + "!", string_upper(_tp.name) + " equipped " + bag_pending_item.name + "!");
+                status_timer = 110;
+                bag_pending_item = undefined;
+                menu_state = "BAG";
             }
         } else if (bag_pending_item.revive) {
             if (_tp.hp <= 0) {
@@ -655,6 +945,63 @@ if (menu_state == "BAG_TARGET") {
                 bag_pending_item = undefined;
                 menu_state = "BAG";
             }
+        }
+    }
+    exit;
+}
+
+if (menu_state == "CONFIRM_ITEM_SWAP") {
+    if (is_undefined(swap_confirm_target) || is_undefined(swap_confirm_item)) {
+        menu_state = swap_confirm_cancel_state;
+        exit;
+    }
+    if (_in.left || _in.right || _in.up || _in.down) {
+        swap_confirm_sel = 1 - swap_confirm_sel;
+        sfx_play(snd_cursor);
+    }
+
+    var _hsw = -1;
+    if (ui_point_in_rect(_mx, _my, vcx - 148, 184, vcx - 12, 220)) { _hsw = 0; }
+    else if (ui_point_in_rect(_mx, _my, vcx + 12, 184, vcx + 148, 220)) { _hsw = 1; }
+    if (_hsw != -1 && (_in.mouse_moved || _in.mouse_click)) {
+        if (swap_confirm_sel != _hsw) { sfx_play(snd_cursor); }
+        swap_confirm_sel = _hsw;
+    }
+
+    if (_in.cancel_key || _in.mouse_right_click) {
+        sfx_play(snd_cancel);
+        swap_confirm_target = undefined;
+        swap_confirm_item = undefined;
+        menu_state = swap_confirm_cancel_state;
+        exit;
+    }
+
+    if (_in.confirm_key || (_in.mouse_click && _hsw != -1)) {
+        if (swap_confirm_sel == 0) {
+            var _st_p = swap_confirm_target;
+            var _st_it = swap_confirm_item;
+            var _st_old = variable_struct_exists(_st_p, "item") ? _st_p.item : "NONE";
+            if (_st_old != "NONE") {
+                var _st_old_id = game_held_name_to_id(_st_old);
+                if (_st_old_id != "") {
+                    game_add_bag_item("items", _st_old_id, 1);
+                }
+            }
+            _st_p.item = _st_it.name;
+            _st_it.qty -= 1;
+            game_save_to_disk();
+            sfx_play(snd_item_get);
+            status_msg = ui_tr(string_upper(_st_p.name) + " trocou p/ " + _st_it.name + "!", string_upper(_st_p.name) + " swapped to " + _st_it.name + "!");
+            status_timer = 110;
+            bag_pending_item = undefined;
+            swap_confirm_target = undefined;
+            swap_confirm_item = undefined;
+            menu_state = swap_confirm_return_state;
+        } else {
+            sfx_play(snd_cancel);
+            swap_confirm_target = undefined;
+            swap_confirm_item = undefined;
+            menu_state = swap_confirm_cancel_state;
         }
     }
     exit;
@@ -724,7 +1071,7 @@ if (menu_state == "TRAINER_CARD") {
 }
 
 if (menu_state == "OPTION") {
-    var _opt_count = 4; // 0: Language, 1: SFX, 2: BGM, 3: Cancel
+    var _opt_count = 6; // 0: Language, 1: SFX, 2: BGM, 3: Level Cap, 4: Battle Style, 5: Cancel
     if (_in.up) {
         option_sel = (option_sel + _opt_count - 1) mod _opt_count;
         sfx_play(snd_cursor);
@@ -735,8 +1082,8 @@ if (menu_state == "OPTION") {
 
     var _hopt = -1;
     for (var _oi = 0; _oi < _opt_count; _oi++) {
-        var _oy1 = 124 + (_oi * 40);
-        if (ui_point_in_rect(_mx, _my, vx + 26, _oy1, vx + 454, _oy1 + 36)) {
+        var _oy1 = 106 + (_oi * 31);
+        if (ui_point_in_rect(_mx, _my, vx + 26, _oy1, vx + 454, _oy1 + 29)) {
             _hopt = _oi;
             break;
         }
@@ -747,6 +1094,7 @@ if (menu_state == "OPTION") {
     }
 
     if (_in.cancel_key || _in.mouse_right_click) {
+        game_save_options();
         sfx_play(snd_cancel);
         menu_state = "START";
         exit;
@@ -760,20 +1108,34 @@ if (menu_state == "OPTION") {
     if (_delta != 0 || _in.confirm_key || _clicked_row) {
         if (option_sel == 0) {
             global.game.language = (global.game.language == "PT") ? "EN" : "PT";
+            game_save_to_disk();
             sfx_play(snd_cursor);
         } else if (option_sel == 1) {
             var _step = (_delta != 0) ? (_delta * 10) : 10;
             global.game.sfx_volume = (_delta != 0)
                 ? clamp(global.game.sfx_volume + _step, 0, 100)
                 : ((global.game.sfx_volume + 10) mod 110);
+            game_save_to_disk();
             sfx_play(snd_cursor);
         } else if (option_sel == 2) {
             var _step2 = (_delta != 0) ? (_delta * 10) : 10;
             global.game.bgm_volume = (_delta != 0)
                 ? clamp(global.game.bgm_volume + _step2, 0, 100)
                 : ((global.game.bgm_volume + 10) mod 110);
+            game_save_to_disk();
             sfx_play(snd_cursor);
-        } else if (option_sel == 3 && (_in.confirm_key || _clicked_row)) {
+        } else if (option_sel == 3) {
+            var _cur_lc = variable_struct_exists(global.game, "level_cap_enabled") ? global.game.level_cap_enabled : true;
+            global.game.level_cap_enabled = !_cur_lc;
+            game_save_to_disk();
+            sfx_play(snd_cursor);
+        } else if (option_sel == 4) {
+            var _cur_bs = variable_struct_exists(global.game, "battle_style") ? global.game.battle_style : "SHIFT";
+            global.game.battle_style = (_cur_bs == "SHIFT") ? "SET" : "SHIFT";
+            game_save_to_disk();
+            sfx_play(snd_cursor);
+        } else if (option_sel == 5 && (_in.confirm_key || _clicked_row)) {
+            game_save_options();
             sfx_play(snd_cancel);
             menu_state = "START";
         }

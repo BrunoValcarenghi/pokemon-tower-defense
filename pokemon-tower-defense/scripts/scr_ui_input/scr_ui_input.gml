@@ -55,6 +55,8 @@ function ui_input_init() {
         cancel_key: false,
         menu_key: false,
         mouse_click: false,
+        mouse_down: false,
+        mouse_release: false,
         mouse_right_click: false,
         mouse_x_gui: 0,
         mouse_y_gui: 0,
@@ -62,6 +64,13 @@ function ui_input_init() {
         mouse_prev_y: -1,
         mouse_moved: false,
         last_mode: "keyboard"
+    };
+    global.sidebar_drag = {
+        active: false,
+        from_idx: -1,
+        hover_idx: -1,
+        msg: "",
+        msg_timer: 0
     };
 }
 
@@ -81,6 +90,8 @@ function ui_input_update() {
     _in.menu_key = keyboard_check_pressed(vk_enter) || keyboard_check_pressed(vk_escape) || keyboard_check_pressed(ord("M"));
 
     _in.mouse_click = mouse_check_button_pressed(mb_left);
+    _in.mouse_down = mouse_check_button(mb_left);
+    _in.mouse_release = mouse_check_button_released(mb_left);
     _in.mouse_right_click = mouse_check_button_pressed(mb_right);
 
     var _mx = device_mouse_x_to_gui(0);
@@ -267,8 +278,32 @@ function ui_get_item_sprite(_item_id) {
         case "super_potion": return spr_item_super_potion;
         case "revive": return spr_item_revive;
         case "repel": return spr_item_repel;
+        case "antidote": return spr_item_antidote;
+        case "paralyze_heal": return spr_item_paralyze_heal;
+        case "burn_heal": return spr_item_burn_heal;
+        case "oran_berry": return spr_item_oran_berry;
+        case "miracle_seed": return spr_item_miracle_seed;
+        case "charcoal": return spr_item_charcoal;
+        case "mystic_water": return spr_item_mystic_water;
+        case "magnet": return spr_item_magnet;
+        case "quick_claw": return spr_item_quick_claw;
+        case "leftovers": return spr_item_leftovers;
+        case "exp_share": return spr_item_exp_share;
+        case "moon_stone": return spr_item_moon_stone;
+        case "fire_stone": return spr_item_fire_stone;
+        case "water_stone": return spr_item_water_stone;
+        case "thunder_stone": return spr_item_thunder_stone;
+        case "leaf_stone": return spr_item_leaf_stone;
+        case "old_rod": return spr_item_old_rod;
+        case "ss_ticket": return spr_item_ss_ticket;
+        case "hm01_cut":
+        case "hm03_surf":
+        case "hm05_flash": return spr_item_hm_normal;
+        case "pokeflute": return spr_item_pokeflute;
+        case "tea": return spr_item_tea;
         case "tm_rock": return spr_item_tm_rock;
         case "tm_water": return spr_item_tm_water;
+        case "tm_electric": return spr_item_tm_electric;
         default: return spr_item_poke_ball;
     }
 }
@@ -323,6 +358,118 @@ function ui_draw_shiny_sparkles(_x, _y, _t, _radius) {
     draw_set_color(c_white);
 }
 
+function ui_sidebar_can_interact() {
+    if (!variable_global_exists("game")) { return false; }
+    if (array_length(global.game.team) < 2) { return false; }
+    if (variable_global_exists("menu_open") && global.menu_open) { return false; }
+    if (room == rm_starter_select) { return false; }
+    if (room == rm_viridian_center && instance_exists(obj_viridian_center)) {
+        if (obj_viridian_center.ui_mode != "HUB") { return false; }
+    }
+    if (room == rm_route && instance_exists(obj_route_controller)) {
+        var _rs = obj_route_controller.route_state;
+        if (_rs != "PLAYING" && _rs != "EXIT_CHOICE") { return false; }
+    }
+    return true;
+}
+
+function ui_sidebar_is_battle_locked() {
+    if (!variable_global_exists("game")) { return false; }
+    var _bs = variable_struct_exists(global.game, "battle_style") ? global.game.battle_style : "SHIFT";
+    if (_bs != "SET") { return false; }
+    if (room == rm_route && instance_exists(obj_route_controller)) {
+        return (obj_route_controller.route_state == "PLAYING" && obj_route_controller.in_active_battle);
+    }
+    return false;
+}
+
+function ui_sidebar_update_drag() {
+    if (!variable_global_exists("sidebar_drag")) {
+        global.sidebar_drag = { active: false, from_idx: -1, hover_idx: -1, msg: "", msg_timer: 0 };
+    }
+    var _sd = global.sidebar_drag;
+    if (_sd.msg_timer > 0) {
+        _sd.msg_timer -= 1;
+    }
+
+    if (!ui_sidebar_can_interact()) {
+        _sd.active = false;
+        _sd.from_idx = -1;
+        _sd.hover_idx = -1;
+        return;
+    }
+
+    var _in = global.ui_input;
+    var _mx = _in.mouse_x_gui;
+    var _my = _in.mouse_y_gui;
+    var _tlen = array_length(global.game.team);
+
+    if (!_sd.active) {
+        if (_in.mouse_click && _mx >= 2 && _mx <= 156) {
+            for (var _i = 0; _i < _tlen; _i++) {
+                var _y0 = 12 + (_i * 57);
+                if (ui_point_in_rect(_mx, _my, 4, _y0, 154, _y0 + 48)) {
+                    _in.mouse_click = false; // Consume sidebar click cleanly
+                    if (ui_sidebar_is_battle_locked()) {
+                        sfx_play(snd_cancel);
+                        _sd.msg = ui_tr("MODO SET!\nSem troca em batalha", "SET MODE!\nNo swap in battle");
+                        _sd.msg_timer = 110;
+                    } else {
+                        _sd.active = true;
+                        _sd.from_idx = _i;
+                        _sd.hover_idx = _i;
+                        sfx_play(snd_cursor);
+                    }
+                    break;
+                }
+            }
+        }
+    } else {
+        // Cancel drag on right click or cancel key
+        if (_in.mouse_right_click || _in.cancel_key) {
+            _sd.active = false;
+            _sd.from_idx = -1;
+            _sd.hover_idx = -1;
+            sfx_play(snd_cancel);
+            return;
+        }
+
+        // Update hovered target slot while dragging
+        var _hov = clamp(floor((_my - 12) / 57), 0, _tlen - 1);
+        if (_hov != _sd.hover_idx) {
+            _sd.hover_idx = _hov;
+            sfx_play(snd_cursor);
+        }
+
+        // Release mouse -> finalize reorder!
+        if (_in.mouse_release || !_in.mouse_down) {
+            var _from = _sd.from_idx;
+            var _to = _sd.hover_idx;
+            _sd.active = false;
+            _sd.from_idx = -1;
+            _sd.hover_idx = -1;
+
+            if (_from >= 0 && _from < _tlen && _to >= 0 && _to < _tlen && _from != _to) {
+                if (ui_sidebar_is_battle_locked()) {
+                    sfx_play(snd_cancel);
+                    _sd.msg = ui_tr("MODO SET!\nSem troca em batalha", "SET MODE!\nNo swap in battle");
+                    _sd.msg_timer = 110;
+                } else {
+                    var _team = global.game.team;
+                    var _moved = _team[_from];
+                    array_delete(_team, _from, 1);
+                    array_insert(_team, _to, _moved);
+                    sfx_play(snd_select);
+                    if (room == rm_route && instance_exists(obj_route_controller)) {
+                        obj_route_controller.sync_team_order_live();
+                    }
+                    game_save_to_disk();
+                }
+            }
+        }
+    }
+}
+
 function ui_draw_team_sidebar(_anim_time) {
     ui_use_gba_font();
     draw_set_alpha(1);
@@ -343,6 +490,13 @@ function ui_draw_team_sidebar(_anim_time) {
     var _team = global.game.team;
     var _tlen = array_length(_team);
     var _ic_frame = floor(_anim_time / 12) mod 2;
+    var _can_drag = ui_sidebar_can_interact();
+    var _has_sd = variable_global_exists("sidebar_drag");
+    var _dragging = _has_sd && global.sidebar_drag.active;
+    var _drag_from = _dragging ? global.sidebar_drag.from_idx : -1;
+    var _drag_hov = _dragging ? global.sidebar_drag.hover_idx : -1;
+    var _mx = variable_global_exists("ui_input") ? global.ui_input.mouse_x_gui : -1;
+    var _my = variable_global_exists("ui_input") ? global.ui_input.mouse_y_gui : -1;
 
     for (var _i = 0; _i < 6; _i++) {
         var _y0 = 12 + (_i * 57);
@@ -357,10 +511,28 @@ function ui_draw_team_sidebar(_anim_time) {
         var _p = _team[_i];
         var _alive = (_p.hp > 0);
         var _ico = game_get_map_icon_sprite(_p.id);
+        var _is_src = (_dragging && _i == _drag_from);
+        var _is_dst = (_dragging && _i == _drag_hov && _i != _drag_from);
+        var _is_mhov = (!_dragging && _can_drag && ui_point_in_rect(_mx, _my, 4, _y0, 154, _y0 + 48));
 
+        if (_is_dst) {
+            draw_set_color(make_color_rgb(252, 224, 72));
+            draw_rectangle(4, _y0 - 2, 154, _y0 + 48, true);
+            draw_rectangle(5, _y0 - 1, 153, _y0 + 47, true);
+        } else if (_is_mhov) {
+            draw_set_alpha(0.75);
+            draw_set_color(make_color_rgb(255, 240, 148));
+            draw_rectangle(5, _y0, 153, _y0 + 47, true);
+            draw_set_alpha(1);
+        }
+
+        draw_set_alpha(_is_src ? 0.35 : 1.0);
         if (sprite_exists(_ico)) {
             var _fr = _alive ? (_ic_frame mod max(1, sprite_get_number(_ico))) : 0;
-            draw_sprite_ext(_ico, _fr, 24, _y0 + 25, 1, 1, 0, _alive ? c_white : make_color_rgb(130, 130, 130), 1);
+            draw_sprite_ext(_ico, _fr, 24, _y0 + 25, 1, 1, 0, _alive ? c_white : make_color_rgb(130, 130, 130), _is_src ? 0.35 : 1);
+        }
+        if (variable_struct_exists(_p, "item") && _p.item != "NONE" && sprite_exists(spr_fr_party_item)) {
+            draw_sprite_ext(spr_fr_party_item, 0, 32, _y0 + 32, 1, 1, 0, c_white, _is_src ? 0.35 : 1);
         }
 
         var _is_sh = variable_struct_exists(_p, "is_shiny") && _p.is_shiny;
@@ -370,6 +542,21 @@ function ui_draw_team_sidebar(_anim_time) {
         draw_set_halign(fa_right);
         ui_draw_text_shadow(142, _y0 + 20, "Lv" + string(_p.level), make_color_rgb(252, 232, 132), make_color_rgb(48, 12, 12));
         draw_set_halign(fa_left);
+
+        // Status badge (PSN / PAR / FRZ / SLP / BRN) & Held Item indicator in sidebar!
+        var _pst = variable_struct_exists(_p, "status") ? _p.status : "NONE";
+        if (_pst != "NONE") {
+            var _stc = (_pst == "PSN") ? make_color_rgb(168, 76, 212)
+                : ((_pst == "PAR") ? make_color_rgb(220, 176, 32)
+                : ((_pst == "FRZ") ? make_color_rgb(72, 188, 232)
+                : ((_pst == "SLP") ? make_color_rgb(120, 136, 168)
+                : make_color_rgb(224, 96, 40))));
+            draw_set_color(_stc);
+            draw_rectangle(46, _y0 + 20, 72, _y0 + 30, false);
+            ui_draw_text_shadow(48, _y0 + 19, _pst, c_white, make_color_rgb(24, 12, 12));
+        } else if (variable_struct_exists(_p, "item") && _p.item != "NONE") {
+            ui_draw_text_shadow(46, _y0 + 20, "ITEM", make_color_rgb(168, 232, 255), make_color_rgb(32, 16, 16));
+        }
 
         // HP bar inside the red pill slot
         var _hpr = clamp(_p.hp / max(1, _p.max_hp), 0, 1);
@@ -382,6 +569,39 @@ function ui_draw_team_sidebar(_anim_time) {
         draw_rectangle(47, _y0 + 34, 141, _y0 + 39, false);
         draw_set_color(_hpc);
         draw_rectangle(47, _y0 + 34, 47 + (94 * _hpr), _y0 + 39, false);
+        draw_set_alpha(1);
+    }
+
+    // Floating Ghost Card following cursor while dragging a Pokémon in the sidebar!
+    if (_dragging && _drag_from >= 0 && _drag_from < _tlen) {
+        var _dp = _team[_drag_from];
+        var _gx = clamp(_mx - 72, 4, 18);
+        var _gy = clamp(_my - 20, 4, 314);
+        draw_set_alpha(0.92);
+        draw_set_color(make_color_rgb(252, 224, 72));
+        draw_rectangle(_gx - 2, _gy - 2, _gx + 144, _gy + 42, false);
+        draw_set_color(make_color_rgb(184, 34, 28));
+        draw_rectangle(_gx, _gy, _gx + 142, _gy + 40, false);
+        draw_set_alpha(1);
+        var _dico = game_get_map_icon_sprite(_dp.id);
+        if (sprite_exists(_dico)) {
+            draw_sprite(_dico, _ic_frame mod max(1, sprite_get_number(_dico)), _gx + 20, _gy + 20);
+        }
+        ui_draw_text_shadow(_gx + 40, _gy + 8, string_upper(string_copy(_dp.name, 1, 9)), c_white, make_color_rgb(48, 12, 12));
+        ui_draw_text_shadow(_gx + 40, _gy + 22, "Lv" + string(_dp.level), make_color_rgb(252, 232, 132), make_color_rgb(48, 12, 12));
+    }
+
+    // Sidebar toast notification (e.g. SET mode battle lock!)
+    if (_has_sd && global.sidebar_drag.msg_timer > 0) {
+        draw_set_alpha(clamp(global.sidebar_drag.msg_timer / 20.0, 0, 1));
+        draw_set_color(make_color_rgb(252, 208, 72));
+        draw_rectangle(4, 304, 156, 354, false);
+        draw_set_color(make_color_rgb(42, 20, 28));
+        draw_rectangle(6, 306, 154, 352, false);
+        draw_set_halign(fa_center);
+        ui_draw_text_ext_shadow(80, 312, global.sidebar_drag.msg, 14, 140, make_color_rgb(255, 236, 144), make_color_rgb(20, 10, 14));
+        draw_set_halign(fa_left);
+        draw_set_alpha(1);
     }
 
     draw_set_color(c_white);

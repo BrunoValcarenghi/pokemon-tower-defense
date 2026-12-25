@@ -42,13 +42,6 @@ if (sprite_exists(spr_player_red_2x)) {
     draw_sprite(spr_player_red_2x, 0, red_pos.x, red_pos.y);
 }
 
-if (heal_flash > 0) {
-    draw_set_alpha((heal_flash / 48.0) * 0.45);
-    draw_set_color(make_color_rgb(255, 244, 176));
-    draw_circle(red_pos.x, red_pos.y - 24, 34, false);
-    draw_set_alpha(1);
-}
-
 // 3. Top Header Bar inside 4:3 viewport
 draw_set_alpha(0.9);
 draw_set_color(make_color_rgb(28, 34, 50));
@@ -290,6 +283,126 @@ if (ui_mode == "HUB") {
     draw_set_alpha(1);
     draw_set_color(c_white);
     exit;
+} else if (ui_mode == "TRADE_SELECT" && !is_undefined(trade_cfg)) {
+    draw_set_alpha(0.68);
+    draw_set_color(c_black);
+    draw_rectangle(vx, 0, 640, 360, false);
+    draw_set_alpha(1);
+    var _tm_tr = global.game.team;
+    var _tlen_tr = array_length(_tm_tr);
+    var _rows_tr = _tlen_tr + 1;
+    ui_draw_panel(vcx - 204, 24, vcx + 204, min(344, 140 + (_rows_tr * 28)));
+    ui_use_gba_font_2x();
+    draw_set_halign(fa_center);
+    ui_draw_text_shadow_2x(vcx, 34, ui_tr("TROCA POKÉMON", "POKÉMON TRADE"), make_color_rgb(48, 112, 196));
+    draw_set_halign(fa_left);
+    var _g_ico = game_get_map_icon_sprite(trade_cfg.give_id);
+    var _r_ico = game_get_map_icon_sprite(trade_cfg.recv_id);
+    if (sprite_exists(_g_ico)) { draw_sprite_ext(_g_ico, 0, vcx - 96, 86, 1.35, 1.35, 0, c_white, 1); }
+    if (sprite_exists(_r_ico)) { draw_sprite_ext(_r_ico, 0, vcx + 96, 86, 1.35, 1.35, 0, c_white, 1); }
+    ui_use_gba_font();
+    draw_set_halign(fa_center);
+    ui_draw_text_shadow(vcx, 74, ">>>", make_color_rgb(224, 96, 48));
+    ui_draw_text_shadow(vcx - 96, 104, trade_cfg.give_name, make_color_rgb(56, 60, 72));
+    ui_draw_text_shadow(vcx + 96, 104, trade_cfg.recv_name, make_color_rgb(44, 136, 64));
+    draw_set_halign(fa_left);
+    ui_use_gba_font_2x();
+    for (var _tri = 0; _tri < _rows_tr; _tri++) {
+        var _try = 128 + (_tri * 28);
+        if (_tri == trade_sel) { ui_draw_text_shadow_2x(vcx - 184, _try, ">", make_color_rgb(224, 56, 48)); }
+        if (_tri < _tlen_tr) {
+            var _tp = _tm_tr[_tri];
+            var _match = (_tp.id == trade_cfg.give_id);
+            ui_draw_text_shadow_2x(vcx - 166, _try, string_upper(_tp.name) + " Lv" + string(_tp.level), make_color_rgb(56, 60, 72));
+            draw_set_halign(fa_right);
+            ui_draw_text_shadow_2x(vcx + 184, _try, _match ? ui_tr("TROCAR", "TRADE") : "---", _match ? make_color_rgb(48, 152, 72) : make_color_rgb(156, 160, 172));
+            draw_set_halign(fa_left);
+        } else {
+            ui_draw_text_shadow_2x(vcx - 166, _try, ui_tr("CANCELAR", "CANCEL"), make_color_rgb(96, 100, 114));
+        }
+    }
+    if (status_timer > 0) {
+        ui_draw_panel(vx + 10, 316, 630, 354);
+        ui_use_gba_font_2x();
+        draw_set_halign(fa_center);
+        ui_draw_text_shadow_2x(vcx, 325, status_msg, make_color_rgb(208, 56, 48));
+        draw_set_halign(fa_left);
+    }
+    draw_set_color(c_white);
+    exit;
+} else if (ui_mode == "TRADE_ANIM" && !is_undefined(trade_cfg)) {
+    draw_set_color(make_color_rgb(16, 24, 56));
+    draw_rectangle(vx, 0, 640, 250, false);
+    draw_set_color(make_color_rgb(36, 64, 136));
+    for (var _sl = 0; _sl < 12; _sl++) {
+        var _sly = 14 + (_sl * 20);
+        var _slx = vx + (((_sl * 73) + (anim_time * (4 + (_sl mod 3)))) mod 480);
+        draw_rectangle(_slx, _sly, min(640, _slx + 42), _sly + 2, false);
+    }
+    draw_set_color(make_color_rgb(184, 224, 255));
+    for (var _st = 0; _st < 16; _st++) {
+        var _stx = vx + ((_st * 97 + 19) mod 468);
+        var _sty = ((_st * 53 + anim_time * 2) mod 236);
+        draw_rectangle(_stx, _sty, _stx + 2, _sty + 2, false);
+    }
+    var _old_spr = game_get_summary_front_sprite(trade_cfg.give_id, false);
+    var _new_spr = game_get_summary_front_sprite(trade_cfg.recv_id, false);
+    if (trade_phase == "DEPART") {
+        if (trade_timer < 42) {
+            if (sprite_exists(_old_spr)) {
+                var _shk = (trade_timer > 24) ? irandom_range(-2, 2) : 0;
+                draw_sprite_ext(_old_spr, 0, vcx + _shk, 144, 2.0, 2.0, 0, c_white, 1);
+            }
+        } else {
+            var _dp = clamp((trade_timer - 42) / 56.0, 0, 1);
+            var _by = lerp(144, -24, _dp * _dp);
+            if (sprite_exists(spr_item_poke_ball)) { draw_sprite_ext(spr_item_poke_ball, 0, vcx, _by, 1.8, 1.8, trade_timer * 14, c_white, 1); }
+        }
+    } else if (trade_phase == "CROSSING") {
+        var _cp = clamp(trade_timer / 96.0, 0, 1);
+        var _out_y = lerp(240, -16, _cp);
+        var _in_y = lerp(-16, 240, _cp);
+        var _out_x = vcx - 72 + sin(_cp * pi) * 44;
+        var _in_x = vcx + 72 - sin(_cp * pi) * 44;
+        if (sprite_exists(spr_item_poke_ball)) {
+            draw_sprite_ext(spr_item_poke_ball, 0, _out_x, _out_y, 1.6, 1.6, trade_timer * 16, c_white, 1);
+            draw_sprite_ext(spr_item_poke_ball, 0, _in_x, _in_y, 1.6, 1.6, -trade_timer * 16, c_white, 1);
+        }
+    } else if (trade_phase == "ARRIVE") {
+        var _ap = clamp(trade_timer / 44.0, 0, 1);
+        var _ay = lerp(-20, 144, _ap);
+        if (sprite_exists(spr_item_poke_ball)) { draw_sprite_ext(spr_item_poke_ball, 0, vcx, _ay, 1.8, 1.8, -trade_timer * 14, c_white, 1); }
+    } else if (trade_phase == "DONE") {
+        if (sprite_exists(_new_spr)) { draw_sprite_ext(_new_spr, 0, vcx, 144, 2.0, 2.0, 0, c_white, 1); }
+        ui_draw_shiny_sparkles(vcx, 144, anim_time, 54);
+    }
+    if (trade_flash > 0.01) {
+        draw_set_alpha(trade_flash);
+        draw_set_color(c_white);
+        draw_rectangle(vx, 0, 640, 250, false);
+        draw_set_alpha(1);
+    }
+    draw_set_color(make_color_rgb(40, 48, 56)); draw_rectangle(vx, 250, 640, 360, false);
+    draw_set_color(make_color_rgb(208, 176, 80)); draw_rectangle(vx + 6, 256, 634, 354, false);
+    draw_set_color(make_color_rgb(240, 240, 224)); draw_rectangle(vx + 12, 262, 628, 348, false);
+    draw_set_color(make_color_rgb(40, 80, 104)); draw_rectangle(vx + 16, 266, 624, 344, false);
+    ui_use_gba_font_2x();
+    var _tr_msg = (trade_phase == "DEPART")
+        ? ui_tr("Adeus, " + trade_cfg.give_name + "!\nEnviando para " + trade_cfg.npc_name + "...", "Bye-bye, " + trade_cfg.give_name + "!\nSending to " + trade_cfg.npc_name + "...")
+        : ((trade_phase == "CROSSING")
+            ? ui_tr("Trocando " + trade_cfg.give_name + "\npor " + trade_cfg.recv_name + "...", "Trading " + trade_cfg.give_name + "\nfor " + trade_cfg.recv_name + "...")
+            : ((trade_phase == "ARRIVE")
+                ? ui_tr(trade_cfg.npc_name + " enviou\n" + trade_cfg.recv_name + "!", trade_cfg.npc_name + " sent over\n" + trade_cfg.recv_name + "!")
+                : ui_tr("Troca concluída!\nCuide bem de " + trade_cfg.recv_name + "!", "Trade complete!\nTake good care of " + trade_cfg.recv_name + "!")));
+    ui_draw_text_ext_shadow_2x(vx + 26, 276, _tr_msg, 28, 430, c_white, make_color_rgb(24, 48, 64));
+    if (trade_phase == "DONE") {
+        ui_use_gba_font();
+        draw_set_halign(fa_right);
+        ui_draw_text_shadow(618, 330, ui_tr("[Z/Clique] Continuar", "[Z/Click] Continue"), make_color_rgb(248, 224, 120), make_color_rgb(20, 40, 56));
+        draw_set_halign(fa_left);
+    }
+    draw_set_color(c_white);
+    exit;
 } else if (ui_mode == "PATHS") {
     var _plen = array_length(path_options);
     var _py0 = (_plen >= 6) ? 62 : 76;
@@ -332,16 +445,25 @@ if (ui_mode == "HUB") {
     var _mink = make_color_rgb(64, 64, 72);
     var _msh = make_color_rgb(208, 208, 200);
 
-    for (var _mi = 0; _mi <= _mlen; _mi++) {
-        var _my = 40 + (_mi * 28);
+    var _mtot = _mlen + 1;
+    var _mvis = min(7, _mtot);
+    var _moff = clamp(mart_sel - 3, 0, max(0, _mtot - _mvis));
+    for (var _vi = 0; _vi < _mvis; _vi++) {
+        var _mi = _moff + _vi;
+        var _my = 40 + (_vi * 28);
         if (_mi == mart_sel) {
             ui_draw_text_shadow_2x(vx + 178, _my, ">", make_color_rgb(224, 56, 48), _msh);
         }
         if (_mi < _mlen) {
             var _it = mart_items[_mi];
-            ui_draw_text_shadow_2x(vx + 196, _my, _it.name, _mink, _msh);
+            var _sold_out = is_mart_item_sold_out(_it.id);
+            ui_draw_text_shadow_2x(vx + 196, _my, _it.name, _sold_out ? make_color_rgb(148, 148, 152) : _mink, _msh);
             draw_set_halign(fa_right);
-            ui_draw_text_shadow_2x(vx + 458, _my, "$" + string(_it.price), _mink, _msh);
+            if (_sold_out) {
+                ui_draw_text_shadow_2x(vx + 458, _my, ui_tr("ESGOTADO", "SOLD OUT"), make_color_rgb(184, 76, 72), _msh);
+            } else {
+                ui_draw_text_shadow_2x(vx + 458, _my, "$" + string(_it.price), _mink, _msh);
+            }
             draw_set_halign(fa_left);
         } else {
             ui_draw_text_shadow_2x(vx + 196, _my, ui_tr("VOLTAR", "CANCEL"), _mink, _msh);
@@ -363,9 +485,13 @@ if (ui_mode == "HUB") {
             draw_sprite_ext(_cspr, 0, vx + 42, 298, 2.0, 2.0, 0, c_white, 1);
         }
         var _owned = get_bag_qty(_cur.pocket, _cur.id);
+        var _cur_sold = is_mart_item_sold_out(_cur.id);
+        var _sub_line = _cur_sold
+            ? ui_tr("Já comprado (limite: 1x).", "Already bought (limit: 1x).")
+            : (ui_tr("Na Bag: ", "In Bag: ") + string(_owned));
         var _mtxt = (status_timer > 0)
             ? status_msg
-            : (ui_tr(_cur.desc_pt, _cur.desc_en) + "\n" + ui_tr("Na Bag: ", "In Bag: ") + string(_owned));
+            : (ui_tr(_cur.desc_pt, _cur.desc_en) + "\n" + _sub_line);
         ui_draw_text_ext_shadow_2x(vx + 84, 270, _mtxt, 26, 380, (status_timer > 0) ? make_color_rgb(252, 236, 112) : c_white, make_color_rgb(16, 48, 96));
     } else {
         ui_draw_text_shadow_2x(vx + 84, 286, ui_tr("Fechar Poké Mart.", "Leave Poké Mart."), c_white, make_color_rgb(16, 48, 96));
@@ -377,7 +503,18 @@ if (ui_mode == "HUB") {
 }
 
 // 5. Bottom Dialogue Panel (taller box so all 2x text fits with generous margin!)
-if (ui_mode == "BUY_MAGIKARP") {
+if (ui_mode == "GIFT_CONFIRM") {
+    ui_draw_panel(vx + 306, 156, vx + 474, 240);
+    ui_use_gba_font_2x();
+    var _gf_lbls = [ui_tr("ACEITAR", "ACCEPT"), ui_tr("RECUSAR", "DECLINE")];
+    for (var _gi = 0; _gi < 2; _gi++) {
+        var _gy = 170 + (_gi * 32);
+        if (_gi == gift_confirm_sel) {
+            ui_draw_text_shadow_2x(vx + 318, _gy, ">", make_color_rgb(224, 56, 48));
+        }
+        ui_draw_text_shadow_2x(vx + 336, _gy, _gf_lbls[_gi], make_color_rgb(56, 60, 72));
+    }
+} else if (ui_mode == "BUY_MAGIKARP") {
     ui_draw_panel(vx + 286, 156, vx + 474, 240);
     ui_use_gba_font_2x();
     var _mk_lbls = [ui_tr("SIM ($500)", "YES ($500)"), ui_tr("NÃO", "NO")];
@@ -388,11 +525,48 @@ if (ui_mode == "BUY_MAGIKARP") {
         }
         ui_draw_text_shadow_2x(vx + 316, _mky, _mk_lbls[_mki], make_color_rgb(56, 60, 72));
     }
+} else if (ui_mode == "TUTOR_CHOICE") {
+    ui_draw_panel(vx + 228, 120, vx + 474, 242);
+    ui_use_gba_font_2x();
+    var _t_lbls = ["MEGA PUNCH (80)", "MEGA KICK (120)", ui_tr("CANCELAR", "CANCEL")];
+    for (var _ti = 0; _ti < 3; _ti++) {
+        var _ty = 132 + (_ti * 32);
+        if (_ti == tutor_sel) {
+            ui_draw_text_shadow_2x(vx + 240, _ty, ">", make_color_rgb(224, 56, 48));
+        }
+        ui_draw_text_shadow_2x(vx + 258, _ty, _t_lbls[_ti], make_color_rgb(56, 60, 72));
+    }
+} else if (ui_mode == "TUTOR_PARTY" && !is_undefined(tutor_chosen_move)) {
+    var _tm_list = global.game.team;
+    var _tcnt = array_length(_tm_list);
+    var _trows = _tcnt + 1;
+    ui_draw_panel(vx + 180, 32, vx + 474, 46 + (_trows * 28));
+    ui_use_gba_font_2x();
+    for (var _tpi = 0; _tpi < _trows; _tpi++) {
+        var _tpy = 42 + (_tpi * 28);
+        if (_tpi == tutor_party_sel) {
+            ui_draw_text_shadow_2x(vx + 190, _tpy, ">", make_color_rgb(224, 56, 48));
+        }
+        if (_tpi < _tcnt) {
+            var _tp = _tm_list[_tpi];
+            var _ok = game_can_learn_tutor(_tp.id, tutor_chosen_move.id);
+            ui_draw_text_shadow_2x(vx + 208, _tpy, string_upper(_tp.name), make_color_rgb(56, 60, 72));
+            draw_set_halign(fa_right);
+            ui_draw_text_shadow_2x(vx + 462, _tpy, _ok ? ui_tr("PODE", "ABLE") : ui_tr("NÃO", "NO"), _ok ? make_color_rgb(52, 148, 72) : make_color_rgb(184, 72, 68));
+            draw_set_halign(fa_left);
+        } else {
+            ui_draw_text_shadow_2x(vx + 208, _tpy, ui_tr("VOLTAR", "BACK"), make_color_rgb(84, 88, 102));
+        }
+    }
 }
 
 ui_draw_panel(vx + 10, 252, 630, 356);
 ui_draw_text_shadow_2x(vx + 22, 264, dialog_speaker, make_color_rgb(184, 72, 92));
 ui_draw_text_ext_shadow_2x(vx + 22, 290, dialog_text, 24, 436, make_color_rgb(56, 60, 72));
+if (ui_mode == "DIALOG_MORE") {
+    var _bob = (floor(anim_time / 12) mod 2) * 3;
+    ui_draw_text_shadow_2x(606, 326 + _bob, "v", make_color_rgb(224, 56, 48));
+}
 
 if (fade_alpha > 0.01) {
     draw_set_alpha(fade_alpha);

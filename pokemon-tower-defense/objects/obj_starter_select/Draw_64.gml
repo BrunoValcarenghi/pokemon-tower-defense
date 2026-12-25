@@ -177,6 +177,112 @@ if (confirm_anim > 0.01) {
     draw_set_halign(fa_left);
 }
 
+if (state == "TUTORIAL_ASK") {
+    draw_set_alpha(0.62);
+    draw_set_color(c_black);
+    draw_rectangle(vx, 0, 640, 360, false);
+    draw_set_alpha(1);
+
+    ui_draw_panel(vcx - 208, 76, vcx + 208, 278);
+    ui_use_gba_font_2x();
+    draw_set_halign(fa_center);
+    ui_draw_text_shadow_2x(vcx, 92, ui_tr("VER TUTORIAL?", "VIEW TUTORIAL?"), make_color_rgb(176, 64, 56));
+    ui_draw_text_ext_shadow_2x(
+        vcx, 128,
+        ui_tr("PROF. CARVALHO:\nQuer aprender como jogar antes\nde escolher seu inicial?", "PROF. OAK:\nWant to learn how to play\nbefore choosing your starter?"),
+        24, 384, make_color_rgb(56, 60, 72)
+    );
+
+    var _tbtns = [
+        { rect: tut_yes_rect, label: ui_tr("SIM", "YES"), col: make_color_rgb(66, 162, 82) },
+        { rect: tut_no_rect,  label: ui_tr("NÃO", "NO"),  col: make_color_rgb(196, 78, 72) }
+    ];
+    for (var _tbi = 0; _tbi < 2; _tbi++) {
+        var _tb = _tbtns[_tbi];
+        var _tr = _tb.rect;
+        var _tact = (tut_ask_sel == _tbi);
+        draw_set_color(_tact ? make_color_rgb(48, 52, 68) : make_color_rgb(156, 162, 178));
+        draw_rectangle(_tr[0], _tr[1], _tr[2], _tr[3], false);
+        draw_set_color(_tact ? _tb.col : make_color_rgb(234, 232, 222));
+        draw_rectangle(_tr[0] + 2, _tr[1] + 2, _tr[2] - 2, _tr[3] - 2, false);
+        var _tcx = (_tr[0] + _tr[2]) * 0.5;
+        if (_tact) {
+            ui_draw_text_shadow_2x(_tcx, _tr[1] + 7, "> " + _tb.label, c_white, make_color_rgb(38, 42, 54));
+        } else {
+            ui_draw_text_shadow_2x(_tcx, _tr[1] + 7, _tb.label, make_color_rgb(72, 78, 94));
+        }
+    }
+    ui_use_gba_font();
+    ui_draw_text_shadow(vcx, 252, ui_tr("[Setas/Mouse] Escolher   [Z/Clq] Confirmar", "[Arrows/Mouse] Pick   [Z/Click] Confirm"), make_color_rgb(104, 112, 128));
+    draw_set_halign(fa_left);
+} else if (state == "TUTORIAL") {
+    draw_set_alpha(0.72);
+    draw_set_color(c_black);
+    draw_rectangle(vx, 0, 640, 360, false);
+    draw_set_alpha(1);
+
+    var _tp_cnt = array_length(tut_pages);
+    var _tcur = tut_pages[clamp(tut_page, 0, _tp_cnt - 1)];
+
+    ui_draw_panel(vx + 12, 14, vx + 468, 346);
+
+    // Header band inside tutorial panel
+    draw_set_color(make_color_rgb(44, 108, 180));
+    draw_rectangle(vx + 22, 24, vx + 458, 60, false);
+    draw_set_color(make_color_rgb(96, 168, 236));
+    draw_rectangle(vx + 22, 58, vx + 458, 60, false);
+
+    ui_use_gba_font_2x();
+    ui_draw_text_shadow_2x(vx + 32, 31, ui_tr(_tcur.title_pt, _tcur.title_en), c_white, make_color_rgb(20, 52, 96));
+    draw_set_halign(fa_right);
+    ui_draw_text_shadow_2x(vx + 448, 31, string(tut_page + 1) + "/" + string(_tp_cnt), make_color_rgb(252, 232, 128), make_color_rgb(20, 52, 96));
+    draw_set_halign(fa_left);
+
+    // Body text in crisp 1x GBA font so every detailed rule fits cleanly!
+    ui_use_gba_font();
+    ui_draw_text_ext_shadow(vx + 30, 72, ui_tr(_tcur.body_pt, _tcur.body_en), 14, 420, make_color_rgb(48, 52, 66));
+
+    // Page indicators (crisp pixel squares matching GBA pixel-art style!)
+    for (var _di = 0; _di < _tp_cnt; _di++) {
+        var _dx = vcx - ((_tp_cnt - 1) * 9) + (_di * 18);
+        if (_di == tut_page) {
+            draw_set_color(make_color_rgb(36, 42, 58));
+            draw_rectangle(_dx - 5, 281, _dx + 5, 291, false);
+            draw_set_color(make_color_rgb(44, 118, 204));
+            draw_rectangle(_dx - 3, 283, _dx + 3, 289, false);
+        } else {
+            draw_set_color(make_color_rgb(132, 138, 152));
+            draw_rectangle(_dx - 3, 283, _dx + 3, 289, false);
+            draw_set_color(make_color_rgb(188, 192, 204));
+            draw_rectangle(_dx - 2, 284, _dx + 2, 288, false);
+        }
+    }
+
+    // Bottom navigation buttons: ANTERIOR / PULAR / PRÓXIMO (or COMEÇAR!)
+    var _mx_t = global.ui_input.mouse_x_gui;
+    var _my_t = global.ui_input.mouse_y_gui;
+    var _is_last = (tut_page >= _tp_cnt - 1);
+    var _navs = [
+        { rect: tut_prev_rect, label: ui_tr("< ANTERIOR", "< PREV"),   enabled: (tut_page > 0), col: make_color_rgb(84, 112, 156) },
+        { rect: tut_skip_rect, label: ui_tr("PULAR", "SKIP"),          enabled: true,           col: make_color_rgb(176, 84, 76) },
+        { rect: tut_next_rect, label: _is_last ? ui_tr("ESCOLHER INICIAL!", "PICK STARTER!") : ui_tr("PRÓXIMO >", "NEXT >"), enabled: true, col: _is_last ? make_color_rgb(56, 158, 76) : make_color_rgb(52, 124, 196) }
+    ];
+    for (var _ni = 0; _ni < 3; _ni++) {
+        var _nb = _navs[_ni];
+        var _nr = _nb.rect;
+        var _nhov = _nb.enabled && ui_point_in_rect(_mx_t, _my_t, _nr[0], _nr[1], _nr[2], _nr[3]);
+        draw_set_color(_nhov ? make_color_rgb(248, 214, 72) : make_color_rgb(48, 52, 68));
+        draw_rectangle(_nr[0], _nr[1], _nr[2], _nr[3], false);
+        draw_set_color(_nb.enabled ? _nb.col : make_color_rgb(184, 186, 192));
+        draw_rectangle(_nr[0] + 2, _nr[1] + 2, _nr[2] - 2, _nr[3] - 2, false);
+        draw_set_halign(fa_center);
+        draw_set_valign(fa_middle);
+        ui_draw_text_shadow((_nr[0] + _nr[2]) * 0.5, (_nr[1] + _nr[3]) * 0.5 + 1, _nb.label, _nb.enabled ? c_white : make_color_rgb(120, 124, 132), make_color_rgb(32, 36, 48));
+    }
+    draw_set_halign(fa_left);
+    draw_set_valign(fa_top);
+}
+
 if (fade_alpha > 0.01) {
     draw_set_alpha(fade_alpha);
     draw_set_color(c_black);

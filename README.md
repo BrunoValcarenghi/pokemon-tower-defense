@@ -10,7 +10,7 @@ Pokemon Reverse Tower Defense is an independent fan-made project that reimagines
 
 Instead of placing static towers, your team of Pokemon marches in formation along authentic FireRed routes, attacking wild Pokemon and defending trainers positioned along the way. Wild Pokemon can be weakened and captured directly on the map, while route trainers and Gym Leaders block your path until defeated.
 
-Development is being carried out in stages, progressing city by city through Kanto. This first playable release covers the opening journey from Pallet Town all the way through Pewter City and the first Gym Battle against Brock.
+Development is being carried out in stages, progressing city by city through Kanto. Version 0.3 covers the journey from Pallet Town all the way through Vermilion City (S.S. Anne and Lt. Surge), Diglett's Cave, Route 11, Route 9, Power Plant (Zapdos), Rock Tunnel (with Flash darkness), and Lavender Town (71 playable areas).
 
 ## Legal Disclaimer
 
@@ -88,6 +88,37 @@ You can also play the game directly in your browser on itch.io.
 - **Combat and XP Rebalance:** Attack range now scales with Level, Attack, and Speed; damage formula and Trainer/Wild XP curves were rebalanced for smoother progression.
 - **Starting Inventory and Shiny Odds:** Starting Bag adjusted to 5 Poke Balls and 2 Potions; Shiny Pokemon odds adjusted to `1/256`.
 - **Fixes and Audio:** Removed accidental `X` quick-return during routes, fixed Viridian Forest reverse return, increased overall audio volume, and set default volume to `100%`.
+
+## Update - Version 0.3
+
+### New Routes, Cities, Gyms, and Dungeons (71 Playable Areas)
+
+- **Route 5, Underground Path (5-6), and Route 6:** Cerulean South Rocket encounter, Route 5 with Saffron Gate check, Underground Path featuring the authentic FireRed in-game trade (`Nidoran-M` for `Nidoran-F`), and Route 6 trainers and pond leading into Vermilion City (with Saffron Gate checks both forward and reverse).
+- **Vermilion City:** Pokemon Center, city-specific Poke Mart (Magnet and Leftovers), Fishing Guru gifting the **Old Rod** (enabling water spawns across routes with ponds/rivers), and in-game trade (`Spearow` for `Farfetch'd`).
+- **S.S. Anne (1F, B1F, Deck, 2F, and Captain's Quarters):** Multi-deck ship progression with Sailors, Gentlemen, Rival Blue battle, and the Captain event rewarding **HM01 Cut** before the ship sets sail.
+- **Vermilion Gym:** Sequential battles against Sailor Dwayne, Engineer Baily, Gentleman Tucker, and Gym Leader **Lt. Surge**, awarding the **Thunder Badge** and **TM34 Shock Wave**.
+- **Diglett's Cave and Route 2 East:** Connects Vermilion to Route 2 (`HM01 Cut` required to pass through), with Diglett/Dugtrio spawns, in-game trade (`Abra` for `Mr. Mime`), and **Prof. Oak's Aide** awarding **HM05 Flash** (for 10+ caught Pokedex species).
+- **Route 11:** Multi-part trainer route with cleared shortcuts and the **Sleeping Snorlax (Lv.30)** blocking the bridge (wakes up as a capturable **2x HP Boss** with the Poke Flute).
+- **Route 9, Route 10 North, and Pre-Rock Tunnel Center:** Mountain route (requires `HM01 Cut`) with cleared shortcuts, ledge-aware reverse return path, and the Pokemon Center outside Rock Tunnel.
+- **Power Plant (5 Areas) and Boss Zapdos:** Accessible with **HM03 Surf**, featuring wild Electric Pokemon (Voltorb, Magnemite, Pikachu, Electabuzz) and a one-time capturable **2x HP Boss Zapdos (Lv.50)**.
+- **Rock Tunnel (6 Areas) with Flash Darkness:** Without `HM05 Flash`, the cave stays pitch-black with only a small FireRed lantern circle around your lead Pokemon (hiding distant wilds and items) and forces a longer winding path; with `HM05 Flash`, lighting is restored and your team takes the direct path.
+- **Route 10 South and Lavender Town:** Exit gauntlet with cleared red shortcut leading into **Lavender Town Pokemon Center**, complete with its own Poke Mart, future routes (`Route 8`, `Pokemon Tower`, `Route 12`), and the **Rock Slide Move Tutor**.
+
+### New Gameplay Systems, Options, and Tutorial
+
+- **Live Dynamic Team Reordering (Sidebar Drag-and-Drop):** Click and drag any Pokemon on the left team sidebar to reorder your party at any time, including live mid-route position swapping.
+- **Battle Style (`SHIFT` / `SET`) and Toggleable `LEVEL CAP`:** Added `LEVEL CAP` (ON by default, caps party level to the next Gym Leader's ace; can be turned OFF to level freely) and `BATTLE STYLE` (`SHIFT` allows live sidebar reordering during battle; `SET` locks reordering while actively in combat).
+- **Persistent User Options:** Language (`PT-BR / English`), SFX/Music volumes, Level Cap, and Battle Style now save automatically and persist across page reloads.
+- **Pre-Starter Interactive Tutorial:** Added a `"View Tutorial? Yes / No"` prompt before choosing your starter with a 6-page bilingual guide covering controls, catching, live sidebar reordering, held items/HMs, menus, Level Cap, and Shift/Set battle styles.
+- **Route Quick-Return (`ESC`):** Press `ESC` on any active route to pause and confirm returning to your last visited Pokemon Center.
+- **Held Items and Party Management:** Added 8 held items (`Oran Berry`, `Miracle Seed`, `Charcoal`, `Mystic Water`, `Magnet`, `Quick Claw`, `Leftovers`, `Exp. Share`), strictly 1 held item per Pokemon and 1 purchase per save in Poke Marts, authentic FireRed held-item badges on Party and Sidebar, `POKEMON -> ITEM` management (`Move / Take / Swap`), and swap confirmation prompts from the Bag.
+- **Complete Gen-1 Evolutions, Move Tutors, and Link Trades:** Configured all 56 level/trade evolutions and 16 Evolution Stone evolutions, added Cerulean (`Mega Punch` or `Mega Kick`) and Lavender (`Rock Slide`) Move Tutors, and authentic FireRed Link Trade cutscenes.
+
+### Combat, Capture, and Visual Polish
+
+- **Level and HP-Based Capture System:** Capture rate now scales dynamically by Pokemon level, remaining HP percentage, Poke Ball tier, status effects, and Boss difficulty, with a **2x catch rate bonus for Shiny Pokemon**.
+- **Combat and Economy Rebalance:** Speed-based attack cooldowns, lead 100% / party 50% (65% with Exp. Share) XP split, official FireRed trainer healing items (`Potion`, `Super Potion`, `Full Heal`), status conditions (`PSN`, `PAR`, `FRZ`, `SLP`, `BRN`) with cure items, 50% reward defeat money penalty, and `STRUGGLE` stalemate protection.
+- **Authentic FireRed Item Icons and Visual Fixes:** Imported official FireRed icons for all 21 Bag/Mart items, unified Vermilion Gym layout and background, polished S.S. Anne decks and corridors, and paginated long NPC dialogs with accept/decline prompts on item gifts.
 
 ## How Can I Support the Project?
 

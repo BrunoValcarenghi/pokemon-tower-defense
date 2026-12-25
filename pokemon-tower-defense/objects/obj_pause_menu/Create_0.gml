@@ -25,8 +25,13 @@ start_sel = 0;
 
 party_sel = 0;
 party_action_sel = 0;
-party_actions = ["SUMMARY", "SWITCH", "CANCEL"];
+party_actions = ["SUMMARY", "SWITCH", "ITEM", "CANCEL"];
 switch_from = -1;
+party_item_sel = 0;
+party_item_options = [];
+party_item_owner_idx = -1;
+party_equip_list = [];
+party_equip_sel = 0;
 
 summary_page = 0;
 summary_poke_idx = 0;
@@ -35,6 +40,11 @@ summary_custom_unit = undefined;
 bag_pocket = 0;
 bag_sel = 0;
 bag_pending_item = undefined;
+swap_confirm_sel = 0;
+swap_confirm_target = undefined;
+swap_confirm_item = undefined;
+swap_confirm_return_state = "BAG";
+swap_confirm_cancel_state = "BAG_TARGET";
 option_sel = 0;
 status_msg = "";
 status_timer = 0;

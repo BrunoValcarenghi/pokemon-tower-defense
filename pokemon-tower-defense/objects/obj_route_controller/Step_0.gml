@@ -11,12 +11,33 @@ if (fade_alpha > 0.0) {
 if (banner_timer > 0) {
     banner_timer -= 1;
 }
+if (alert_timer > 0) {
+    alert_timer -= 1;
+}
 
 var _in = global.ui_input;
 var _mx = _in.mouse_x_gui;
 var _my = _in.mouse_y_gui;
 
 if (route_state == "PLAYING") {
+    // ESC on any route opens confirmation popup to return to the last Pokémon Center!
+    if (keyboard_check_pressed(vk_escape)) {
+        sfx_play(snd_select);
+        return_confirm_sel = 0;
+        route_state = "RETURN_CONFIRM";
+        exit;
+    }
+
+    // Keep Flash lantern centered on the lead alive spawned Pokémon
+    var _lx_best0 = -1;
+    for (var _lu0 = 0; _lu0 < array_length(team_units); _lu0++) {
+        if (team_units[_lu0].alive && team_units[_lu0].spawned && team_units[_lu0].dist > _lx_best0) {
+            _lx_best0 = team_units[_lu0].dist;
+            light_x = team_units[_lu0].x;
+            light_y = team_units[_lu0].y;
+        }
+    }
+
     var _hover_spd = ui_point_in_rect(_mx, _my, btn_speed_rect[0], btn_speed_rect[1], btn_speed_rect[2], btn_speed_rect[3]);
     if ((_in.mouse_click && _hover_spd) || keyboard_check_pressed(vk_tab)) {
         global.game.battle_speed = (global.game.battle_speed mod 3) + 1;
@@ -27,7 +48,8 @@ if (route_state == "PLAYING") {
     var _clicked_item = false;
     for (var _gi = 0; _gi < array_length(ground_items); _gi++) {
         var _item = ground_items[_gi];
-        if (!_item.collected && point_distance(_mx, _my, _item.x, _item.y) <= 18) {
+        var _item_lit = (!is_dark_cave) || (point_distance(_item.x, _item.y, light_x, light_y) <= 78);
+        if (!_item.collected && _item_lit && point_distance(_mx, _my, _item.x, _item.y) <= 18) {
             if (_in.mouse_click) {
                 collect_ground_item(_item);
                 _clicked_item = true;
@@ -43,17 +65,41 @@ if (route_state == "PLAYING") {
         if (selected_wild_idx < 0 || selected_wild_idx >= _wlen) {
             selected_wild_idx = 0;
         }
-        if (_in.left || _in.up) {
-            selected_wild_idx = (selected_wild_idx + _wlen - 1) mod _wlen;
-        } else if (_in.right || _in.down) {
-            selected_wild_idx = (selected_wild_idx + 1) mod _wlen;
+        if (is_dark_cave && point_distance(wild_units[selected_wild_idx].x, wild_units[selected_wild_idx].y, light_x, light_y) > 84) {
+            selected_wild_idx = -1;
+            for (var _wl0 = 0; _wl0 < _wlen; _wl0++) {
+                if (point_distance(wild_units[_wl0].x, wild_units[_wl0].y, light_x, light_y) <= 84) {
+                    selected_wild_idx = _wl0;
+                    break;
+                }
+            }
+        }
+        if (selected_wild_idx >= 0) {
+            if (_in.left || _in.up) {
+                for (var _st1 = 1; _st1 <= _wlen; _st1++) {
+                    var _c1 = (selected_wild_idx + _wlen - _st1) mod _wlen;
+                    if (!is_dark_cave || point_distance(wild_units[_c1].x, wild_units[_c1].y, light_x, light_y) <= 84) {
+                        selected_wild_idx = _c1;
+                        break;
+                    }
+                }
+            } else if (_in.right || _in.down) {
+                for (var _st2 = 1; _st2 <= _wlen; _st2++) {
+                    var _c2 = (selected_wild_idx + _st2) mod _wlen;
+                    if (!is_dark_cave || point_distance(wild_units[_c2].x, wild_units[_c2].y, light_x, light_y) <= 84) {
+                        selected_wild_idx = _c2;
+                        break;
+                    }
+                }
+            }
         }
     }
 
     var _hovered_wild = -1;
     for (var _wi = 0; _wi < _wlen; _wi++) {
         var _w = wild_units[_wi];
-        if (!_w.being_captured && point_distance(_mx, _my, _w.x, _w.y) <= 20) {
+        var _w_lit = (!is_dark_cave) || (point_distance(_w.x, _w.y, light_x, light_y) <= 84);
+        if (!_w.being_captured && _w_lit && point_distance(_mx, _my, _w.x, _w.y) <= 20) {
             _hovered_wild = _wi;
             break;
         }
@@ -62,9 +108,26 @@ if (route_state == "PLAYING") {
         selected_wild_idx = _hovered_wild;
     }
 
+    var _hovered_boss = undefined;
+    var _any_active_boss = undefined;
+    for (var _bi_h = 0; _bi_h < array_length(trainers); _bi_h++) {
+        var _btr = trainers[_bi_h];
+        if (!_btr.defeated && _btr.is_capturable_boss && !_btr.being_captured) {
+            if (is_undefined(_any_active_boss)) { _any_active_boss = _btr; }
+            if (point_distance(_mx, _my, _btr.x, _btr.y) <= 28) {
+                _hovered_boss = _btr;
+                break;
+            }
+        }
+    }
+
     if (!_clicked_item) {
-        if (_in.mouse_click && _hovered_wild != -1) {
+        if (_in.mouse_click && !is_undefined(_hovered_boss)) {
+            throw_pokeball_at_boss(_hovered_boss);
+        } else if (_in.mouse_click && _hovered_wild != -1) {
             throw_pokeball_at(wild_units[_hovered_wild]);
+        } else if (_in.confirm_key && !is_undefined(_any_active_boss) && _wlen == 0) {
+            throw_pokeball_at_boss(_any_active_boss);
         } else if (_in.confirm_key && selected_wild_idx >= 0 && selected_wild_idx < _wlen) {
             throw_pokeball_at(wild_units[selected_wild_idx]);
         }
@@ -93,6 +156,20 @@ if (route_state == "PLAYING") {
                 _roll = game_roll_route3_wild();
             } else if (wild_table == "r4") {
                 _roll = game_roll_route4_wild();
+            } else if (wild_table == "r5") {
+                _roll = game_roll_route5_wild();
+            } else if (wild_table == "r11") {
+                _roll = game_roll_route11_wild();
+            } else if (wild_table == "r9") {
+                _roll = game_roll_route9_wild();
+            } else if (wild_table == "r10") {
+                _roll = game_roll_route10_wild();
+            } else if (wild_table == "power_plant") {
+                _roll = game_roll_power_plant_wild();
+            } else if (wild_table == "rock_tunnel") {
+                _roll = game_roll_rock_tunnel_wild();
+            } else if (wild_table == "diglett") {
+                _roll = game_roll_diglett_wild();
             } else if (wild_table == "r24") {
                 _roll = game_roll_route24_wild();
             } else if (wild_table == "mt_moon") {
@@ -118,8 +195,10 @@ if (route_state == "PLAYING") {
                 y: _wy,
                 max_hp: _wunit.max_hp,
                 hp: _wunit.max_hp,
-                atk_cd: 38,
-                atk_cd_max: 70,
+                status: "NONE",
+                status_tick: 0,
+                atk_cd: 45,
+                atk_cd_max: calc_attack_cooldown(_wunit.stats, true, "NONE", "NONE"),
                 atk_range: calc_attack_range(_wunit.stats, _wunit.level, true),
                 hit_flash: 0,
                 spawn_anim: 0.0,
@@ -149,16 +228,7 @@ if (route_state == "PLAYING") {
         var _any_finished = false;
         var _alive_or_pending = 0;
 
-        // Check if any undefeated trainer / Gym Leader is active on this route
-        var _has_active_trainer = false;
-        for (var _tc = 0; _tc < array_length(trainers); _tc++) {
-            if (!trainers[_tc].defeated) {
-                _has_active_trainer = true;
-                break;
-            }
-        }
-
-        // Identify the single front-most alive spawned Pokémon (lead of the queue)
+        // Identify the single front-most alive spawned Pokémon (lead of the queue) FIRST
         var _lead_unit_idx = -1;
         var _lead_best_dist = -1;
         for (var _lu = 0; _lu < array_length(team_units); _lu++) {
@@ -170,6 +240,26 @@ if (route_state == "PLAYING") {
                 }
             }
         }
+
+        // Check if any undefeated trainer exists AND pick the SINGLE CLOSEST engaged trainer (<= 68px of lead!)
+        // Both team & trainer 2b use this exact same _engaged_trainer so 1v1 never desyncs!
+        var _has_active_trainer = false;
+        var _engaged_trainer = undefined;
+        var _best_eng_d = 68;
+        for (var _tc = 0; _tc < array_length(trainers); _tc++) {
+            if (!trainers[_tc].defeated) {
+                _has_active_trainer = true;
+                if (_lead_unit_idx != -1) {
+                    var _lu_ref = team_units[_lead_unit_idx];
+                    var _de = point_distance(trainers[_tc].x, trainers[_tc].y, _lu_ref.x, _lu_ref.y);
+                    if (_de <= _best_eng_d) {
+                        _best_eng_d = _de;
+                        _engaged_trainer = trainers[_tc];
+                    }
+                }
+            }
+        }
+        var _in_trainer_battle = !is_undefined(_engaged_trainer);
 
         var _queue_gap = 26;
 
@@ -195,14 +285,53 @@ if (route_state == "PLAYING") {
                 _unit.hit_flash -= 1;
             }
 
-            // Check if an undefeated Trainer blocks this unit's line!
-            var _blocking_tr = undefined;
-            for (var _ti = 0; _ti < array_length(trainers); _ti++) {
-                var _tr = trainers[_ti];
-                if (!_tr.defeated && point_distance(_unit.x, _unit.y, _tr.x, _tr.y) <= 60) {
-                    _blocking_tr = _tr;
-                    break;
+            // Status duration countdown (PAR / FRZ / SLP wear off after random duration!)
+            if (_unit.status == "PAR" || _unit.status == "FRZ" || _unit.status == "SLP") {
+                _unit.status_dur -= 1;
+                if (_unit.status_dur <= 0) {
+                    var _old_st = _unit.status;
+                    _unit.status = "NONE";
+                    _unit.ref.status = "NONE";
+                    _unit.atk_cd_max = calc_attack_cooldown(_unit.stats, false, _unit.item, "NONE");
+                    spawn_float(_unit.x, _unit.y - 20, (_old_st == "SLP") ? "ACORDOU!" : ("FIM " + _old_st + "!"), make_color_rgb(136, 224, 255));
                 }
+            }
+
+            // Periodic tick: BRN damage & Leftovers healing (PSN is handled per-attack 1/16 & per-step 1/64!)
+            _unit.status_tick += 1;
+            if (_unit.status_tick >= 120) {
+                _unit.status_tick = 0;
+                if (_unit.status == "BRN") {
+                    var _sdmg = max(1, round(_unit.max_hp * 0.06));
+                    _unit.hp = max(0, _unit.hp - _sdmg);
+                    _unit.ref.hp = _unit.hp;
+                    spawn_float(_unit.x, _unit.y - 18, "BRN -" + string(_sdmg), make_color_rgb(248, 136, 56));
+                    if (_unit.hp <= 0) {
+                        _unit.alive = false;
+                        spawn_float(_unit.x, _unit.y - 26, "DESMAIOU!", make_color_rgb(232, 76, 68));
+                        continue;
+                    }
+                }
+                if (_unit.item == "LEFTOVERS" && _unit.hp > 0 && _unit.hp < _unit.max_hp) {
+                    var _lheal = max(1, round(_unit.max_hp * 0.05));
+                    _unit.hp = min(_unit.max_hp, _unit.hp + _lheal);
+                    _unit.ref.hp = _unit.hp;
+                    spawn_float(_unit.x, _unit.y - 18, "+" + string(_lheal) + " HP", make_color_rgb(104, 232, 116));
+                }
+            }
+            if (_unit.item == "ORAN BERRY" && !_unit.berry_used && _unit.hp > 0 && _unit.hp <= _unit.max_hp * 0.40) {
+                _unit.berry_used = true;
+                var _bheal = max(10, round(_unit.max_hp * 0.30));
+                _unit.hp = min(_unit.max_hp, _unit.hp + _bheal);
+                _unit.ref.hp = _unit.hp;
+                sfx_play(snd_heal);
+                spawn_float(_unit.x, _unit.y - 22, "ORAN BERRY +" + string(_bheal) + "!", make_color_rgb(104, 232, 116));
+            }
+
+            // Block ONLY on the single closest engaged trainer (<= 56px) so lead & trainer are always 100% synced!
+            var _blocking_tr = undefined;
+            if (_u == _lead_unit_idx && !is_undefined(_engaged_trainer) && point_distance(_unit.x, _unit.y, _engaged_trainer.x, _engaged_trainer.y) <= 56) {
+                _blocking_tr = _engaged_trainer;
             }
 
             // In trainer / Gym routes, keep team in a strict single-file queue (no bunching!)
@@ -225,12 +354,30 @@ if (route_state == "PLAYING") {
             _unit.blocked = (!is_undefined(_blocking_tr) || _queued_behind);
 
             if (!_unit.blocked) {
-                var _next_dist = _unit.dist + _unit.move_speed;
+                var _eff_mspd = (_unit.status == "PAR" || _unit.status == "FRZ") ? (_unit.move_speed * 0.70) : _unit.move_speed;
+                var _next_dist = _unit.dist + _eff_mspd;
                 if (_has_active_trainer && _next_dist > _queue_cap_dist) {
                     _next_dist = max(_unit.dist, _queue_cap_dist);
                 }
+                var _moved_px = _next_dist - _unit.dist;
                 _unit.dist = _next_dist;
-                _unit.anim_frame += 0.12 * _unit.move_speed;
+                _unit.anim_frame += 0.12 * _eff_mspd;
+
+                // Poison step tick: 1/64 max HP per step (every 16px walked)!
+                if (_unit.status == "PSN" && _moved_px > 0) {
+                    _unit.step_accum += _moved_px;
+                    if (_unit.step_accum >= 16) {
+                        _unit.step_accum -= 16;
+                        var _psn_step = max(1, round(_unit.max_hp / 64));
+                        _unit.hp = max(0, _unit.hp - _psn_step);
+                        _unit.ref.hp = _unit.hp;
+                        if (_unit.hp <= 0) {
+                            _unit.alive = false;
+                            spawn_float(_unit.x, _unit.y - 24, "DESMAIOU!", make_color_rgb(232, 76, 68));
+                            continue;
+                        }
+                    }
+                }
 
                 var _pos = sample_path(_unit.dist);
                 var _eff_lane = _has_active_trainer ? 0 : _unit.lane_offset;
@@ -254,41 +401,29 @@ if (route_state == "PLAYING") {
                 _unit.atk_cd -= 1;
             }
             if (_unit.atk_cd <= 0) {
+                if (_unit.status == "SLP") {
+                    // Asleep: cannot attack!
+                    _unit.atk_cd = 45;
+                    spawn_float(_unit.x, _unit.y - 18, "ZZZ...", make_color_rgb(168, 196, 232));
+                } else {
                 var _best_d = _unit.atk_range;
                 var _target_kind = "";
                 var _target_ref = undefined;
                 var _can_attack_trainer = (!_has_active_trainer || _u == _lead_unit_idx);
 
-                // Strictly 1v1: only the front Pokémon in the queue can attack Trainers / Gym Leaders when close (<= 68px)!
-                var _tr_engage_range = 68;
-                if (_can_attack_trainer && !is_undefined(_blocking_tr)) {
+                // Strictly 1v1 against the SINGLE _engaged_trainer (always reachable inside 68px!)
+                if (_can_attack_trainer && !is_undefined(_engaged_trainer) && !_engaged_trainer.being_captured) {
                     _target_kind = "trainer";
-                    _target_ref = _blocking_tr;
-                } else {
-                    if (_can_attack_trainer) {
-                        var _best_tr_d = min(_best_d, _tr_engage_range);
-                        for (var _ti2 = 0; _ti2 < array_length(trainers); _ti2++) {
-                            var _tr2 = trainers[_ti2];
-                            if (!_tr2.defeated) {
-                                var _dtr = point_distance(_unit.x, _unit.y, _tr2.x, _tr2.y);
-                                if (_dtr <= _best_tr_d) {
-                                    _best_tr_d = _dtr;
-                                    _target_kind = "trainer";
-                                    _target_ref = _tr2;
-                                }
-                            }
-                        }
-                    }
-                    if (is_undefined(_target_ref)) {
-                        for (var _wi2 = 0; _wi2 < array_length(wild_units); _wi2++) {
-                            var _wu = wild_units[_wi2];
-                            if (_wu.alive && !_wu.being_captured) {
-                                var _d2 = point_distance(_unit.x, _unit.y, _wu.x, _wu.y);
-                                if (_d2 <= _best_d) {
-                                    _best_d = _d2;
-                                    _target_kind = "wild";
-                                    _target_ref = _wu;
-                                }
+                    _target_ref = _engaged_trainer;
+                } else if (is_undefined(_target_ref) && !_in_trainer_battle) {
+                    for (var _wi2 = 0; _wi2 < array_length(wild_units); _wi2++) {
+                        var _wu = wild_units[_wi2];
+                        if (_wu.alive && !_wu.being_captured) {
+                            var _d2 = point_distance(_unit.x, _unit.y, _wu.x, _wu.y);
+                            if (_d2 <= _best_d) {
+                                _best_d = _d2;
+                                _target_kind = "wild";
+                                _target_ref = _wu;
                             }
                         }
                     }
@@ -296,11 +431,23 @@ if (route_state == "PLAYING") {
 
                 if (!is_undefined(_target_ref)) {
                     var _mv = (array_length(_unit.moves) > 0) ? _unit.moves[0] : { name: "TACKLE", type: _unit.types[0], power: 40 };
-                    if (_mv.power <= 0) {
+                    var _use_struggle = false;
+                    if (_target_kind == "trainer" && _target_ref.stalemate_ticks >= 300) {
+                        var _chk_m = (_mv.power > 0) ? get_type_multiplier(_mv.type, _target_ref.mon.types) : 0;
+                        if (_mv.power <= 0 || _chk_m <= 0) {
+                            _use_struggle = true;
+                        }
+                    }
+                    if (!_use_struggle && _mv.power <= 0) {
                         spawn_float(_unit.x, _unit.y - 18, _mv.name + "!", make_color_rgb(180, 212, 248));
                     } else {
+                        if (_use_struggle) {
+                            spawn_float(_unit.x, _unit.y - 18, "STRUGGLE!", make_color_rgb(248, 176, 88));
+                        }
                         array_push(projectiles, {
                             from_team: true,
+                            shooter_unit: _unit,
+                            is_struggle: _use_struggle,
                             x: _unit.x,
                             y: _unit.y - 3,
                             tx: _target_ref.x,
@@ -308,66 +455,156 @@ if (route_state == "PLAYING") {
                             target_kind: _target_kind,
                             target_ref: _target_ref,
                             atk_stats: _unit.stats,
-                            atk_type: _mv.type,
-                            atk_power: _mv.power,
+                            atk_type: _use_struggle ? "typeless" : _mv.type,
+                            atk_power: _use_struggle ? 35 : _mv.power,
                             atk_lvl: _unit.level,
-                            col: ui_get_type_color(_mv.type),
+                            atk_item: _use_struggle ? "NONE" : _unit.item,
+                            atk_status: _unit.status,
+                            col: _use_struggle ? make_color_rgb(220, 140, 80) : ui_get_type_color(_mv.type),
                             speed: 4.5
                         });
                     }
-                    _unit.atk_cd = _unit.atk_cd_max;
+                    // Poison attack tick: 1/16 max HP each time the poisoned Pokémon attacks!
+                    if (_unit.status == "PSN") {
+                        var _psn_atk = max(1, round(_unit.max_hp / 16));
+                        _unit.hp = max(0, _unit.hp - _psn_atk);
+                        _unit.ref.hp = _unit.hp;
+                        spawn_float(_unit.x, _unit.y - 18, "PSN -" + string(_psn_atk), make_color_rgb(196, 112, 240));
+                        if (_unit.hp <= 0) {
+                            _unit.alive = false;
+                            spawn_float(_unit.x, _unit.y - 26, "DESMAIOU!", make_color_rgb(232, 76, 68));
+                        }
+                    }
+                    _unit.atk_cd = calc_attack_cooldown(_unit.stats, false, _unit.item, _unit.status);
+                }
                 }
             }
         }
 
-        // 2b. Update Trainers (1 trainer at a time — leader never attacks while grunt is undefeated!)
-        var _in_trainer_battle = false;
-        for (var _tr_i = 0; _tr_i < array_length(trainers); _tr_i++) {
-            var _tr = trainers[_tr_i];
-            if (_tr.defeated) { continue; }
+        // Update lantern position & active-battle flag (used by SET battle style!)
+        if (_lead_unit_idx != -1 && team_units[_lead_unit_idx].alive && team_units[_lead_unit_idx].spawned) {
+            light_x = team_units[_lead_unit_idx].x;
+            light_y = team_units[_lead_unit_idx].y;
+        }
+        var _wild_combat = false;
+        if (!_in_trainer_battle && array_length(wild_units) > 0) {
+            for (var _wu_b = 0; _wu_b < array_length(wild_units); _wu_b++) {
+                var _wb = wild_units[_wu_b];
+                if (!_wb.alive || _wb.being_captured) { continue; }
+                for (var _tu_b = 0; _tu_b < array_length(team_units); _tu_b++) {
+                    var _tb = team_units[_tu_b];
+                    if (!_tb.alive || !_tb.spawned) { continue; }
+                    if (point_distance(_tb.x, _tb.y, _wb.x, _wb.y) <= max(_tb.atk_range, _wb.atk_range)) {
+                        _wild_combat = true;
+                        break;
+                    }
+                }
+                if (_wild_combat) { break; }
+            }
+        }
+        in_active_battle = (_in_trainer_battle || _wild_combat || array_length(projectiles) > 0);
+
+        // 2b. Update ONLY the SINGLE _engaged_trainer (100% synced 1v1 with lead team unit!)
+        if (!is_undefined(_engaged_trainer) && !_engaged_trainer.defeated && !_engaged_trainer.being_captured && _lead_unit_idx != -1) {
+            var _tr = _engaged_trainer;
             var _tmon = _tr.mon;
+            _tr.stalemate_ticks += 1;
             if (_tmon.hit_flash > 0) { _tmon.hit_flash -= 1; }
             if (_tmon.atk_cd > 0) { _tmon.atk_cd -= 1; }
 
-            var _best_tu_t = undefined;
-            var _best_td_t = min(_tmon.atk_range, 68);
-            for (var _ut = 0; _ut < array_length(team_units); _ut++) {
-                var _tut = team_units[_ut];
-                if (_tut.spawned && _tut.alive) {
-                    var _dt = point_distance(_tr.x, _tr.y, _tut.x, _tut.y);
-                    if (_dt <= 68) {
-                        _in_trainer_battle = true;
-                    }
-                    if (_dt <= _best_td_t) {
-                        _best_td_t = _dt;
-                        _best_tu_t = _tut;
-                    }
+            // Trainer status duration countdown (PAR / FRZ / SLP wear off after random duration!)
+            if (_tmon.status == "PAR" || _tmon.status == "FRZ" || _tmon.status == "SLP") {
+                _tmon.status_dur -= 1;
+                if (_tmon.status_dur <= 0) {
+                    _tmon.status = "NONE";
+                    _tmon.atk_cd_max = calc_attack_cooldown(_tmon.stats, false, "NONE", "NONE");
                 }
             }
-            if (_tmon.atk_cd <= 0 && !is_undefined(_best_tu_t)) {
-                var _tmv = (array_length(_tmon.moves) > 0) ? _tmon.moves[0] : { name: "TACKLE", type: _tmon.types[0], power: 40 };
-                if (_tmv.power <= 0) {
-                    spawn_float(_tr.x + 14, _tr.y - 24, _tmv.name + "!", make_color_rgb(180, 212, 248));
+
+            // Trainer AI: Official FireRed Full Heal & Healing Potions!
+            if (_tmon.status != "NONE" && _tr.full_heals > 0) {
+                _tr.full_heals -= 1;
+                _tmon.status = "NONE";
+                _tmon.status_dur = 0;
+                _tmon.atk_cd_max = calc_attack_cooldown(_tmon.stats, false, "NONE", "NONE");
+                sfx_play(snd_heal);
+                spawn_float(_tr.x, _tr.y - 38, "FULL HEAL!", make_color_rgb(136, 224, 255));
+            }
+            if (_tmon.hp > 0 && _tmon.hp <= _tmon.max_hp * 0.35) {
+                var _th_amt = 0;
+                var _th_lbl = "";
+                if (_tr.hyper_potions > 0) {
+                    _tr.hyper_potions -= 1; _th_amt = 200; _th_lbl = "HYPER POTION!";
+                } else if (_tr.super_potions > 0) {
+                    _tr.super_potions -= 1; _th_amt = 50; _th_lbl = "SUPER POTION!";
+                } else if (_tr.potions > 0) {
+                    _tr.potions -= 1; _th_amt = 20; _th_lbl = "POTION!";
+                }
+                if (_th_amt > 0) {
+                    _tmon.hp = min(_tmon.max_hp, _tmon.hp + _th_amt);
+                    sfx_play(snd_heal);
+                    spawn_float(_tr.x, _tr.y - 38, _th_lbl, make_color_rgb(104, 232, 116));
+                }
+            }
+            _tmon.status_tick += 1;
+            if (_tmon.status_tick >= 120) {
+                _tmon.status_tick = 0;
+                if (_tmon.status == "BRN") {
+                    var _tsd = max(1, round(_tmon.max_hp * 0.06));
+                    _tmon.hp = max(1, _tmon.hp - _tsd);
+                    spawn_float(_tr.x, _tr.y - 26, "BRN -" + string(_tsd), make_color_rgb(248, 136, 56));
+                }
+            }
+
+            var _best_tu_t = team_units[_lead_unit_idx];
+            if (_tmon.atk_cd <= 0 && _best_tu_t.alive && _best_tu_t.spawned) {
+                if (_tmon.status == "SLP") {
+                    _tmon.atk_cd = 45;
+                    spawn_float(_tr.x, _tr.y - 26, "ZZZ...", make_color_rgb(168, 196, 232));
                 } else {
-                    array_push(projectiles, {
-                        from_team: false,
-                        x: _tr.x,
-                        y: _tr.y - 6,
-                        tx: _best_tu_t.x,
-                        ty: _best_tu_t.y,
-                        target_kind: "team",
-                        target_ref: _best_tu_t,
-                        atk_stats: _tmon.stats,
-                        atk_type: _tmv.type,
-                        atk_power: _tmv.power,
-                        atk_lvl: _tmon.level,
-                        col: ui_get_type_color(_tmv.type),
-                        speed: 4.2
-                    });
+                    var _tmv = (array_length(_tmon.moves) > 0) ? _tmon.moves[0] : { name: "TACKLE", type: _tmon.types[0], power: 40 };
+                    var _t_struggle = false;
+                    if (_tr.stalemate_ticks >= 300) {
+                        var _tchk = (_tmv.power > 0) ? get_type_multiplier(_tmv.type, _best_tu_t.types) : 0;
+                        if (_tmv.power <= 0 || _tchk <= 0) {
+                            _t_struggle = true;
+                        }
+                    }
+                    if (!_t_struggle && _tmv.power <= 0) {
+                        spawn_float(_tr.x + 14, _tr.y - 24, _tmv.name + "!", make_color_rgb(180, 212, 248));
+                    } else {
+                        if (_t_struggle) {
+                            spawn_float(_tr.x + 14, _tr.y - 24, "STRUGGLE!", make_color_rgb(248, 176, 88));
+                        }
+                        array_push(projectiles, {
+                            from_team: false,
+                            src_trainer: _tr,
+                            is_struggle: _t_struggle,
+                            x: _tr.x,
+                            y: _tr.y - 6,
+                            tx: _best_tu_t.x,
+                            ty: _best_tu_t.y,
+                            target_kind: "team",
+                            target_ref: _best_tu_t,
+                            atk_stats: _tmon.stats,
+                            atk_type: _t_struggle ? "typeless" : _tmv.type,
+                            atk_power: _t_struggle ? 35 : _tmv.power,
+                            atk_lvl: _tmon.level,
+                            atk_item: "NONE",
+                            atk_status: _tmon.status,
+                            col: _t_struggle ? make_color_rgb(220, 140, 80) : ui_get_type_color(_tmv.type),
+                            speed: 4.2
+                        });
+                    }
+                    // Poison attack tick on trainer's Pokémon: 1/16 max HP per attack!
+                    if (_tmon.status == "PSN") {
+                        var _tpsn = max(1, round(_tmon.max_hp / 16));
+                        _tmon.hp = max(1, _tmon.hp - _tpsn);
+                        spawn_float(_tr.x, _tr.y - 26, "PSN -" + string(_tpsn), make_color_rgb(196, 112, 240));
+                    }
+                    _tmon.atk_cd = calc_attack_cooldown(_tmon.stats, false, "NONE", _tmon.status);
                 }
-                _tmon.atk_cd = _tmon.atk_cd_max;
             }
-            break; // Strictly 1 active trainer at a time!
         }
 
         // 3. Update Wild Pokémon
@@ -417,11 +654,13 @@ if (route_state == "PLAYING") {
                             atk_type: _wmv.type,
                             atk_power: _wmv.power,
                             atk_lvl: _w3.level,
+                            atk_item: "NONE",
+                            atk_status: _w3.status,
                             col: ui_get_type_color(_wmv.type),
                             speed: 3.8
                         });
                     }
-                    _w3.atk_cd = _w3.atk_cd_max;
+                    _w3.atk_cd = calc_attack_cooldown(_w3.stats, true, "NONE", _w3.status);
                 }
             }
         }
@@ -444,34 +683,67 @@ if (route_state == "PLAYING") {
 
             var _dist_p = point_distance(_pr.x, _pr.y, _cur_tx, _cur_ty);
             if (_dist_p <= _pr.speed + 3) {
-                if (_pr.target_kind == "trainer" && !_pr.target_ref.defeated) {
+                if (_pr.target_kind == "trainer" && !_pr.target_ref.defeated && !_pr.target_ref.being_captured) {
                     var _tr_k = _pr.target_ref;
                     var _tm_k = _tr_k.mon;
-                    var _restr = calc_damage(_pr.atk_stats, _pr.atk_type, _tm_k.stats, _tm_k.types, _pr.atk_lvl, _pr.atk_power);
+                    var _p_item = variable_struct_exists(_pr, "atk_item") ? _pr.atk_item : "NONE";
+                    var _p_stat = variable_struct_exists(_pr, "atk_status") ? _pr.atk_status : "NONE";
+                    var _restr = calc_damage(_pr.atk_stats, _pr.atk_type, _tm_k.stats, _tm_k.types, _pr.atk_lvl, _pr.atk_power, _p_item, _p_stat);
                     if (_restr.mult <= 0) {
                         spawn_float(_tr_k.x, _tr_k.y - 26, ui_tr("IMUNE!", "NO EFFECT!"), make_color_rgb(188, 196, 212));
                     } else {
+                        _tr_k.stalemate_ticks = 0;
                         _tm_k.hp = max(0, _tm_k.hp - _restr.dmg);
                         _tm_k.hit_flash = 8;
                         sfx_play(snd_hit);
                         var _tr_col = (_restr.mult >= 2.0) ? make_color_rgb(248, 208, 56) : ((_restr.mult < 1.0) ? make_color_rgb(164, 184, 212) : c_white);
                         spawn_float(_tr_k.x, _tr_k.y - 26, "-" + string(_restr.dmg) + ((_restr.mult >= 2.0) ? "!" : ""), _tr_col);
+                        if (variable_struct_exists(_pr, "is_struggle") && _pr.is_struggle && variable_struct_exists(_pr, "shooter_unit") && _pr.shooter_unit.alive) {
+                            var _rec_u = _pr.shooter_unit;
+                            var _recoil = max(1, round(_rec_u.max_hp * 0.10));
+                            _rec_u.hp = max(0, _rec_u.hp - _recoil);
+                            _rec_u.ref.hp = _rec_u.hp;
+                            if (_rec_u.hp <= 0) {
+                                _rec_u.alive = false;
+                                spawn_float(_rec_u.x, _rec_u.y - 24, "DESMAIOU!", make_color_rgb(232, 76, 68));
+                            }
+                        }
+                        if (_tm_k.hp > 0) {
+                            var _inf_tr = try_inflict_status(_pr.atk_type, _tm_k.types, _tm_k.status);
+                            if (_inf_tr != "NONE") {
+                                _tm_k.status = _inf_tr;
+                                _tm_k.status_dur = get_status_duration(_inf_tr);
+                                spawn_float(_tr_k.x, _tr_k.y - 38, _inf_tr + "!", make_color_rgb(248, 208, 96));
+                            }
+                        }
                     }
                     if (_tm_k.hp <= 0) {
                         var _xp_m2 = variable_global_exists("DEBUG_XP_BOOST") ? global.DEBUG_XP_BOOST : 1;
                         var _txp = max(1, round((_tm_k.level * 22 * _xp_m2) * (2 / 3) * 0.7));
+                        var _front_idx_t = -1;
+                        var _front_dist_t = -1;
+                        for (var _fit = 0; _fit < array_length(team_units); _fit++) {
+                            if (team_units[_fit].alive && team_units[_fit].dist > _front_dist_t) {
+                                _front_dist_t = team_units[_fit].dist;
+                                _front_idx_t = _fit;
+                            }
+                        }
                         for (var _xut = 0; _xut < array_length(team_units); _xut++) {
-                            if (team_units[_xut].spawned && team_units[_xut].alive) {
+                            if (team_units[_xut].alive) {
                                 var _tux2 = team_units[_xut];
-                                var _er2 = game_award_exp(_tux2.ref, _txp);
+                                var _share2 = (_xut == _front_idx_t) ? 1.0 : ((_tux2.item == "EXP. SHARE") ? 0.65 : 0.50);
+                                var _er2 = game_award_exp(_tux2.ref, max(1, round(_txp * _share2)));
                                 _tux2.level = _tux2.ref.level;
                                 _tux2.max_hp = _tux2.ref.max_hp;
                                 _tux2.hp = _tux2.ref.hp;
                                 _tux2.stats = _tux2.ref.stats;
                                 _tux2.atk_range = calc_attack_range(_tux2.stats, _tux2.level, false);
+                                _tux2.atk_cd_max = calc_attack_cooldown(_tux2.stats, false, _tux2.item, _tux2.status);
                                 if (_er2.leveled) {
                                     sfx_play(snd_level_up);
                                     spawn_float(_tux2.x, _tux2.y - 26, "LEVEL UP! LV." + string(_tux2.level), make_color_rgb(120, 236, 132));
+                                } else if (_er2.capped && _xut == _front_idx_t) {
+                                    spawn_float(_tux2.x, _tux2.y - 26, "CAP LV." + string(game_get_level_cap()), make_color_rgb(248, 200, 96));
                                 }
                             }
                         }
@@ -479,20 +751,33 @@ if (route_state == "PLAYING") {
                         if (_tr_k.active_idx < array_length(_tr_k.party)) {
                             var _npd = _tr_k.party[_tr_k.active_idx];
                             var _nmon = game_create_unit_from_pokedex(_npd.id, _npd.level, area_title, false);
+                            var _ace_mult = (_tr_k.is_boss && _tr_k.active_idx == array_length(_tr_k.party) - 1) ? 1.35 : 1.0;
+                            var _nmhp = round(_nmon.max_hp * _ace_mult);
                             _tr_k.mon = {
                                 id: _nmon.id, name: _nmon.name, types: _nmon.types, moves: _nmon.moves,
                                 level: _nmon.level, stats: _nmon.stats, sprite: game_get_map_icon_sprite(_nmon.id),
-                                max_hp: _nmon.max_hp, hp: _nmon.max_hp, atk_cd: 30, atk_cd_max: 62, atk_range: calc_attack_range(_nmon.stats, _nmon.level, false), hit_flash: 0
+                                max_hp: _nmhp, hp: _nmhp, status: "NONE", status_tick: 0, status_dur: 0,
+                                atk_cd: 34, atk_cd_max: calc_attack_cooldown(_nmon.stats, false, "NONE", "NONE"),
+                                atk_range: calc_attack_range(_nmon.stats, _nmon.level, false), hit_flash: 0
                             };
                             spawn_float(_tr_k.x, _tr_k.y - 36, string_upper(_nmon.name) + "!", make_color_rgb(248, 214, 72));
                         } else {
                             _tr_k.defeated = true;
-                            if (variable_struct_exists(_tr_k, "flag")) {
+                            if (variable_struct_exists(_tr_k, "flag") && _tr_k.flag != "") {
                                 game_mark_item_collected(_tr_k.flag);
                             }
-                            global.game.money += _tr_k.reward;
-                            sfx_play(snd_level_up);
-                            spawn_float(_tr_k.x, _tr_k.y - 36, "+$" + string(_tr_k.reward) + "!", make_color_rgb(104, 232, 116));
+                            if (variable_struct_exists(_tr_k, "unlock_flag") && _tr_k.unlock_flag != "") {
+                                game_mark_item_collected(_tr_k.unlock_flag);
+                            }
+                            if (_tr_k.is_capturable_boss) {
+                                sfx_play(snd_level_up);
+                                game_save_to_disk();
+                                spawn_float(_tr_k.x, _tr_k.y - 36, ui_tr("BOSS DERROTADO!", "BOSS DEFEATED!"), make_color_rgb(248, 214, 72));
+                            } else {
+                                global.game.money += _tr_k.reward;
+                                sfx_play(snd_level_up);
+                                spawn_float(_tr_k.x, _tr_k.y - 36, "+$" + string(_tr_k.reward) + "!", make_color_rgb(104, 232, 116));
+                            }
                             var _all_def = true;
                             for (var _tc = 0; _tc < array_length(trainers); _tc++) {
                                 if (!trainers[_tc].defeated) { _all_def = false; break; }
@@ -504,7 +789,9 @@ if (route_state == "PLAYING") {
                     }
                 } else if (_pr.target_kind == "wild" && _pr.target_ref.alive && !_pr.target_ref.being_captured) {
                     var _wk = _pr.target_ref;
-                    var _resw = calc_damage(_pr.atk_stats, _pr.atk_type, _wk.stats, _wk.types, _pr.atk_lvl, _pr.atk_power);
+                    var _pw_item = variable_struct_exists(_pr, "atk_item") ? _pr.atk_item : "NONE";
+                    var _pw_stat = variable_struct_exists(_pr, "atk_status") ? _pr.atk_status : "NONE";
+                    var _resw = calc_damage(_pr.atk_stats, _pr.atk_type, _wk.stats, _wk.types, _pr.atk_lvl, _pr.atk_power, _pw_item, _pw_stat);
                     if (_resw.mult <= 0) {
                         spawn_float(_wk.x, _wk.y - 16, ui_tr("IMUNE!", "NO EFFECT!"), make_color_rgb(188, 196, 212));
                     } else {
@@ -518,18 +805,30 @@ if (route_state == "PLAYING") {
                         _wk.alive = false;
                         var _xp_mult = variable_global_exists("DEBUG_XP_BOOST") ? global.DEBUG_XP_BOOST : 1;
                         var _xp_gain = max(1, round((_wk.level * 14 * _xp_mult) / 3 * 0.7));
+                        var _front_idx_w = -1;
+                        var _front_dist_w = -1;
+                        for (var _fiw = 0; _fiw < array_length(team_units); _fiw++) {
+                            if (team_units[_fiw].alive && team_units[_fiw].dist > _front_dist_w) {
+                                _front_dist_w = team_units[_fiw].dist;
+                                _front_idx_w = _fiw;
+                            }
+                        }
                         for (var _xu = 0; _xu < array_length(team_units); _xu++) {
-                            if (team_units[_xu].spawned && team_units[_xu].alive) {
+                            if (team_units[_xu].alive) {
                                 var _tu_x = team_units[_xu];
-                                var _ev_res = game_award_exp(_tu_x.ref, _xp_gain);
+                                var _share_w = (_xu == _front_idx_w) ? 1.0 : ((_tu_x.item == "EXP. SHARE") ? 0.65 : 0.50);
+                                var _ev_res = game_award_exp(_tu_x.ref, max(1, round(_xp_gain * _share_w)));
                                 _tu_x.level = _tu_x.ref.level;
                                 _tu_x.max_hp = _tu_x.ref.max_hp;
                                 _tu_x.hp = _tu_x.ref.hp;
                                 _tu_x.stats = _tu_x.ref.stats;
                                 _tu_x.atk_range = calc_attack_range(_tu_x.stats, _tu_x.level, false);
+                                _tu_x.atk_cd_max = calc_attack_cooldown(_tu_x.stats, false, _tu_x.item, _tu_x.status);
                                 if (_ev_res.leveled) {
                                     sfx_play(snd_level_up);
                                     spawn_float(_tu_x.x, _tu_x.y - 26, "LEVEL UP! LV." + string(_tu_x.level), make_color_rgb(120, 236, 132));
+                                } else if (_ev_res.capped && _xu == _front_idx_w) {
+                                    spawn_float(_tu_x.x, _tu_x.y - 26, "CAP LV." + string(game_get_level_cap()), make_color_rgb(248, 200, 96));
                                 }
                             }
                         }
@@ -537,16 +836,32 @@ if (route_state == "PLAYING") {
                     }
                 } else if (_pr.target_kind == "team" && _pr.target_ref.alive) {
                     var _tk = _pr.target_ref;
-                    var _rest = calc_damage(_pr.atk_stats, _pr.atk_type, _tk.stats, _tk.types, _pr.atk_lvl, _pr.atk_power);
+                    if (variable_struct_exists(_pr, "src_trainer") && !is_undefined(_pr.src_trainer)) {
+                        last_trainer_ref = _pr.src_trainer;
+                    }
+                    var _pt_stat = variable_struct_exists(_pr, "atk_status") ? _pr.atk_status : "NONE";
+                    var _rest = calc_damage(_pr.atk_stats, _pr.atk_type, _tk.stats, _tk.types, _pr.atk_lvl, _pr.atk_power, "NONE", _pt_stat);
                     if (_rest.mult <= 0) {
                         spawn_float(_tk.x, _tk.y - 16, ui_tr("IMUNE!", "NO EFFECT!"), make_color_rgb(188, 196, 212));
                     } else {
+                        if (variable_struct_exists(_pr, "src_trainer") && !is_undefined(_pr.src_trainer)) {
+                            _pr.src_trainer.stalemate_ticks = 0;
+                        }
                         _tk.hp = max(0, _tk.hp - _rest.dmg);
                         _tk.ref.hp = _tk.hp;
                         _tk.hit_flash = 8;
                         sfx_play(snd_hit);
                         var _tk_col = (_rest.mult >= 2.0) ? make_color_rgb(252, 168, 56) : ((_rest.mult < 1.0) ? make_color_rgb(164, 184, 212) : make_color_rgb(240, 108, 96));
                         spawn_float(_tk.x, _tk.y - 16, "-" + string(_rest.dmg) + ((_rest.mult >= 2.0) ? "!" : ""), _tk_col);
+                        if (_tk.hp > 0) {
+                            var _inf_tm = try_inflict_status(_pr.atk_type, _tk.types, _tk.status);
+                            if (_inf_tm != "NONE") {
+                                _tk.status = _inf_tm;
+                                _tk.ref.status = _inf_tm;
+                                _tk.status_dur = get_status_duration(_inf_tm);
+                                spawn_float(_tk.x, _tk.y - 26, _inf_tm + "!", (_inf_tm == "PSN") ? make_color_rgb(196, 112, 240) : ((_inf_tm == "PAR") ? make_color_rgb(248, 216, 48) : ((_inf_tm == "FRZ") ? make_color_rgb(112, 224, 248) : ((_inf_tm == "SLP") ? make_color_rgb(168, 184, 212) : make_color_rgb(248, 124, 56)))));
+                            }
+                        }
                     }
                     if (_tk.hp <= 0) {
                         _tk.alive = false;
@@ -561,24 +876,27 @@ if (route_state == "PLAYING") {
             }
         }
 
-        // 5. Update Capture Poké Balls
+        // 5. Update Capture Poké Balls (wild Pokémon AND Capturable 4x HP Bosses!)
         for (var _ci = array_length(capture_balls) - 1; _ci >= 0; _ci--) {
             var _cb = capture_balls[_ci];
-            var _wt = _cb.target;
-            if (!_wt.alive) {
+            var _is_b = variable_struct_exists(_cb, "is_boss") && _cb.is_boss;
+            var _tx_cb = _is_b ? _cb.boss_tr.x : _cb.target.x;
+            var _ty_cb = _is_b ? _cb.boss_tr.y : _cb.target.y;
+            var _alive_cb = _is_b ? (!_cb.boss_tr.defeated) : _cb.target.alive;
+            if (!_alive_cb) {
                 array_delete(capture_balls, _ci, 1);
                 continue;
             }
             if (_cb.phase == "FLY") {
                 _cb.t = min(1.0, _cb.t + 0.055);
-                _cb.x = lerp(_cb.start_x, _wt.x, _cb.t);
-                _cb.y = lerp(_cb.start_y, _wt.y, _cb.t) - sin(_cb.t * pi) * 52;
+                _cb.x = lerp(_cb.start_x, _tx_cb, _cb.t);
+                _cb.y = lerp(_cb.start_y, _ty_cb, _cb.t) - sin(_cb.t * pi) * 52;
                 _cb.angle += 16;
                 if (_cb.t >= 1.0) {
                     _cb.phase = "WOBBLE";
                     _cb.wobble_t = 0.0;
-                    _cb.x = _wt.x;
-                    _cb.y = _wt.y + 4;
+                    _cb.x = _tx_cb;
+                    _cb.y = _ty_cb + 4;
                     _cb.angle = 0;
                     sfx_play(snd_ball_wobble);
                 }
@@ -598,21 +916,47 @@ if (route_state == "PLAYING") {
                 }
 
                 if (_cb.wobble_t >= 1.0) {
-                    var _hp_ratio = _wt.hp / max(1, _wt.max_hp);
-                    var _catch_chance = clamp((0.92 - (_hp_ratio * 0.45)) * _cb.ball_rate, 0.42, 0.98);
-                    if (random(1.0) <= _catch_chance) {
-                        var _dest = game_add_captured_pokemon(_wt.id, _wt.level, area_title, _wt.hp, _wt.is_shiny);
-                        sfx_play(snd_ball_catch);
-                        sfx_play_cry(_wt.id);
-                        var _msg = (_dest == "team")
-                            ? ("CAPTURADO! " + string_upper(_wt.name) + " na equipe!")
-                            : ("CAPTURADO! " + string_upper(_wt.name) + " foi pro PC!");
-                        spawn_float(_wt.x, _wt.y - 20, _msg, make_color_rgb(104, 232, 116));
-                        _wt.alive = false;
+                    if (_is_b) {
+                        var _btr_c = _cb.boss_tr;
+                        var _bmon = _btr_c.mon;
+                        var _bhp_ratio = _bmon.hp / max(1, _bmon.max_hp);
+                        var _bcatch = game_calc_catch_chance(_bmon.level, _bmon.hp, _bmon.max_hp, _cb.ball_rate, true, _bmon.status, _bmon.is_shiny);
+                        if (random(1.0) <= _bcatch) {
+                            var _norm_hp = max(1, round(_bhp_ratio * _bmon.normal_max_hp));
+                            var _bdest = game_add_captured_pokemon(_bmon.id, _bmon.level, area_title, _norm_hp, _bmon.is_shiny);
+                            _btr_c.defeated = true;
+                            _btr_c.being_captured = false;
+                            if (_btr_c.flag != "") { game_mark_item_collected(_btr_c.flag); }
+                            if (_btr_c.unlock_flag != "") { game_mark_item_collected(_btr_c.unlock_flag); }
+                            game_save_to_disk();
+                            sfx_play(snd_ball_catch);
+                            sfx_play_cry(_bmon.id);
+                            var _bmsg = (_bdest == "team")
+                                ? ("CAPTURADO! " + string_upper(_bmon.name) + " na equipe!")
+                                : ("CAPTURADO! " + string_upper(_bmon.name) + " foi pro PC!");
+                            spawn_float(_btr_c.x, _btr_c.y - 24, _bmsg, make_color_rgb(104, 232, 116));
+                        } else {
+                            _btr_c.being_captured = false;
+                            sfx_play(snd_cancel);
+                            spawn_float(_btr_c.x, _btr_c.y - 24, "ESCAPOU!", make_color_rgb(240, 140, 88));
+                        }
                     } else {
-                        _wt.being_captured = false;
-                        sfx_play(snd_cancel);
-                        spawn_float(_wt.x, _wt.y - 20, "ESCAPOU!", make_color_rgb(240, 140, 88));
+                        var _wt = _cb.target;
+                        var _catch_chance = game_calc_catch_chance(_wt.level, _wt.hp, _wt.max_hp, _cb.ball_rate, false, _wt.status, _wt.is_shiny);
+                        if (random(1.0) <= _catch_chance) {
+                            var _dest = game_add_captured_pokemon(_wt.id, _wt.level, area_title, _wt.hp, _wt.is_shiny);
+                            sfx_play(snd_ball_catch);
+                            sfx_play_cry(_wt.id);
+                            var _msg = (_dest == "team")
+                                ? ("CAPTURADO! " + string_upper(_wt.name) + " na equipe!")
+                                : ("CAPTURADO! " + string_upper(_wt.name) + " foi pro PC!");
+                            spawn_float(_wt.x, _wt.y - 20, _msg, make_color_rgb(104, 232, 116));
+                            _wt.alive = false;
+                        } else {
+                            _wt.being_captured = false;
+                            sfx_play(snd_cancel);
+                            spawn_float(_wt.x, _wt.y - 20, "ESCAPOU!", make_color_rgb(240, 140, 88));
+                        }
                     }
                     array_delete(capture_balls, _ci, 1);
                 }
@@ -658,6 +1002,27 @@ if (route_state == "PLAYING") {
                 route_state = "GYM_VICTORY";
                 break;
             }
+            if (area_id == "vermilion_gym") {
+                global.game.badges = max(global.game.badges, 3);
+                if (!game_is_item_collected("tm34_shock_wave")) {
+                    game_mark_item_collected("tm34_shock_wave");
+                    game_add_tm("tm_electric", "TM34 SHOCK WAVE", "SHOCK WAVE", "electric", 60, 20, "Ensina SHOCK WAVE.", "Teaches SHOCK WAVE.");
+                }
+                sfx_play(snd_level_up);
+                game_save_to_disk();
+                route_state = "GYM_VICTORY";
+                break;
+            }
+            if (area_id == "ss_anne_rival") {
+                if (!game_is_item_collected("ss_anne_departed")) {
+                    game_mark_item_collected("ss_anne_departed");
+                    game_add_key_item("hm01_cut", "HM01 CUT", "Permite cortar arbustos no mapa.", "Lets you cut bushes on routes.");
+                }
+                sfx_play(snd_item_get);
+                game_save_to_disk();
+                route_state = "CAPTAIN_EVENT";
+                break;
+            }
             if (area_id == "route_25_bill") {
                 if (!game_is_item_collected("bill_ss_ticket")) {
                     game_mark_item_collected("bill_ss_ticket");
@@ -666,6 +1031,27 @@ if (route_state == "PLAYING") {
                 sfx_play(snd_item_get);
                 game_save_to_disk();
                 route_state = "BILL_EVENT";
+                break;
+            }
+            if (area_id == "route_02_east_2") {
+                aide_dex_count = game_get_pokedex_count();
+                aide_flash_already = game_is_item_collected("aide_hm05_flash");
+                aide_flash_got = false;
+                if (!aide_flash_already && aide_dex_count >= 10) {
+                    game_mark_item_collected("aide_hm05_flash");
+                    game_add_key_item("hm05_flash", "HM05 FLASH", "Ilumina cavernas escuras como o Rock Tunnel.", "Lights up dark caves like Rock Tunnel.");
+                    aide_flash_got = true;
+                    sfx_play(snd_item_get);
+                    game_save_to_disk();
+                } else {
+                    sfx_play(aide_flash_already ? snd_select : snd_cancel);
+                }
+                route_state = "AIDE_FLASH_EVENT";
+                break;
+            }
+            if (area_id == "route_11_p3" && !game_is_item_collected("boss_snorlax_r11_gone") && !game_has_key_item("pokeflute")) {
+                sfx_play(snd_cancel);
+                route_state = "SNORLAX_SLEEP_EVENT";
                 break;
             }
             global.game.repel_active = false;
@@ -682,13 +1068,46 @@ if (route_state == "PLAYING") {
             break;
         }
         if (_alive_or_pending <= 0) {
+            defeat_penalty = 0;
+            if (!is_undefined(last_trainer_ref) && !last_trainer_ref.defeated && last_trainer_ref.reward > 0) {
+                defeat_penalty = min(global.game.money, round(last_trainer_ref.reward * 0.5));
+                global.game.money = max(0, global.game.money - defeat_penalty);
+                game_save_to_disk();
+            }
             sfx_play(snd_cancel);
             route_state = "DEFEAT";
             modal_choice = 0;
             break;
         }
     }
+} else if (route_state == "RETURN_CONFIRM") {
+    if (_in.left || _in.right || _in.up || _in.down) {
+        return_confirm_sel = 1 - return_confirm_sel;
+        sfx_play(snd_cursor);
+    }
+
+    var _hrc = -1;
+    if (ui_point_in_rect(_mx, _my, vcx - 148, 198, vcx - 12, 234)) { _hrc = 0; }
+    else if (ui_point_in_rect(_mx, _my, vcx + 12, 198, vcx + 148, 234)) { _hrc = 1; }
+    if (_hrc != -1 && (_in.mouse_moved || _in.mouse_click)) {
+        if (return_confirm_sel != _hrc) { sfx_play(snd_cursor); }
+        return_confirm_sel = _hrc;
+    }
+
+    if (keyboard_check_pressed(vk_escape) || _in.cancel_key || _in.mouse_right_click) {
+        sfx_play(snd_cancel);
+        route_state = "PLAYING";
+    } else if (_in.confirm_key || (_in.mouse_click && _hrc != -1)) {
+        if (return_confirm_sel == 0) {
+            sfx_play(snd_select);
+            game_return_to_nearest_heal();
+        } else {
+            sfx_play(snd_cancel);
+            route_state = "PLAYING";
+        }
+    }
 } else if (route_state == "EVOLUTION") {
+    in_active_battle = false;
     evo_timer += 1;
     if (evo_flash > 0.0) {
         evo_flash = max(0.0, evo_flash - 0.05);
@@ -734,6 +1153,7 @@ if (route_state == "PLAYING") {
         }
     }
 } else if (route_state == "EXIT_CHOICE") {
+    in_active_battle = false;
     var _elen = array_length(exit_options);
     if (_in.up || _in.left) {
         modal_choice = (modal_choice + _elen - 1) mod _elen;
@@ -779,15 +1199,109 @@ if (route_state == "PLAYING") {
             game_heal_team();
             game_unlock_city("cerulean_city");
             game_enter_area("cerulean_city");
+        } else if (_act == "vermilion_done") {
+            game_heal_team();
+            game_unlock_city("vermilion_city");
+            game_enter_area("vermilion_city");
+        } else if (_act == "rock_tunnel_center_done") {
+            game_heal_team();
+            game_unlock_city("rock_tunnel_center");
+            game_enter_area("rock_tunnel_center");
+        } else if (_act == "lavender_done") {
+            game_heal_team();
+            game_unlock_city("lavender_town");
+            game_enter_area("lavender_town");
+        } else if (_act == "power_plant_check") {
+            if (!game_has_hm("hm03_surf")) {
+                sfx_play(snd_cancel);
+                alert_msg = ui_tr("PRECISA DO HM03 SURF!", "NEED HM03 SURF IN BAG!");
+                alert_timer = 150;
+            } else {
+                sfx_play(snd_select);
+                global.game.route_reverse = false;
+                game_enter_area("power_plant_1");
+            }
+        } else if (_act == "saffron_gate_check") {
+            if (!game_has_key_item("tea")) {
+                sfx_play(snd_cancel);
+                alert_msg = ui_tr("GUARDA: SAFFRON FECHADA!", "GUARD: SAFFRON CLOSED!");
+                alert_timer = 160;
+            } else {
+                sfx_play(snd_cursor);
+                alert_msg = ui_tr("SAFFRON EM BREVE!", "SAFFRON COMING SOON!");
+                alert_timer = 150;
+            }
+        } else if (_act == "trade_nidoran") {
+            if (game_is_item_collected("trade_nidoran_done")) {
+                sfx_play(snd_cancel);
+                alert_msg = ui_tr("TROCA JÁ REALIZADA!", "TRADE ALREADY DONE!");
+                alert_timer = 150;
+            } else {
+                trade_cfg = {
+                    flag: "trade_nidoran_done",
+                    give_id: 32,
+                    give_name: "NIDORAN♂",
+                    recv_id: 29,
+                    recv_name: "NIDORAN♀",
+                    npc_name: "ELYSSA",
+                    met_loc: "UNDERGROUND PATH"
+                };
+                trade_sel = 0;
+                alert_timer = 0;
+                route_state = "TRADE_SELECT";
+            }
+        } else if (_act == "trade_mrmime") {
+            if (game_is_item_collected("trade_mrmime_done")) {
+                sfx_play(snd_cancel);
+                alert_msg = ui_tr("TROCA JÁ REALIZADA!", "TRADE ALREADY DONE!");
+                alert_timer = 150;
+            } else {
+                trade_cfg = {
+                    flag: "trade_mrmime_done",
+                    give_id: 63,
+                    give_name: "ABRA",
+                    recv_id: 122,
+                    recv_name: "MR. MIME",
+                    npc_name: "REYLEY",
+                    met_loc: "ROUTE 2"
+                };
+                trade_sel = 0;
+                alert_timer = 0;
+                route_state = "TRADE_SELECT";
+            }
+        } else if (_act == "route_12_soon") {
+            sfx_play(snd_cursor);
+            alert_msg = ui_tr("ROTA 12 EM BREVE!", "ROUTE 12 COMING SOON!");
+            alert_timer = 150;
+        } else if (_act == "route_02_east_1_check") {
+            if (!game_has_hm("hm01_cut")) {
+                sfx_play(snd_cancel);
+                alert_msg = ui_tr("PRECISA DO HM01 CUT!", "NEED HM01 CUT IN BAG!");
+                alert_timer = 150;
+            } else {
+                sfx_play(snd_select);
+                global.game.route_reverse = false;
+                game_enter_area("route_02_east_1");
+            }
+        } else if (_act == "route_02_north_check") {
+            if (!game_has_hm("hm01_cut")) {
+                sfx_play(snd_cancel);
+                alert_msg = ui_tr("PRECISA DO HM01 CUT!", "NEED HM01 CUT IN BAG!");
+                alert_timer = 150;
+            } else {
+                sfx_play(snd_select);
+                global.game.route_reverse = false;
+                game_enter_area("route_02_north");
+            }
         } else if (_act == "diglett_cave_check") {
             if (!game_has_hm("hm01_cut")) {
                 sfx_play(snd_cancel);
-                banner_msg = ui_tr("Você não possui o HM01 CUT na mochila!", "You don't have HM01 CUT in your Bag!");
-                banner_timer = 150;
+                alert_msg = ui_tr("PRECISA DO HM01 CUT!", "NEED HM01 CUT IN BAG!");
+                alert_timer = 150;
             } else {
-                sfx_play(snd_cursor);
-                banner_msg = ui_tr("Diglett's Cave em breve!", "Diglett's Cave coming soon!");
-                banner_timer = 150;
+                sfx_play(snd_select);
+                global.game.route_reverse = true;
+                game_enter_area("diglett_cave");
             }
         } else if (_act == "mt_moon_03_back") {
             global.game.route_reverse = true;
@@ -796,7 +1310,7 @@ if (route_state == "PLAYING") {
             global.game.route_reverse = true;
             game_enter_area("mt_moon_11");
         } else {
-            var _keep_rev = (is_reverse && _act == next_rev && area_id != "mt_moon_03" && area_id != "mt_moon_11");
+            var _keep_rev = is_reverse && ((_act == area_id) || (_act == next_rev && area_id != "mt_moon_03" && area_id != "mt_moon_11"));
             global.game.route_reverse = _keep_rev;
             game_enter_area(_act);
         }
@@ -804,7 +1318,7 @@ if (route_state == "PLAYING") {
 } else if (route_state == "GYM_VICTORY") {
     if (_in.confirm_key || _in.cancel_key || _in.mouse_click || _in.mouse_right_click) {
         sfx_play(snd_select);
-        var _gym_city = (area_id == "cerulean_gym") ? "cerulean_city" : "pewter_city";
+        var _gym_city = (area_id == "vermilion_gym") ? "vermilion_city" : ((area_id == "cerulean_gym") ? "cerulean_city" : "pewter_city");
         evo_queue = game_collect_pending_evolutions();
         if (array_length(evo_queue) > 0) {
             evo_exit_city = _gym_city;
@@ -813,16 +1327,140 @@ if (route_state == "PLAYING") {
             game_enter_area(_gym_city);
         }
     }
+} else if (route_state == "CAPTAIN_EVENT") {
+    if (_in.confirm_key || _in.cancel_key || _in.mouse_click || _in.mouse_right_click) {
+        sfx_play(snd_select);
+        game_enter_area("vermilion_city");
+    }
 } else if (route_state == "BILL_EVENT") {
     if (_in.confirm_key || _in.cancel_key || _in.mouse_click || _in.mouse_right_click) {
         sfx_play(snd_select);
         game_enter_area("cerulean_city");
+    }
+} else if (route_state == "AIDE_FLASH_EVENT") {
+    if (_in.confirm_key || _in.cancel_key || _in.mouse_click || _in.mouse_right_click) {
+        sfx_play(snd_select);
+        game_complete_area(area_id);
+        evo_queue = game_collect_pending_evolutions();
+        if (array_length(evo_queue) > 0) {
+            start_next_evolution();
+        } else {
+            build_exit_options();
+            route_state = "EXIT_CHOICE";
+            modal_choice = 0;
+        }
+    }
+} else if (route_state == "SNORLAX_SLEEP_EVENT") {
+    if (_in.confirm_key || _in.cancel_key || _in.mouse_click || _in.mouse_right_click) {
+        sfx_play(snd_select);
+        game_enter_area("vermilion_city");
     }
 } else if (route_state == "GATE_BLOCKED") {
     if (_in.confirm_key || _in.cancel_key || _in.mouse_click || _in.mouse_right_click) {
         sfx_play(snd_select);
         global.game.route_reverse = false;
         game_enter_area("viridian_city");
+    }
+} else if (route_state == "TRADE_SELECT" && !is_undefined(trade_cfg)) {
+    var _tm_tr = global.game.team;
+    var _tlen_tr = array_length(_tm_tr);
+    var _rows_tr = _tlen_tr + 1;
+
+    if (_in.up || _in.left) {
+        trade_sel = (trade_sel + _rows_tr - 1) mod _rows_tr;
+        sfx_play(snd_cursor);
+    } else if (_in.down || _in.right) {
+        trade_sel = (trade_sel + 1) mod _rows_tr;
+        sfx_play(snd_cursor);
+    }
+
+    var _trh = -1;
+    for (var _tri = 0; _tri < _rows_tr; _tri++) {
+        var _try = 128 + (_tri * 28);
+        if (ui_point_in_rect(_mx, _my, vcx - 178, _try, vcx + 178, _try + 24)) {
+            _trh = _tri;
+            break;
+        }
+    }
+    if (_trh != -1 && (_in.mouse_moved || _in.mouse_click)) {
+        if (trade_sel != _trh) { sfx_play(snd_cursor); }
+        trade_sel = _trh;
+    }
+
+    if (_in.cancel_key || _in.mouse_right_click) {
+        sfx_play(snd_cancel);
+        route_state = "EXIT_CHOICE";
+    } else if (_in.confirm_key || (_in.mouse_click && _trh != -1)) {
+        if (trade_sel >= _tlen_tr) {
+            sfx_play(snd_cancel);
+            route_state = "EXIT_CHOICE";
+        } else {
+            var _cand = _tm_tr[trade_sel];
+            if (_cand.id != trade_cfg.give_id) {
+                sfx_play(snd_cancel);
+                alert_msg = ui_tr("SELECIONE UM " + trade_cfg.give_name + "!", "PICK A " + trade_cfg.give_name + "!");
+                alert_timer = 130;
+            } else {
+                // Begin authentic FireRed Link Trade Animation!
+                trade_slot_idx = trade_sel;
+                trade_old_unit = _cand;
+                trade_new_unit = game_create_unit_from_pokedex(trade_cfg.recv_id, _cand.level, trade_cfg.met_loc, false);
+                trade_phase = "DEPART";
+                trade_timer = 0;
+                trade_flash = 0.0;
+                sfx_play_cry(_cand.id);
+                route_state = "TRADE_ANIM";
+            }
+        }
+    }
+} else if (route_state == "TRADE_ANIM" && !is_undefined(trade_cfg)) {
+    trade_timer += 1;
+    if (trade_flash > 0.0) {
+        trade_flash = max(0.0, trade_flash - 0.05);
+    }
+    var _tr_ok = (_in.confirm_key || _in.mouse_click);
+
+    if (trade_phase == "DEPART") {
+        if (trade_timer == 42) {
+            trade_flash = 0.85;
+            sfx_play(snd_ball_throw);
+        }
+        if (trade_timer >= 100) {
+            trade_phase = "CROSSING";
+            trade_timer = 0;
+            sfx_play(snd_select);
+        }
+    } else if (trade_phase == "CROSSING") {
+        if (trade_timer >= 96) {
+            trade_phase = "ARRIVE";
+            trade_timer = 0;
+            sfx_play(snd_ball_catch);
+        }
+    } else if (trade_phase == "ARRIVE") {
+        if (trade_timer == 44) {
+            // Return any held item on the outgoing Pokémon back to Bag before swapping!
+            var _old_t = global.game.team[trade_slot_idx];
+            if (!is_undefined(_old_t) && variable_struct_exists(_old_t, "item") && _old_t.item != "NONE") {
+                var _ret_hi = game_held_name_to_id(_old_t.item);
+                if (_ret_hi != "") { game_add_bag_item("items", _ret_hi, 1); }
+            }
+            // Complete the swap in the player's party!
+            global.game.team[trade_slot_idx] = trade_new_unit;
+            game_mark_pokedex_seen(trade_new_unit.id);
+            variable_struct_set(global.game.pokedex_caught, string(trade_new_unit.id), true);
+            game_mark_item_collected(trade_cfg.flag);
+            game_save_to_disk();
+            trade_flash = 1.0;
+            sfx_play(snd_level_up);
+            sfx_play_cry(trade_new_unit.id);
+            trade_phase = "DONE";
+            trade_timer = 0;
+        }
+    } else if (trade_phase == "DONE") {
+        if (trade_timer >= 24 && (_tr_ok || _in.cancel_key || _in.mouse_right_click)) {
+            sfx_play(snd_select);
+            route_state = "EXIT_CHOICE";
+        }
     }
 } else if (route_state == "DEFEAT") {
     if (_in.confirm_key || _in.cancel_key || _in.mouse_click) {

@@ -299,7 +299,7 @@ if (menu_state == "POKEDEX_TOC" || menu_state == "POKEDEX_LIST" || menu_state ==
 }
 
 // 2. FIRERED PARTY SCREEN (authentic FireRed party_menu bg.png + pokeball.png!)
-if (menu_state == "PARTY" || menu_state == "PARTY_ACTION" || menu_state == "BAG_TARGET") {
+if (menu_state == "PARTY" || menu_state == "PARTY_ACTION" || menu_state == "BAG_TARGET" || menu_state == "PARTY_ITEM_ACTION" || menu_state == "PARTY_GIVE_TARGET" || menu_state == "PARTY_EQUIP_BAG" || menu_state == "CONFIRM_ITEM_SWAP") {
     if (sprite_exists(spr_fr_party_bg)) {
         draw_sprite(spr_fr_party_bg, 0, vx, 0);
         draw_set_color(make_color_rgb(32, 96, 104));
@@ -325,8 +325,9 @@ if (menu_state == "PARTY" || menu_state == "PARTY_ACTION" || menu_state == "BAG_
         }
 
         var _p = global.game.team[_slot];
-        var _border_col = _is_sw
-            ? make_color_rgb(248, 132, 48)
+        var _is_item_src = (menu_state == "PARTY_GIVE_TARGET" && _slot == party_item_owner_idx);
+        var _border_col = (_is_sw || _is_item_src)
+            ? make_color_rgb(248, 196, 48)
             : (_is_sel ? make_color_rgb(240, 112, 48) : make_color_rgb(36, 72, 104));
         var _fill_col = _is_sel
             ? make_color_rgb(96, 192, 224)
@@ -350,6 +351,10 @@ if (menu_state == "PARTY" || menu_state == "PARTY_ACTION" || menu_state == "BAG_
         if (sprite_exists(_ico)) {
             var _fr = _is_sel ? (_ic_frame mod max(1, sprite_get_number(_ico))) : 0;
             draw_sprite_ext(_ico, _fr, _bx, _by, 1.5, 1.5, 0, c_white, 1);
+        }
+        // Authentic FireRed held-item badge overlay on bottom-right of Pokémon icon!
+        if (variable_struct_exists(_p, "item") && _p.item != "NONE" && sprite_exists(spr_fr_party_item)) {
+            draw_sprite_ext(spr_fr_party_item, 0, _bx + 12, _by + 10, 2.0, 2.0, 0, c_white, 1);
         }
 
         var _gcol = (_p.gender == "M") ? make_color_rgb(96, 200, 255) : make_color_rgb(255, 116, 124);
@@ -419,24 +424,119 @@ if (menu_state == "PARTY" || menu_state == "PARTY_ACTION" || menu_state == "BAG_
     var _prompt = (switch_from != -1)
         ? ui_tr("Trocar com qual?", "Switch with who?")
         : ui_tr("Escolha um POKÉMON.", "Choose a POKÉMON.");
-    if (menu_state == "BAG_TARGET") {
-        if (status_timer > 0) {
-            _prompt = status_msg;
-        } else if (!is_undefined(bag_pending_item)) {
+    if (status_timer > 0) {
+        _prompt = status_msg;
+    } else if (menu_state == "PARTY_GIVE_TARGET") {
+        var _own_it = (party_item_owner_idx >= 0 && party_item_owner_idx < _tlen) ? global.game.team[party_item_owner_idx].item : "";
+        _prompt = ui_tr("Dar " + _own_it + " para qual?", "Give " + _own_it + " to whom?");
+    } else if (menu_state == "PARTY_ITEM_ACTION") {
+        var _own_p = (party_item_owner_idx >= 0 && party_item_owner_idx < _tlen) ? global.game.team[party_item_owner_idx] : undefined;
+        var _own_nm = (!is_undefined(_own_p) && _own_p.item != "NONE") ? _own_p.item : ui_tr("Nenhum", "None");
+        _prompt = ui_tr("Item: " + _own_nm, "Item: " + _own_nm);
+    } else if (menu_state == "BAG_TARGET") {
+        if (!is_undefined(bag_pending_item)) {
             _prompt = ui_tr("Usar em qual?", "Use on which?");
+        }
+    } else if (menu_state == "PARTY" && switch_from == -1 && party_sel >= 0 && party_sel < _tlen) {
+        var _hp_cur = global.game.team[party_sel];
+        if (variable_struct_exists(_hp_cur, "item") && _hp_cur.item != "NONE") {
+            _prompt = ui_tr("Segurando: " + _hp_cur.item, "Holding: " + _hp_cur.item);
         }
     }
     ui_draw_text_shadow_2x(vx + 22, 322, _prompt, make_color_rgb(56, 60, 72));
 
     if (menu_state == "PARTY_ACTION") {
-        ui_draw_panel(vx + 306, 198, vx + 474, 304);
+        ui_draw_panel(vx + 306, 172, vx + 474, 304);
         for (var _ai = 0; _ai < array_length(party_actions); _ai++) {
-            var _ay = 212 + (_ai * 28);
+            var _ay = 184 + (_ai * 28);
             if (_ai == party_action_sel) {
-                ui_draw_text_shadow_2x(vx + 318, _ay, ">", make_color_rgb(56, 60, 72));
+                ui_draw_text_shadow_2x(vx + 318, _ay, ">", make_color_rgb(224, 56, 48));
             }
             ui_draw_text_shadow_2x(vx + 336, _ay, party_actions[_ai], make_color_rgb(56, 60, 72));
         }
+    } else if (menu_state == "PARTY_ITEM_ACTION") {
+        var _ilen_d = array_length(party_item_options);
+        var _iy_top = 304 - (_ilen_d * 28) - 16;
+        ui_draw_panel(vx + 252, _iy_top, vx + 474, 304);
+        for (var _ii = 0; _ii < _ilen_d; _ii++) {
+            var _iy = _iy_top + 10 + (_ii * 28);
+            if (_ii == party_item_sel) {
+                ui_draw_text_shadow_2x(vx + 264, _iy, ">", make_color_rgb(224, 56, 48));
+            }
+            var _io = party_item_options[_ii];
+            ui_draw_text_shadow_2x(vx + 282, _iy, ui_tr(_io.label_pt, _io.label_en), make_color_rgb(56, 60, 72));
+        }
+    } else if (menu_state == "PARTY_EQUIP_BAG") {
+        draw_set_alpha(0.55);
+        draw_set_color(c_black);
+        draw_rectangle(vx, 0, 640, 310, false);
+        draw_set_alpha(1);
+
+        var _elen_d = array_length(party_equip_list);
+        var _etot_d = _elen_d + 1;
+        var _evis_d = min(7, _etot_d);
+        var _eoff_d = clamp(party_equip_sel - 3, 0, max(0, _etot_d - _evis_d));
+        ui_draw_panel(vx + 56, 26, vx + 424, 78 + (_evis_d * 30));
+
+        draw_set_halign(fa_center);
+        ui_draw_text_shadow_2x(vcx, 36, ui_tr("EQUIPAR ITEM (BAG)", "EQUIP HELD ITEM"), make_color_rgb(48, 112, 196));
+        draw_set_halign(fa_left);
+
+        for (var _vi = 0; _vi < _evis_d; _vi++) {
+            var _ei = _eoff_d + _vi;
+            var _ey = 68 + (_vi * 30);
+            if (_ei == party_equip_sel) {
+                ui_draw_text_shadow_2x(vx + 70, _ey, ">", make_color_rgb(224, 56, 48));
+            }
+            if (_ei < _elen_d) {
+                var _eit = party_equip_list[_ei];
+                var _espr = ui_get_item_sprite(_eit.id);
+                if (sprite_exists(_espr)) {
+                    draw_sprite(_espr, 0, vx + 100, _ey + 11);
+                }
+                ui_draw_text_shadow_2x(vx + 118, _ey, _eit.name, make_color_rgb(56, 60, 72));
+                draw_set_halign(fa_right);
+                ui_draw_text_shadow_2x(vx + 408, _ey, "x" + string(_eit.qty), make_color_rgb(56, 60, 72));
+                draw_set_halign(fa_left);
+            } else {
+                ui_draw_text_shadow_2x(vx + 100, _ey, ui_tr("CANCELAR", "CANCEL"), make_color_rgb(96, 100, 114));
+            }
+        }
+    } else if (menu_state == "CONFIRM_ITEM_SWAP" && !is_undefined(swap_confirm_target) && !is_undefined(swap_confirm_item)) {
+        draw_set_alpha(0.62);
+        draw_set_color(c_black);
+        draw_rectangle(vx, 0, 640, 310, false);
+        draw_set_alpha(1);
+
+        ui_draw_panel(vcx - 216, 74, vcx + 216, 236);
+        ui_use_gba_font_2x();
+        draw_set_halign(fa_center);
+        ui_draw_text_shadow_2x(vcx, 86, ui_tr("TROCAR ITEM SEGURADO?", "SWAP HELD ITEM?"), make_color_rgb(208, 120, 40));
+
+        var _sw_msg = ui_tr(
+            string_upper(swap_confirm_target.name) + " já segura " + swap_confirm_target.item + ".\nTrocar por " + swap_confirm_item.name + "?",
+            string_upper(swap_confirm_target.name) + " holds " + swap_confirm_target.item + ".\nSwap for " + swap_confirm_item.name + "?"
+        );
+        ui_draw_text_ext_shadow_2x(vcx, 118, _sw_msg, 24, 400, make_color_rgb(56, 60, 72));
+
+        var _sw_lbls = [ui_tr("SIM", "YES"), ui_tr("NÃO", "NO")];
+        var _sw_x1 = [vcx - 148, vcx + 12];
+        var _sw_x2 = [vcx - 12,  vcx + 148];
+        var _sw_cols = [make_color_rgb(66, 162, 82), make_color_rgb(196, 72, 64)];
+        for (var _si_c = 0; _si_c < 2; _si_c++) {
+            var _act_c = (_si_c == swap_confirm_sel);
+            draw_set_color(_act_c ? make_color_rgb(48, 52, 68) : make_color_rgb(156, 162, 178));
+            draw_rectangle(_sw_x1[_si_c], 184, _sw_x2[_si_c], 220, false);
+            draw_set_color(_act_c ? _sw_cols[_si_c] : make_color_rgb(234, 232, 222));
+            draw_rectangle(_sw_x1[_si_c] + 2, 186, _sw_x2[_si_c] - 2, 218, false);
+            var _scx = (_sw_x1[_si_c] + _sw_x2[_si_c]) * 0.5;
+            if (_act_c) {
+                ui_draw_text_shadow_2x(_scx, 192, "> " + _sw_lbls[_si_c], c_white, make_color_rgb(38, 42, 54));
+            } else {
+                ui_draw_text_shadow_2x(_scx, 192, _sw_lbls[_si_c], make_color_rgb(72, 78, 94));
+            }
+        }
+        draw_set_halign(fa_left);
     }
 
     draw_set_color(c_white);
@@ -625,6 +725,8 @@ if (menu_state == "TRAINER_CARD") {
     ui_draw_text_shadow_2x(vx + 298, 132, "$" + string(global.game.money), _tc_ink, _tc_sh);
     ui_draw_text_shadow_2x(vx + 298, 164, string(game_get_pokedex_count()), _tc_ink, _tc_sh);
     ui_draw_text_shadow_2x(vx + 298, 196, game_get_play_time_string(), _tc_ink, _tc_sh);
+    var _lc_on = (!variable_struct_exists(global.game, "level_cap_enabled") || global.game.level_cap_enabled);
+    ui_draw_text_shadow_2x(vx + 298, 76, _lc_on ? ("CAP Lv" + string(game_get_level_cap())) : "CAP OFF", make_color_rgb(184, 72, 68), _tc_sh);
     draw_set_halign(fa_left);
 
     // Draw earned Gym Badges centered inside the 8 Trainer Card slots!
@@ -635,6 +737,9 @@ if (menu_state == "TRAINER_CARD") {
     }
     if (_b_cnt >= 2 && sprite_exists(spr_badge_cascade)) {
         draw_sprite(spr_badge_cascade, 0, vx + 128, 271);
+    }
+    if (_b_cnt >= 3 && sprite_exists(spr_badge_thunder)) {
+        draw_sprite(spr_badge_thunder, 0, vx + 176, 271);
     }
 
     draw_set_color(c_white);
@@ -678,14 +783,18 @@ if (menu_state == "BAG") {
     ui_draw_text_shadow_2x(vx + 8, 134, "<", _arr_col, _arr_sh);
     ui_draw_text_shadow_2x(vx + 142, 134, ">", _arr_col, _arr_sh);
 
-    // Right Cream Item List
+    // Right Cream Item List (scrollable 7-row window)
     var _plist = get_bag_pocket_list(bag_pocket);
     var _plen = array_length(_plist);
     var _b_ink = make_color_rgb(64, 64, 72);
     var _b_sh = make_color_rgb(220, 212, 176);
+    var _b_tot = _plen + 1;
+    var _b_vis = min(7, _b_tot);
+    var _b_off = clamp(bag_sel - 3, 0, max(0, _b_tot - _b_vis));
 
-    for (var _ri = 0; _ri <= _plen; _ri++) {
-        var _ry = 20 + (_ri * 32);
+    for (var _vi = 0; _vi < _b_vis; _vi++) {
+        var _ri = _b_off + _vi;
+        var _ry = 20 + (_vi * 32);
         var _is_cur = (_ri == bag_sel);
         if (_is_cur) {
             ui_draw_text_shadow_2x(vx + 184, _ry, ">", _arr_col, _b_sh);
@@ -757,43 +866,50 @@ if (menu_state == "OPTION") {
     draw_set_halign(fa_left);
 
     // Top Title Box: OPTION
-    ui_draw_panel(vx + 16, 40, vx + 464, 96);
+    ui_draw_panel(vx + 16, 36, vx + 464, 84);
     ui_use_gba_font_2x();
     var _opt_ink = make_color_rgb(64, 64, 72);
     var _opt_sh = make_color_rgb(208, 208, 200);
     var _opt_red = make_color_rgb(224, 56, 48);
     var _opt_red_sh = make_color_rgb(240, 176, 168);
 
-    ui_draw_text_shadow_2x(vx + 38, 56, ui_tr("OPÇÕES", "OPTION"), _opt_ink, _opt_sh);
+    ui_draw_text_shadow_2x(vx + 38, 48, ui_tr("OPÇÕES", "OPTION"), _opt_ink, _opt_sh);
 
     // Main Options Box with FireRed gray inner fill & white active row highlight
-    ui_draw_panel(vx + 16, 106, vx + 464, 304);
+    ui_draw_panel(vx + 16, 92, vx + 464, 310);
     draw_set_color(make_color_rgb(222, 224, 222));
-    draw_rectangle(vx + 28, 118, vx + 452, 292, false);
+    draw_rectangle(vx + 26, 102, vx + 454, 300, false);
+
+    var _lc_en = (!variable_struct_exists(global.game, "level_cap_enabled") || global.game.level_cap_enabled);
+    var _bs_val = variable_struct_exists(global.game, "battle_style") ? global.game.battle_style : "SHIFT";
 
     var _opt_labels = [
         ui_tr("IDIOMA", "LANGUAGE"),
         ui_tr("SOM", "SFX VOLUME"),
         ui_tr("MÚSICA", "BGM VOLUME"),
+        "LEVEL CAP",
+        ui_tr("BATALHA", "BATTLE STYLE"),
         ui_tr("VOLTAR", "CANCEL")
     ];
     var _opt_vals = [
         (global.game.language == "PT") ? "PT-BR" : "ENGLISH",
         string(global.game.sfx_volume) + "%",
         string(global.game.bgm_volume) + "%",
+        _lc_en ? ui_tr("ATIVADO", "ON") : ui_tr("DESATIVADO", "OFF"),
+        _bs_val,
         ""
     ];
 
-    for (var _oi = 0; _oi < 4; _oi++) {
-        var _oy1 = 124 + (_oi * 40);
+    for (var _oi = 0; _oi < 6; _oi++) {
+        var _oy1 = 106 + (_oi * 31);
         var _is_sel_o = (_oi == option_sel);
         if (_is_sel_o) {
             draw_set_color(c_white);
-            draw_rectangle(vx + 28, _oy1, vx + 452, _oy1 + 36, false);
+            draw_rectangle(vx + 26, _oy1, vx + 454, _oy1 + 29, false);
         }
-        ui_draw_text_shadow_2x(vx + 42, _oy1 + 6, _opt_labels[_oi], _opt_ink, _opt_sh);
+        ui_draw_text_shadow_2x(vx + 40, _oy1 + 3, _opt_labels[_oi], _opt_ink, _opt_sh);
         if (_opt_vals[_oi] != "") {
-            ui_draw_text_shadow_2x(vx + 276, _oy1 + 6, _opt_vals[_oi], _opt_red, _opt_red_sh);
+            ui_draw_text_shadow_2x(vx + 268, _oy1 + 3, _opt_vals[_oi], _opt_red, _opt_red_sh);
         }
     }
 
