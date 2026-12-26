@@ -239,17 +239,73 @@ if (ui_mode == "PATHS") {
             global.game.route_reverse = true;
             game_enter_area("route_10_south");
         } else if (_pact == "route_08_enter") {
-            sfx_play(snd_cancel);
-            dialog_speaker = ui_tr("ROTA 8:", "ROUTE 8:");
-            dialog_text = ui_tr("Em breve!", "Coming soon!");
+            sfx_play(snd_select);
+            global.game.route_reverse = false;
+            game_enter_area("route_08_p1");
+        } else if (_pact == "celadon_gym") {
+            var _bc_cel = variable_struct_exists(global.game, "badges") ? global.game.badges : 0;
+            if (!game_has_hm("hm01_cut")) {
+                sfx_play(snd_cancel);
+                dialog_speaker = "CELADON:";
+                dialog_text = ui_tr("Bloqueado! Você precisa do HM01 CUT na mochila!", "Blocked! You need HM01 CUT in your Bag!");
+            } else if (_bc_cel >= 4) {
+                sfx_play(snd_cursor);
+                dialog_speaker = "CELADON:";
+                dialog_text = ui_tr("Você já venceu o Ginásio de Celadon!", "You already cleared Celadon Gym!");
+            } else {
+                sfx_play(snd_select);
+                global.game.route_reverse = false;
+                game_enter_area("celadon_gym");
+            }
+        } else if (_pact == "route_16_enter") {
+            sfx_play(snd_select);
+            global.game.route_reverse = false;
+            game_enter_area("route_16_p1");
+        } else if (_pact == "celadon_casino_enter") {
+            sfx_play(snd_select);
+            global.game.route_reverse = false;
+            game_enter_area("celadon_casino");
+        } else if (_pact == "route_07_back") {
+            sfx_play(snd_select);
+            global.game.route_reverse = true;
+            game_enter_area("route_07");
         } else if (_pact == "pokemon_tower_enter") {
-            sfx_play(snd_cancel);
-            dialog_speaker = ui_tr("TORRE POKÉMON:", "POKÉMON TOWER:");
-            dialog_text = ui_tr("Em breve!", "Coming soon!");
+            sfx_play(snd_select);
+            global.game.route_reverse = false;
+            game_enter_area("tower_2f");
         } else if (_pact == "route_12_enter") {
-            sfx_play(snd_cancel);
-            dialog_speaker = ui_tr("ROTA 12:", "ROUTE 12:");
-            dialog_text = ui_tr("Em breve!", "Coming soon!");
+            sfx_play(snd_select);
+            global.game.route_reverse = false;
+            game_enter_area("route_12_p1");
+        } else if (_pact == "fuchsia_gym") {
+            var _bc_fuc = variable_struct_exists(global.game, "badges") ? global.game.badges : 0;
+            if (_bc_fuc >= 5) {
+                sfx_play(snd_cursor);
+                dialog_speaker = "FUCHSIA:";
+                dialog_text = ui_tr("Você já venceu o Ginásio de Fuchsia!", "You already cleared Fuchsia Gym!");
+            } else {
+                sfx_play(snd_select);
+                global.game.route_reverse = false;
+                game_enter_area("fuchsia_gym");
+            }
+        } else if (_pact == "safari_zone_enter") {
+            sfx_play(snd_select);
+            global.game.safari_balls = 30;
+            global.game.repel_active = false;
+            global.game.route_reverse = false;
+            game_enter_area("safari_1");
+        } else if (_pact == "route_19_soon") {
+            sfx_play(snd_cursor);
+            dialog_speaker = ui_tr("ROTA 19:", "ROUTE 19:");
+            dialog_text = ui_tr("Rota 19 (Surf) em breve!", "Route 19 (Surf) coming soon!");
+        } else if (_pact == "route_15_back") {
+            sfx_play(snd_select);
+            global.game.route_reverse = true;
+            game_enter_area("route_15_p2");
+        } else if (_pact == "route_18_back") {
+            sfx_play(snd_select);
+            global.game.route_reverse = true;
+            game_enter_area("route_17_p6");
         } else if (_pact == "power_plant_enter") {
             if (!game_has_hm("hm03_surf")) {
                 sfx_play(snd_cancel);
@@ -579,10 +635,10 @@ if (ui_mode == "PC") {
 if (ui_mode == "MART") {
     var _mlen = array_length(mart_items);
     var _mtot = _mlen + 1; // + CANCEL
-    if (_in.up) {
+    if (_in.up || mouse_wheel_up()) {
         mart_sel = (mart_sel + _mtot - 1) mod _mtot;
         sfx_play(snd_cursor);
-    } else if (_in.down) {
+    } else if (_in.down || mouse_wheel_down()) {
         mart_sel = (mart_sel + 1) mod _mtot;
         sfx_play(snd_cursor);
     }
@@ -622,8 +678,10 @@ if (ui_mode == "MART") {
         } else if (global.game.money >= _it.price) {
             global.game.money -= _it.price;
             game_add_bag_item(_it.pocket, _it.id, 1);
-            if (is_held_mart_item(_it.id)) {
+            if (is_held_mart_item(_it.id) && !is_celadon) {
                 game_mark_item_collected("mart_bought_" + _it.id);
+                game_save_to_disk();
+            } else if (is_celadon) {
                 game_save_to_disk();
             }
             sfx_play(snd_item_get);
@@ -719,19 +777,92 @@ if (ui_mode == "GIFT_CONFIRM") {
         if (gift_confirm_sel == 0 && !is_undefined(_gnpc)) {
             game_mark_item_collected(_gnpc.flag);
             var _gname = "";
-            if (_gnpc.kind == "gift_key_item") {
-                game_add_key_item(_gnpc.key_id, _gnpc.key_name, _gnpc.desc_pt, _gnpc.desc_en);
-                _gname = _gnpc.key_name;
+            if (_gnpc.kind == "warden_teeth") {
+                // Remove Gold Teeth from key items and grant HM04 STRENGTH!
+                var _klist_w = global.game.bag.key_items;
+                for (var _kw = array_length(_klist_w) - 1; _kw >= 0; _kw--) {
+                    if (_klist_w[_kw].id == "gold_teeth") {
+                        array_delete(_klist_w, _kw, 1);
+                        break;
+                    }
+                }
+                game_add_key_item("hm04_strength", "HM04 STRENGTH", "Permite empurrar pedras pesadas.", "Lets you push heavy boulders.");
+                game_save_to_disk();
+                sfx_play(snd_item_get);
+                set_dialog(dialog_speaker, ui_tr("Entregou GOLD TEETH! GUARDIÃO: Ah, agora posso falar! Leve o HM04 STRENGTH!", "Handed over GOLD TEETH! WARDEN: Ah, I can speak clearly! Take HM04 STRENGTH!"), "TALK");
+            } else if (_gnpc.kind == "gift_pokemon") {
+                var _dest_gp = game_add_captured_pokemon(_gnpc.poke_id, _gnpc.level, _gnpc.met_loc, undefined, false);
+                game_save_to_disk();
+                sfx_play(snd_item_get);
+                sfx_play_cry(_gnpc.poke_id);
+                var _gp_msg = (_dest_gp == "team")
+                    ? ui_tr("Você recebeu " + _gnpc.poke_name + " Lv." + string(_gnpc.level) + "! Entrou na equipe!", "You received " + _gnpc.poke_name + " Lv." + string(_gnpc.level) + "! Joined party!")
+                    : ui_tr("Você recebeu " + _gnpc.poke_name + " Lv." + string(_gnpc.level) + "! Enviado ao PC!", "You received " + _gnpc.poke_name + " Lv." + string(_gnpc.level) + "! Sent to PC!");
+                set_dialog(dialog_speaker, _gp_msg, "TALK");
             } else {
-                game_add_bag_item(_gnpc.pocket, _gnpc.item_id, _gnpc.qty);
-                _gname = string_upper(string_replace_all(_gnpc.item_id, "_", " ")) + " x" + string(_gnpc.qty);
+                if (_gnpc.kind == "gift_key_item") {
+                    game_add_key_item(_gnpc.key_id, _gnpc.key_name, _gnpc.desc_pt, _gnpc.desc_en);
+                    _gname = _gnpc.key_name;
+                } else {
+                    game_add_bag_item(_gnpc.pocket, _gnpc.item_id, _gnpc.qty);
+                    _gname = string_upper(string_replace_all(_gnpc.item_id, "_", " ")) + " x" + string(_gnpc.qty);
+                }
+                game_save_to_disk();
+                sfx_play(snd_item_get);
+                set_dialog(dialog_speaker, ui_tr("Você recebeu " + _gname + "! Guardado na mochila.", "You received " + _gname + "! Put it in your Bag."), "TALK");
             }
-            game_save_to_disk();
-            sfx_play(snd_item_get);
-            set_dialog(dialog_speaker, ui_tr("Você recebeu " + _gname + "! Guardado na mochila.", "You received " + _gname + "! Put it in your Bag."), "TALK");
         } else {
             sfx_play(snd_cancel);
             set_dialog(dialog_speaker, ui_tr("Tudo bem! Volte se mudar de ideia.", "No problem! Come back if you change your mind."), "TALK");
+        }
+    }
+    exit;
+}
+
+if (ui_mode == "HITMON_CHOICE") {
+    if (_in.up || _in.left) {
+        hitmon_sel = (hitmon_sel + 2) mod 3;
+        sfx_play(snd_cursor);
+    } else if (_in.down || _in.right) {
+        hitmon_sel = (hitmon_sel + 1) mod 3;
+        sfx_play(snd_cursor);
+    }
+
+    var _hh = -1;
+    for (var _hi = 0; _hi < 3; _hi++) {
+        var _hy = 128 + (_hi * 34);
+        if (ui_point_in_rect(_mx, _my, vx + 216, _hy, vx + 470, _hy + 30)) {
+            _hh = _hi;
+            break;
+        }
+    }
+    if (_hh != -1 && (_in.mouse_moved || _in.mouse_click)) {
+        if (hitmon_sel != _hh) { sfx_play(snd_cursor); }
+        hitmon_sel = _hh;
+    }
+
+    if (_in.cancel_key || _in.mouse_right_click) {
+        sfx_play(snd_cancel);
+        set_dialog(dialog_speaker, ui_tr("Volte quando decidir qual lutador escolher!", "Come back when you decide which fighter to choose!"), "TALK");
+        exit;
+    }
+
+    if (_in.confirm_key || (_in.mouse_click && _hh != -1)) {
+        if (hitmon_sel < 2 && !is_undefined(hitmon_npc_ref)) {
+            var _hid = (hitmon_sel == 0) ? 106 : 107;
+            var _hnm = (hitmon_sel == 0) ? "HITMONLEE" : "HITMONCHAN";
+            game_mark_item_collected(hitmon_npc_ref.flag);
+            var _hdest = game_add_captured_pokemon(_hid, 25, "SAFFRON CITY", undefined, false);
+            game_save_to_disk();
+            sfx_play(snd_item_get);
+            sfx_play_cry(_hid);
+            var _hmsg = (_hdest == "team")
+                ? ui_tr("Escolheu " + _hnm + " Lv.25! Entrou na sua equipe!", "You chose " + _hnm + " Lv.25! Joined your party!")
+                : ui_tr("Escolheu " + _hnm + " Lv.25! Enviado ao seu PC!", "You chose " + _hnm + " Lv.25! Sent to your PC!");
+            set_dialog(dialog_speaker, _hmsg, "TALK");
+        } else {
+            sfx_play(snd_cancel);
+            set_dialog(dialog_speaker, ui_tr("Volte quando decidir qual lutador escolher!", "Come back when you decide which fighter to choose!"), "TALK");
         }
     }
     exit;

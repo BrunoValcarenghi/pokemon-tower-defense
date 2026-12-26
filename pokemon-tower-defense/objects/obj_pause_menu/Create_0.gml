@@ -78,6 +78,47 @@ evo_flash = 0.0;
 evo_show_new = false;
 evo_toggle_cd = 14;
 
+// HM02 FLY Interactive Kanto Town Map state (exact pixel pins on spr_kanto_fly_map 480x320!)
+fly_all_nodes = [
+    { id: "moms_house",         flag: "pallet_town",        name_pt: "PALLET TOWN",     name_en: "PALLET TOWN",     x: 136, y: 248 },
+    { id: "viridian_city",      flag: "viridian_city",      name_pt: "VIRIDIAN CITY",   name_en: "VIRIDIAN CITY",   x: 136, y: 200 },
+    { id: "pewter_city",        flag: "pewter_city",        name_pt: "PEWTER CITY",     name_en: "PEWTER CITY",     x: 136, y: 136 },
+    { id: "mt_moon_center",     flag: "mt_moon_center",     name_pt: "MT. MOON CENTER", name_en: "MT. MOON CENTER", x: 216, y: 120 },
+    { id: "cerulean_city",      flag: "cerulean_city",      name_pt: "CERULEAN CITY",   name_en: "CERULEAN CITY",   x: 296, y: 120 },
+    { id: "vermilion_city",     flag: "vermilion_city",     name_pt: "VERMILION CITY",  name_en: "VERMILION CITY",  x: 296, y: 216 },
+    { id: "rock_tunnel_center", flag: "rock_tunnel_center", name_pt: "ROCK TUNNEL CTR", name_en: "ROCK TUNNEL CTR", x: 360, y: 120 },
+    { id: "lavender_town",      flag: "lavender_town",      name_pt: "LAVENDER TOWN",   name_en: "LAVENDER TOWN",   x: 360, y: 168 },
+    { id: "celadon_city",       flag: "celadon_city",       name_pt: "CELADON CITY",    name_en: "CELADON CITY",    x: 248, y: 168 },
+    { id: "fuchsia_city",       flag: "fuchsia_city",       name_pt: "FUCHSIA CITY",    name_en: "FUCHSIA CITY",    x: 264, y: 264 }
+];
+fly_unlocked = [];
+fly_sel = 0;
+
+open_fly_map = function() {
+    fly_unlocked = [];
+    var _cur_pc = variable_struct_exists(global.game, "last_pokecenter") ? global.game.last_pokecenter : "moms_house";
+    var _disc = global.game.discovered_cities;
+    fly_sel = 0;
+    for (var _i = 0; _i < array_length(fly_all_nodes); _i++) {
+        var _n = fly_all_nodes[_i];
+        var _is_vis = (_n.flag == "pallet_town")
+            || (_n.id == _cur_pc)
+            || (is_struct(_disc) && variable_struct_exists(_disc, _n.flag) && variable_struct_get(_disc, _n.flag));
+        if (_is_vis) {
+            if (_n.id == _cur_pc) {
+                fly_sel = array_length(fly_unlocked);
+            }
+            array_push(fly_unlocked, _n);
+        }
+    }
+    if (array_length(fly_unlocked) == 0) {
+        array_push(fly_unlocked, fly_all_nodes[0]);
+        fly_sel = 0;
+    }
+    menu_state = "FLY_MAP";
+    sfx_play(snd_select);
+};
+
 get_bag_pocket_list = function(_pocket) {
     if (_pocket == 0) { return global.game.bag.items; }
     if (_pocket == 1) { return global.game.bag.key_items; }

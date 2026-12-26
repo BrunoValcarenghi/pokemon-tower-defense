@@ -272,15 +272,18 @@ function ui_tr(_pt, _en) {
 
 function ui_get_item_sprite(_item_id) {
     switch (_item_id) {
+        case "safari_ball": return spr_item_safari_ball;
         case "great_ball": return spr_item_great_ball;
         case "ultra_ball": return spr_item_ultra_ball;
         case "potion": return spr_item_potion;
         case "super_potion": return spr_item_super_potion;
+        case "hyper_potion": return spr_item_hyper_potion;
         case "revive": return spr_item_revive;
         case "repel": return spr_item_repel;
         case "antidote": return spr_item_antidote;
         case "paralyze_heal": return spr_item_paralyze_heal;
         case "burn_heal": return spr_item_burn_heal;
+        case "full_heal": return spr_item_full_heal;
         case "oran_berry": return spr_item_oran_berry;
         case "miracle_seed": return spr_item_miracle_seed;
         case "charcoal": return spr_item_charcoal;
@@ -295,15 +298,29 @@ function ui_get_item_sprite(_item_id) {
         case "thunder_stone": return spr_item_thunder_stone;
         case "leaf_stone": return spr_item_leaf_stone;
         case "old_rod": return spr_item_old_rod;
+        case "good_rod": return spr_item_good_rod;
+        case "super_rod": return spr_item_super_rod;
+        case "gold_teeth": return spr_item_gold_teeth;
         case "ss_ticket": return spr_item_ss_ticket;
         case "hm01_cut":
+        case "hm02_fly":
         case "hm03_surf":
+        case "hm04_strength":
         case "hm05_flash": return spr_item_hm_normal;
         case "pokeflute": return spr_item_pokeflute;
+        case "silph_scope": return spr_item_silph_scope;
+        case "lift_key": return spr_item_lift_key;
         case "tea": return spr_item_tea;
         case "tm_rock": return spr_item_tm_rock;
         case "tm_water": return spr_item_tm_water;
-        case "tm_electric": return spr_item_tm_electric;
+        case "tm_electric":
+        case "tm_tbolt": return spr_item_tm_electric;
+        case "tm_grass": return spr_item_tm_grass;
+        case "tm_ice": return spr_item_tm_ice;
+        case "tm_flame": return spr_item_tm_fire;
+        case "tm_ghost": return spr_item_tm_ghost;
+        case "tm_steel": return spr_item_tm_steel;
+        case "tm_poison": return spr_item_tm_poison;
         default: return spr_item_poke_ball;
     }
 }
@@ -367,6 +384,7 @@ function ui_sidebar_can_interact() {
         if (obj_viridian_center.ui_mode != "HUB") { return false; }
     }
     if (room == rm_route && instance_exists(obj_route_controller)) {
+        if (obj_route_controller.is_safari_zone) { return false; }
         var _rs = obj_route_controller.route_state;
         if (_rs != "PLAYING" && _rs != "EXIT_CHOICE") { return false; }
     }

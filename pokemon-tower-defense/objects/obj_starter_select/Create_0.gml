@@ -19,10 +19,15 @@ vcx = vx + (vw * 0.5);
 
 starter_ids = [1, 4, 7];
 starter_sprites = [spr_starter_001, spr_starter_004, spr_starter_007];
-starter_notes = [
+starter_notes_pt = [
     "Equilibrado e resistente. Ótimo contra rotas de Água e Pedra.",
     "Alto ataque e velocidade. Derrete torres de Planta e Inseto.",
     "Defesa sólida e versátil. Domina rotas rochosas."
+];
+starter_notes_en = [
+    "Balanced and sturdy. Great against Water and Rock routes.",
+    "High attack and speed. Melts Grass and Bug opponents.",
+    "Solid defense and versatile. Dominates rocky routes."
 ];
 
 oak_pos = { x: vx + 240, y: 144 };
@@ -44,7 +49,8 @@ for (var _i = 0; _i < 3; _i++) {
         id: _pid,
         data: _data,
         sprite: _spr,
-        note: starter_notes[_i],
+        note_pt: starter_notes_pt[_i],
+        note_en: starter_notes_en[_i],
         accent_color: ui_get_type_color(_primary_type),
         focus_t: (_i == 0) ? 1.0 : 0.0,
         reveal_t: 0.0,
@@ -56,8 +62,9 @@ for (var _i = 0; _i < 3; _i++) {
 
 selected_index = 0;
 prev_selected_index = 0;
-state = "TUTORIAL_ASK"; // TUTORIAL_ASK -> TUTORIAL -> BROWSE -> CONFIRM -> TRANSITION
-tut_ask_sel = 0; // 0 = SIM, 1 = NÃO
+state = "LANG_SELECT"; // LANG_SELECT -> TUTORIAL_ASK -> TUTORIAL -> BROWSE -> CONFIRM -> TRANSITION
+lang_sel = (global.game.language == "PT") ? 1 : 0; // 0 = ENGLISH (default), 1 = PORTUGUÊS
+tut_ask_sel = 0; // 0 = SIM/YES, 1 = NÃO/NO
 tut_page = 0;
 confirm_choice = 0;
 confirm_anim = 0.0;
@@ -113,6 +120,8 @@ display_stats = {
 
 btn_yes_rect = [vcx - 134, 212, vcx - 6, 240];
 btn_no_rect = [vcx + 6, 212, vcx + 134, 240];
+lang_en_rect = [vcx - 156, 150, vcx + 156, 194];
+lang_pt_rect = [vcx - 156, 206, vcx + 156, 250];
 tut_yes_rect = [vcx - 148, 206, vcx - 12, 242];
 tut_no_rect  = [vcx + 12,  206, vcx + 148, 242];
 tut_prev_rect = [vx + 28,  298, vx + 150, 330];

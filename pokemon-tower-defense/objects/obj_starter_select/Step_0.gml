@@ -11,7 +11,34 @@ var _in = global.ui_input;
 var _mx = _in.mouse_x_gui;
 var _my = _in.mouse_y_gui;
 
-if (state == "TUTORIAL_ASK") {
+if (state == "LANG_SELECT") {
+    if (_in.up || _in.left) {
+        if (lang_sel != 0) { sfx_play(snd_cursor); }
+        lang_sel = 0;
+    } else if (_in.down || _in.right) {
+        if (lang_sel != 1) { sfx_play(snd_cursor); }
+        lang_sel = 1;
+    }
+
+    var _hlang = -1;
+    if (ui_point_in_rect(_mx, _my, lang_en_rect[0], lang_en_rect[1], lang_en_rect[2], lang_en_rect[3])) {
+        _hlang = 0;
+    } else if (ui_point_in_rect(_mx, _my, lang_pt_rect[0], lang_pt_rect[1], lang_pt_rect[2], lang_pt_rect[3])) {
+        _hlang = 1;
+    }
+    if (_hlang != -1 && (_in.mouse_moved || _in.mouse_click)) {
+        if (lang_sel != _hlang) { sfx_play(snd_cursor); }
+        lang_sel = _hlang;
+    }
+
+    if (_in.confirm_key || (_in.mouse_click && _hlang != -1)) {
+        global.game.language = (lang_sel == 0) ? "EN" : "PT";
+        game_save_options();
+        sfx_play(snd_select);
+        tut_ask_sel = 0;
+        state = "TUTORIAL_ASK";
+    }
+} else if (state == "TUTORIAL_ASK") {
     if (_in.left || _in.up) {
         if (tut_ask_sel != 0) { sfx_play(snd_cursor); }
         tut_ask_sel = 0;

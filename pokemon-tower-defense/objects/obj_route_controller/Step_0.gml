@@ -138,7 +138,7 @@ if (route_state == "PLAYING") {
         wild_spawn_timer -= 1;
         var _can_water = (array_length(water_patches) > 0 && game_has_fishing_rod());
         var _has_spawns = (array_length(grass_patches) > 0 || _can_water);
-        if (wild_table != "none" && _has_spawns && !global.game.repel_active && wild_spawn_timer <= 0 && array_length(wild_units) < max_wild_units) {
+        if (wild_table != "none" && _has_spawns && (!global.game.repel_active || is_safari_zone) && wild_spawn_timer <= 0 && array_length(wild_units) < max_wild_units) {
             var _use_water = (_can_water && (array_length(grass_patches) == 0 || irandom(99) < 40));
             var _patch = _use_water
                 ? water_patches[irandom(array_length(water_patches) - 1)]
@@ -147,7 +147,19 @@ if (route_state == "PLAYING") {
 
             var _roll = game_roll_route1_wild();
             if (_use_water) {
-                _roll = (wild_table == "r24") ? game_roll_cerulean_water() : game_roll_route22_water();
+                if (is_safari_zone) {
+                    _roll = game_roll_safari_water();
+                } else if (wild_table == "r12" || wild_table == "r17") {
+                    _roll = game_roll_route12_water();
+                } else {
+                    _roll = (wild_table == "r24") ? game_roll_cerulean_water() : game_roll_route22_water();
+                }
+            } else if (wild_table == "safari_center") {
+                _roll = game_roll_safari_center_wild();
+            } else if (wild_table == "safari_east") {
+                _roll = game_roll_safari_east_wild();
+            } else if (wild_table == "safari_north") {
+                _roll = game_roll_safari_north_wild();
             } else if (wild_table == "r22") {
                 _roll = game_roll_route22_wild();
             } else if (wild_table == "r2") {
@@ -168,6 +180,20 @@ if (route_state == "PLAYING") {
                 _roll = game_roll_power_plant_wild();
             } else if (wild_table == "rock_tunnel") {
                 _roll = game_roll_rock_tunnel_wild();
+            } else if (wild_table == "tower") {
+                _roll = game_roll_tower_wild();
+            } else if (wild_table == "r8") {
+                _roll = game_roll_route8_wild();
+            } else if (wild_table == "r7") {
+                _roll = game_roll_route7_wild();
+            } else if (wild_table == "r16") {
+                _roll = game_roll_route16_wild();
+            } else if (wild_table == "r12") {
+                _roll = game_roll_route12_wild();
+            } else if (wild_table == "r15") {
+                _roll = game_roll_route15_wild();
+            } else if (wild_table == "r17") {
+                _roll = game_roll_route17_wild();
             } else if (wild_table == "diglett") {
                 _roll = game_roll_diglett_wild();
             } else if (wild_table == "r24") {
@@ -181,16 +207,18 @@ if (route_state == "PLAYING") {
             var _wunit = game_create_unit_from_pokedex(_roll.id, _roll.level, area_title);
             var _wx = irandom_range(_patch.x1 + 8, _patch.x2 - 8);
             var _wy = irandom_range(_patch.y1 + 8, _patch.y2 - 8);
+            var _spawn_ghost = (is_ghost_tower && !has_silph_scope);
 
             array_push(wild_units, {
                 id: _wunit.id,
-                name: _wunit.name,
+                name: _spawn_ghost ? "GHOST" : _wunit.name,
                 types: _wunit.types,
                 moves: _wunit.moves,
-                is_shiny: _wunit.is_shiny,
+                is_shiny: _spawn_ghost ? false : _wunit.is_shiny,
+                is_ghost: _spawn_ghost,
                 level: _wunit.level,
                 stats: _wunit.stats,
-                sprite: game_get_map_icon_sprite(_wunit.id),
+                sprite: _spawn_ghost ? spr_tower_ghost : game_get_map_icon_sprite(_wunit.id),
                 x: _wx,
                 y: _wy,
                 max_hp: _wunit.max_hp,
@@ -202,15 +230,16 @@ if (route_state == "PLAYING") {
                 atk_range: calc_attack_range(_wunit.stats, _wunit.level, true),
                 hit_flash: 0,
                 spawn_anim: 0.0,
+                flee_timer: is_safari_zone ? irandom_range(180, 420) : -1,
                 being_captured: false,
                 alive: true
             });
-            if (_wunit.is_shiny) {
+            if (!_spawn_ghost && _wunit.is_shiny) {
                 sfx_play(snd_item_get);
                 spawn_float(_wx, _wy - 22, "SHINY!", make_color_rgb(255, 232, 72));
             }
 
-            wild_spawn_timer = irandom_range(150, 220);
+            wild_spawn_timer = is_safari_zone ? irandom_range(65, 115) : irandom_range(150, 220);
         }
 
         for (var _gp = 0; _gp < array_length(grass_patches); _gp++) {
@@ -224,9 +253,31 @@ if (route_state == "PLAYING") {
             }
         }
 
-        // 2. Update Player Team Units
+        // 2. Update Player Team Units (or Red walking alone in Safari Zone!)
         var _any_finished = false;
         var _alive_or_pending = 0;
+        var _in_trainer_battle = false;
+
+        if (is_safari_zone) {
+            _alive_or_pending = 1;
+            in_active_battle = false;
+            if (!safari_red.finished) {
+                safari_red.dist += safari_red.speed;
+                safari_red.anim += 0.14;
+                var _rpos = sample_path(safari_red.dist);
+                safari_red.x = _rpos.x;
+                safari_red.y = _rpos.y;
+                if (abs(_rpos.dir_x) >= abs(_rpos.dir_y)) {
+                    safari_red.dir = (_rpos.dir_x >= 0) ? 3 : 2;
+                } else {
+                    safari_red.dir = (_rpos.dir_y >= 0) ? 0 : 1;
+                }
+                if (safari_red.dist >= total_path_len - 4) {
+                    safari_red.finished = true;
+                    _any_finished = true;
+                }
+            }
+        } else {
 
         // Identify the single front-most alive spawned Pokémon (lead of the queue) FIRST
         var _lead_unit_idx = -1;
@@ -259,7 +310,7 @@ if (route_state == "PLAYING") {
                 }
             }
         }
-        var _in_trainer_battle = !is_undefined(_engaged_trainer);
+        _in_trainer_battle = !is_undefined(_engaged_trainer);
 
         var _queue_gap = 26;
 
@@ -418,7 +469,7 @@ if (route_state == "PLAYING") {
                 } else if (is_undefined(_target_ref) && !_in_trainer_battle) {
                     for (var _wi2 = 0; _wi2 < array_length(wild_units); _wi2++) {
                         var _wu = wild_units[_wi2];
-                        if (_wu.alive && !_wu.being_captured) {
+                        if (_wu.alive && !_wu.being_captured && !(variable_struct_exists(_wu, "is_ghost") && _wu.is_ghost)) {
                             var _d2 = point_distance(_unit.x, _unit.y, _wu.x, _wu.y);
                             if (_d2 <= _best_d) {
                                 _best_d = _d2;
@@ -606,6 +657,7 @@ if (route_state == "PLAYING") {
                 }
             }
         }
+        } // end else (!is_safari_zone)
 
         // 3. Update Wild Pokémon
         for (var _wi3 = array_length(wild_units) - 1; _wi3 >= 0; _wi3--) {
@@ -619,6 +671,18 @@ if (route_state == "PLAYING") {
                 _w3.hit_flash -= 1;
             }
             if (_w3.being_captured) {
+                continue;
+            }
+            if (is_safari_zone) {
+                // Safari Zone: wild Pokémon never attack, they flee after a random timer!
+                if (variable_struct_exists(_w3, "flee_timer") && _w3.flee_timer > 0) {
+                    _w3.flee_timer -= 1;
+                    if (_w3.flee_timer <= 0) {
+                        _w3.alive = false;
+                        spawn_float(_w3.x, _w3.y - 18, ui_tr("FUGIU!", "FLED!"), make_color_rgb(248, 176, 88));
+                        array_delete(wild_units, _wi3, 1);
+                    }
+                }
                 continue;
             }
             if (_w3.atk_cd > 0) {
@@ -942,7 +1006,10 @@ if (route_state == "PLAYING") {
                         }
                     } else {
                         var _wt = _cb.target;
-                        var _catch_chance = game_calc_catch_chance(_wt.level, _wt.hp, _wt.max_hp, _cb.ball_rate, false, _wt.status, _wt.is_shiny);
+                        var _is_saf_ball = variable_struct_exists(_cb, "is_safari") && _cb.is_safari;
+                        var _catch_chance = _is_saf_ball
+                            ? game_calc_safari_catch_chance(_wt.id, _wt.level, _wt.is_shiny)
+                            : game_calc_catch_chance(_wt.level, _wt.hp, _wt.max_hp, _cb.ball_rate, false, _wt.status, _wt.is_shiny);
                         if (random(1.0) <= _catch_chance) {
                             var _dest = game_add_captured_pokemon(_wt.id, _wt.level, area_title, _wt.hp, _wt.is_shiny);
                             sfx_play(snd_ball_catch);
@@ -1013,6 +1080,28 @@ if (route_state == "PLAYING") {
                 route_state = "GYM_VICTORY";
                 break;
             }
+            if (area_id == "celadon_gym") {
+                global.game.badges = max(global.game.badges, 4);
+                if (!game_is_item_collected("tm19_giga_drain")) {
+                    game_mark_item_collected("tm19_giga_drain");
+                    game_add_tm("tm_grass", "TM19 GIGA DRAIN", "GIGA DRAIN", "grass", 75, 10, "Ensina GIGA DRAIN.", "Teaches GIGA DRAIN.");
+                }
+                sfx_play(snd_level_up);
+                game_save_to_disk();
+                route_state = "GYM_VICTORY";
+                break;
+            }
+            if (area_id == "fuchsia_gym") {
+                global.game.badges = max(global.game.badges, 5);
+                if (!game_is_item_collected("tm06_toxic")) {
+                    game_mark_item_collected("tm06_toxic");
+                    game_add_tm("tm_poison", "TM06 TOXIC", "TOXIC", "poison", 75, 10, "Ensina TOXIC.", "Teaches TOXIC.");
+                }
+                sfx_play(snd_level_up);
+                game_save_to_disk();
+                route_state = "GYM_VICTORY";
+                break;
+            }
             if (area_id == "ss_anne_rival") {
                 if (!game_is_item_collected("ss_anne_departed")) {
                     game_mark_item_collected("ss_anne_departed");
@@ -1052,6 +1141,110 @@ if (route_state == "PLAYING") {
             if (area_id == "route_11_p3" && !game_is_item_collected("boss_snorlax_r11_gone") && !game_has_key_item("pokeflute")) {
                 sfx_play(snd_cancel);
                 route_state = "SNORLAX_SLEEP_EVENT";
+                break;
+            }
+            if (area_id == "route_12_p3" && !game_is_item_collected("boss_snorlax_r11_gone") && !game_has_key_item("pokeflute")) {
+                sfx_play(snd_cancel);
+                route_state = "SNORLAX_SLEEP_EVENT";
+                break;
+            }
+            if (area_id == "route_16_snorlax" && !game_is_item_collected("boss_snorlax_r16_gone") && !game_has_key_item("pokeflute")) {
+                sfx_play(snd_cancel);
+                route_state = "SNORLAX_SLEEP_EVENT";
+                break;
+            }
+            if (area_id == "route_12_p4" && !is_reverse && !game_has_key_item("super_rod")) {
+                super_rod_sel = 0;
+                sfx_play(snd_cursor);
+                route_state = "SUPER_ROD_EVENT";
+                break;
+            }
+            if (area_id == "route_15_p2" && !is_reverse) {
+                aide_dex_count = game_get_pokedex_count();
+                aide_expshare_already = game_is_item_collected("aide_r15_exp_share");
+                aide_expshare_got = false;
+                if (!aide_expshare_already && aide_dex_count >= 50) {
+                    game_mark_item_collected("aide_r15_exp_share");
+                    game_add_bag_item("items", "exp_share", 1);
+                    aide_expshare_got = true;
+                    sfx_play(snd_item_get);
+                    game_save_to_disk();
+                } else {
+                    sfx_play(aide_expshare_already ? snd_select : snd_cancel);
+                }
+                route_state = "AIDE_EXPSHARE_EVENT";
+                break;
+            }
+            if (area_id == "route_16_p3" && !is_reverse) {
+                fly_just_got = false;
+                if (!game_is_item_collected("hm02_fly_got")) {
+                    game_mark_item_collected("hm02_fly_got");
+                    game_add_key_item("hm02_fly", "HM02 FLY", "Abre o mapa de Kanto para voar a cidades visitadas.", "Opens Kanto map to fly to visited cities.");
+                    fly_just_got = true;
+                }
+                game_complete_area(area_id);
+                sfx_play(snd_item_get);
+                game_save_to_disk();
+                route_state = "FLY_EVENT";
+                break;
+            }
+            if (area_id == "rocket_hideout_5" && !is_reverse && !game_is_item_collected("lift_key_got")) {
+                game_mark_item_collected("lift_key_got");
+                game_add_key_item("lift_key", "LIFT KEY", "Chave do elevador do Esconderijo Rocket.", "Elevator key for Rocket Hideout.");
+                game_complete_area(area_id);
+                sfx_play(snd_item_get);
+                game_save_to_disk();
+                route_state = "LIFT_KEY_EVENT";
+                break;
+            }
+            if (area_id == "rocket_hideout_7" && !is_reverse) {
+                scope_just_got = false;
+                if (!game_is_item_collected("silph_scope_got")) {
+                    game_mark_item_collected("silph_scope_got");
+                    game_add_key_item("silph_scope", "SILPH SCOPE", "Identifica fantasmas na Torre Pokémon.", "Identifies ghosts in Pokémon Tower.");
+                    scope_just_got = true;
+                }
+                game_complete_area(area_id);
+                sfx_play(snd_item_get);
+                game_save_to_disk();
+                route_state = "GIOVANNI_SCOPE_EVENT";
+                break;
+            }
+            if (area_id == "tower_6f" && !is_reverse && !game_is_item_collected("boss_marowak_tower_gone") && !has_silph_scope) {
+                sfx_play(snd_cancel);
+                route_state = "GHOST_BLOCKED";
+                break;
+            }
+            if (area_id == "tower_7f" && !is_reverse) {
+                if (!game_is_item_collected("fuji_pokeflute_got")) {
+                    game_mark_item_collected("fuji_pokeflute_got");
+                    game_add_key_item("pokeflute", "POKÉ FLUTE", "Acorda POKÉMON adormecidos.", "Wakes up sleeping POKÉMON.");
+                }
+                game_complete_area(area_id);
+                sfx_play(snd_item_get);
+                game_save_to_disk();
+                route_state = "FUJI_EVENT";
+                break;
+            }
+            if (area_id == "safari_6" && !is_reverse) {
+                surf_just_got = false;
+                if (!game_is_item_collected("hm03_surf_got")) {
+                    game_mark_item_collected("hm03_surf_got");
+                    game_add_key_item("hm03_surf", "HM03 SURF", "Permite atravessar águas e acessar a Usina.", "Lets you cross water and reach the Power Plant.");
+                    surf_just_got = true;
+                }
+                game_complete_area(area_id);
+                sfx_play(snd_item_get);
+                game_save_to_disk();
+                route_state = "SAFARI_SURF_EVENT";
+                break;
+            }
+            if (is_safari_zone) {
+                game_complete_area(area_id);
+                build_exit_options();
+                sfx_play(snd_select);
+                route_state = "EXIT_CHOICE";
+                modal_choice = 0;
                 break;
             }
             global.game.repel_active = false;
@@ -1100,7 +1293,12 @@ if (route_state == "PLAYING") {
     } else if (_in.confirm_key || (_in.mouse_click && _hrc != -1)) {
         if (return_confirm_sel == 0) {
             sfx_play(snd_select);
-            game_return_to_nearest_heal();
+            if (is_safari_zone) {
+                game_heal_team();
+                game_enter_area("fuchsia_city");
+            } else {
+                game_return_to_nearest_heal();
+            }
         } else {
             sfx_play(snd_cancel);
             route_state = "PLAYING";
@@ -1178,7 +1376,12 @@ if (route_state == "PLAYING") {
 
     if (_in.cancel_key || _in.mouse_right_click) {
         sfx_play(snd_cancel);
-        game_return_to_nearest_heal();
+        if (is_safari_zone) {
+            game_heal_team();
+            game_enter_area("fuchsia_city");
+        } else {
+            game_return_to_nearest_heal();
+        }
     } else if (_in.confirm_key || (_in.mouse_click && _hopt != -1)) {
         var _act = exit_options[modal_choice].action;
         sfx_play(snd_select);
@@ -1211,6 +1414,70 @@ if (route_state == "PLAYING") {
             game_heal_team();
             game_unlock_city("lavender_town");
             game_enter_area("lavender_town");
+        } else if (_act == "celadon_done") {
+            game_heal_team();
+            game_unlock_city("celadon_city");
+            game_enter_area("celadon_city");
+        } else if (_act == "fuchsia_done") {
+            game_heal_team();
+            game_unlock_city("fuchsia_city");
+            game_enter_area("fuchsia_city");
+        } else if (_act == "route_11_from_12") {
+            sfx_play(snd_select);
+            global.game.route_reverse = true;
+            game_enter_area("route_11_p2");
+        } else if (_act == "route_12_north_from_11") {
+            sfx_play(snd_select);
+            global.game.route_reverse = true;
+            game_enter_area("route_12_p2");
+        } else if (_act == "route_16_fly_check") {
+            if (!game_has_hm("hm01_cut")) {
+                sfx_play(snd_cancel);
+                alert_msg = ui_tr("PRECISA DO HM01 CUT!", "NEED HM01 CUT IN BAG!");
+                alert_timer = 150;
+            } else {
+                sfx_play(snd_select);
+                global.game.route_reverse = false;
+                game_enter_area("route_16_p2");
+            }
+        } else if (_act == "route_17_soon") {
+            sfx_play(snd_cursor);
+            alert_msg = ui_tr("ROTA 17 EM BREVE!", "ROUTE 17 COMING SOON!");
+            alert_timer = 150;
+        } else if (_act == "rocket_elevator_check") {
+            if (!game_has_key_item("lift_key")) {
+                sfx_play(snd_cancel);
+                alert_msg = ui_tr("PRECISA DA LIFT KEY (CHAVE)!", "NEED LIFT KEY IN BAG!");
+                alert_timer = 150;
+            } else {
+                sfx_play(snd_select);
+                global.game.route_reverse = false;
+                game_enter_area("rocket_hideout_6");
+            }
+        } else if (_act == "casino_play_slots") {
+            sfx_play(snd_select);
+            if (!variable_struct_exists(global.game, "coins")) { global.game.coins = 50; }
+            slot_phase = "IDLE";
+            slot_bet = clamp(min(3, max(1, global.game.coins)), 1, 3);
+            slot_payout = 0;
+            slot_win_lines = [];
+            slot_msg = ui_tr("Escolha aposta (1-3) e aperte [Z/Clique]!", "Pick bet (1-3) and press [Z/Click]!");
+            slot_msg_timer = 180;
+            route_state = "CASINO_SLOTS";
+        } else if (_act == "casino_prize_shop") {
+            sfx_play(snd_select);
+            if (!variable_struct_exists(global.game, "coins")) { global.game.coins = 50; }
+            casino_shop_sel = 0;
+            casino_shop_msg = "";
+            casino_shop_msg_timer = 0;
+            route_state = "CASINO_SHOP";
+        } else if (_act == "tower_5f_heal") {
+            game_heal_team();
+            game_save_to_disk();
+            sfx_play(snd_heal);
+            alert_msg = ui_tr("EQUIPE CURADA NA ZONA PURA!", "TEAM HEALED IN PURIFIED ZONE!");
+            alert_timer = 150;
+            alert_is_good = true;
         } else if (_act == "power_plant_check") {
             if (!game_has_hm("hm03_surf")) {
                 sfx_play(snd_cancel);
@@ -1318,7 +1585,7 @@ if (route_state == "PLAYING") {
 } else if (route_state == "GYM_VICTORY") {
     if (_in.confirm_key || _in.cancel_key || _in.mouse_click || _in.mouse_right_click) {
         sfx_play(snd_select);
-        var _gym_city = (area_id == "vermilion_gym") ? "vermilion_city" : ((area_id == "cerulean_gym") ? "cerulean_city" : "pewter_city");
+        var _gym_city = (area_id == "fuchsia_gym") ? "fuchsia_city" : ((area_id == "celadon_gym") ? "celadon_city" : ((area_id == "vermilion_gym") ? "vermilion_city" : ((area_id == "cerulean_gym") ? "cerulean_city" : "pewter_city")));
         evo_queue = game_collect_pending_evolutions();
         if (array_length(evo_queue) > 0) {
             evo_exit_city = _gym_city;
@@ -1353,7 +1620,320 @@ if (route_state == "PLAYING") {
 } else if (route_state == "SNORLAX_SLEEP_EVENT") {
     if (_in.confirm_key || _in.cancel_key || _in.mouse_click || _in.mouse_right_click) {
         sfx_play(snd_select);
-        game_enter_area("vermilion_city");
+        game_enter_area((area_id == "route_16_snorlax") ? "celadon_city" : ((area_id == "route_12_p3") ? "lavender_town" : "vermilion_city"));
+    }
+} else if (route_state == "SUPER_ROD_EVENT") {
+    if (_in.left || _in.right || _in.up || _in.down) {
+        super_rod_sel = 1 - super_rod_sel;
+        sfx_play(snd_cursor);
+    }
+    var _srh = -1;
+    if (ui_point_in_rect(_mx, _my, vcx - 172, 246, vcx - 12, 282)) { _srh = 0; }
+    else if (ui_point_in_rect(_mx, _my, vcx + 12, 246, vcx + 172, 282)) { _srh = 1; }
+    if (_srh != -1 && (_in.mouse_moved || _in.mouse_click)) {
+        if (super_rod_sel != _srh) { sfx_play(snd_cursor); }
+        super_rod_sel = _srh;
+    }
+    if (_in.cancel_key || _in.mouse_right_click) {
+        sfx_play(snd_cancel);
+        game_complete_area(area_id);
+        build_exit_options();
+        route_state = "EXIT_CHOICE";
+        modal_choice = 0;
+    } else if (_in.confirm_key || (_in.mouse_click && _srh != -1)) {
+        if (super_rod_sel == 0) {
+            game_mark_item_collected("route_12_super_rod_got");
+            game_add_key_item("super_rod", "SUPER ROD", "A melhor vara! Pesca POKÉMON raros na água.", "The best rod! Fishes rare Water POKÉMON.");
+            game_save_to_disk();
+            sfx_play(snd_item_get);
+            alert_msg = ui_tr("RECEBEU SUPER ROD!", "RECEIVED SUPER ROD!");
+            alert_timer = 150;
+            alert_is_good = true;
+        } else {
+            sfx_play(snd_cancel);
+        }
+        game_complete_area(area_id);
+        evo_queue = game_collect_pending_evolutions();
+        if (array_length(evo_queue) > 0) {
+            start_next_evolution();
+        } else {
+            build_exit_options();
+            route_state = "EXIT_CHOICE";
+            modal_choice = 0;
+        }
+    }
+} else if (route_state == "AIDE_EXPSHARE_EVENT") {
+    if (_in.confirm_key || _in.cancel_key || _in.mouse_click || _in.mouse_right_click) {
+        sfx_play(snd_select);
+        game_complete_area(area_id);
+        game_unlock_city("fuchsia_city");
+        evo_queue = game_collect_pending_evolutions();
+        if (array_length(evo_queue) > 0) {
+            evo_exit_city = "fuchsia_city";
+            start_next_evolution();
+        } else {
+            game_heal_team();
+            game_enter_area("fuchsia_city");
+        }
+    }
+} else if (route_state == "SAFARI_SURF_EVENT") {
+    if (_in.confirm_key || _in.cancel_key || _in.mouse_click || _in.mouse_right_click) {
+        sfx_play(snd_select);
+        game_heal_team();
+        game_enter_area("fuchsia_city");
+    }
+} else if (route_state == "FLY_EVENT") {
+    if (_in.confirm_key || _in.cancel_key || _in.mouse_click || _in.mouse_right_click) {
+        sfx_play(snd_select);
+        game_enter_area("celadon_city");
+    }
+} else if (route_state == "LIFT_KEY_EVENT") {
+    if (_in.confirm_key || _in.cancel_key || _in.mouse_click || _in.mouse_right_click) {
+        sfx_play(snd_select);
+        global.game.route_reverse = false;
+        game_enter_area("rocket_hideout_6");
+    }
+} else if (route_state == "GIOVANNI_SCOPE_EVENT") {
+    if (_in.confirm_key || _in.cancel_key || _in.mouse_click || _in.mouse_right_click) {
+        sfx_play(snd_select);
+        game_heal_team();
+        game_enter_area("celadon_city");
+    }
+} else if (route_state == "CASINO_SLOTS") {
+    if (slot_msg_timer > 0) { slot_msg_timer -= 1; }
+
+    // Quick buy 50 coins ($1000) button at bottom-left or key [C]
+    var _c_buy50 = keyboard_check_pressed(ord("C")) || (_in.mouse_click && ui_point_in_rect(_mx, _my, vx + 8, 326, vx + 186, 354));
+    var _c_exit_sl = _in.cancel_key || _in.mouse_right_click || (_in.mouse_click && ui_point_in_rect(_mx, _my, vx + 372, 326, vx + 472, 354));
+
+    if (_c_buy50 && slot_phase != "SPINNING") {
+        if (global.game.money >= 1000) {
+            global.game.money -= 1000;
+            global.game.coins += 50;
+            game_save_to_disk();
+            sfx_play(snd_item_get);
+            slot_msg = ui_tr("+50 MOEDAS compradas!", "+50 COINS bought!");
+            slot_msg_timer = 110;
+        } else {
+            sfx_play(snd_cancel);
+            slot_msg = ui_tr("Precisa de $1000!", "Need $1000!");
+            slot_msg_timer = 100;
+        }
+        exit;
+    }
+
+    if (_c_exit_sl && slot_phase != "SPINNING") {
+        sfx_play(snd_cancel);
+        game_save_to_disk();
+        build_exit_options();
+        route_state = "EXIT_CHOICE";
+        modal_choice = 0;
+        exit;
+    }
+
+    if (slot_phase == "IDLE" || slot_phase == "WIN_SHOW") {
+        if (slot_phase == "WIN_SHOW") {
+            slot_win_timer += 1;
+            if (slot_win_timer > 120) { slot_phase = "IDLE"; }
+        }
+        // Adjust wager (1, 2, or 3 coins) via Up/Down/Left/Right or clicking wager button
+        var _c_bet = _in.mouse_click && ui_point_in_rect(_mx, _my, vx + 194, 326, vx + 364, 354);
+        if (_in.up || _in.right || _c_bet) {
+            slot_bet = (slot_bet mod 3) + 1;
+            sfx_play(snd_cursor);
+        } else if (_in.down || _in.left) {
+            slot_bet = ((slot_bet + 1) mod 3) + 1;
+            sfx_play(snd_cursor);
+        }
+
+        // Start spinning on Z / Space / Click inside the cabinet!
+        var _c_spin = _in.confirm_key || (_in.mouse_click && _my < 320);
+        if (_c_spin) {
+            if (global.game.coins < slot_bet) {
+                sfx_play(snd_cancel);
+                slot_msg = ui_tr("Sem moedas! Aperte [C] para comprar!", "Out of coins! Press [C] to buy!");
+                slot_msg_timer = 120;
+            } else {
+                global.game.coins -= slot_bet;
+                slot_payout = 0;
+                slot_win_lines = [];
+                slot_reels_stopped = 0;
+                slot_phase = "SPINNING";
+                sfx_play(snd_select);
+            }
+        }
+    } else if (slot_phase == "SPINNING") {
+        var _wn = array_length(slot_wheel);
+        // Advance spinning reels smoothly
+        for (var _ri = slot_reels_stopped; _ri < 3; _ri++) {
+            slot_pos[_ri] = (slot_pos[_ri] + 0.36 + (_ri * 0.05)) mod _wn;
+        }
+        // Stop next reel on Z / Space / Click!
+        if (_in.confirm_key || (_in.mouse_click && _my < 320)) {
+            var _cur_r = slot_reels_stopped;
+            var _snapped = round(slot_pos[_cur_r]) mod _wn;
+
+            // Player-friendly FireRed reel-slip assist (high win rate & fun jackpots!)
+            if (_cur_r == 1 && irandom(99) < 52) {
+                var _want0 = slot_sym_at(0, 0);
+                for (var _sl = 0; _sl <= 3; _sl++) {
+                    var _cand = (_snapped + _sl) mod _wn;
+                    if (slot_wheel[_cand] == _want0) { _snapped = _cand; break; }
+                }
+            } else if (_cur_r == 2 && irandom(99) < 62) {
+                var _w0 = slot_sym_at(0, 0);
+                var _w1 = slot_sym_at(1, 0);
+                var _target_sym = (_w0 == _w1) ? _w0 : _w1;
+                for (var _sl2 = 0; _sl2 <= 4; _sl2++) {
+                    var _cand2 = (_snapped + _sl2) mod _wn;
+                    if (slot_wheel[_cand2] == _target_sym) { _snapped = _cand2; break; }
+                }
+            }
+
+            slot_pos[_cur_r] = _snapped;
+            slot_idx[_cur_r] = _snapped;
+            slot_reels_stopped += 1;
+            sfx_play(snd_cursor);
+
+            if (slot_reels_stopped >= 3) {
+                // Evaluate active paylines (1=mid, 2=top/mid/bot, 3=all 5 including diagonals!)
+                var _tot_win = 0;
+                slot_win_lines = [];
+                // Line 0: middle horizontal (bet >= 1)
+                var _p0 = slot_eval_line(slot_sym_at(0, 0), slot_sym_at(1, 0), slot_sym_at(2, 0));
+                if (_p0 > 0) { _tot_win += _p0; array_push(slot_win_lines, 0); }
+                if (slot_bet >= 2) {
+                    var _p1 = slot_eval_line(slot_sym_at(0, -1), slot_sym_at(1, -1), slot_sym_at(2, -1));
+                    if (_p1 > 0) { _tot_win += _p1; array_push(slot_win_lines, 1); }
+                    var _p2 = slot_eval_line(slot_sym_at(0, 1), slot_sym_at(1, 1), slot_sym_at(2, 1));
+                    if (_p2 > 0) { _tot_win += _p2; array_push(slot_win_lines, 2); }
+                }
+                if (slot_bet >= 3) {
+                    var _p3 = slot_eval_line(slot_sym_at(0, -1), slot_sym_at(1, 0), slot_sym_at(2, 1));
+                    if (_p3 > 0) { _tot_win += _p3; array_push(slot_win_lines, 3); }
+                    var _p4 = slot_eval_line(slot_sym_at(0, 1), slot_sym_at(1, 0), slot_sym_at(2, -1));
+                    if (_p4 > 0) { _tot_win += _p4; array_push(slot_win_lines, 4); }
+                }
+
+                slot_payout = _tot_win;
+                if (_tot_win > 0) {
+                    global.game.coins += _tot_win;
+                    sfx_play((_tot_win >= 100) ? snd_level_up : snd_item_get);
+                    slot_msg = (_tot_win >= 300)
+                        ? ui_tr("JACKPOT 777! +" + string(_tot_win) + " MOEDAS!", "JACKPOT 777! +" + string(_tot_win) + " COINS!")
+                        : ui_tr("GANHOU +" + string(_tot_win) + " MOEDAS!", "WON +" + string(_tot_win) + " COINS!");
+                    slot_msg_timer = 150;
+                    slot_phase = "WIN_SHOW";
+                    slot_win_timer = 0;
+                    game_save_to_disk();
+                } else {
+                    slot_msg = ui_tr("Quase! Aperte [Z/Clique] para girar!", "Close! Press [Z/Click] to spin again!");
+                    slot_msg_timer = 90;
+                    slot_phase = "IDLE";
+                }
+            }
+        }
+    }
+} else if (route_state == "CASINO_SHOP") {
+    if (casino_shop_msg_timer > 0) { casino_shop_msg_timer -= 1; }
+    var _clen = array_length(casino_prizes);
+    var _ctot = _clen + 1;
+
+    if (_in.up || mouse_wheel_up()) {
+        casino_shop_sel = (casino_shop_sel + _ctot - 1) mod _ctot;
+        sfx_play(snd_cursor);
+    } else if (_in.down || mouse_wheel_down()) {
+        casino_shop_sel = (casino_shop_sel + 1) mod _ctot;
+        sfx_play(snd_cursor);
+    }
+
+    var _cvis = min(7, _ctot);
+    var _coff = clamp(casino_shop_sel - 3, 0, max(0, _ctot - _cvis));
+    var _chov = -1;
+    for (var _vi = 0; _vi < _cvis; _vi++) {
+        var _cy1 = 38 + (_vi * 28);
+        if (ui_point_in_rect(_mx, _my, vx + 178, _cy1, vx + 462, _cy1 + 26)) {
+            _chov = _coff + _vi;
+            break;
+        }
+    }
+    if (_chov != -1 && (_in.mouse_moved || _in.mouse_click)) {
+        if (casino_shop_sel != _chov) { sfx_play(snd_cursor); }
+        casino_shop_sel = _chov;
+    }
+
+    if (_in.cancel_key || _in.mouse_right_click) {
+        sfx_play(snd_cancel);
+        game_save_to_disk();
+        build_exit_options();
+        route_state = "EXIT_CHOICE";
+        modal_choice = 1;
+        exit;
+    }
+
+    if (_in.confirm_key || (_in.mouse_click && _chov != -1)) {
+        if (casino_shop_sel >= _clen) {
+            sfx_play(snd_cancel);
+            game_save_to_disk();
+            build_exit_options();
+            route_state = "EXIT_CHOICE";
+            modal_choice = 1;
+            exit;
+        }
+        var _pr = casino_prizes[casino_shop_sel];
+        if (_pr.is_cash) {
+            if (global.game.money >= _pr.cost) {
+                global.game.money -= _pr.cost;
+                global.game.coins += _pr.qty;
+                game_save_to_disk();
+                sfx_play(snd_item_get);
+                casino_shop_msg = ui_tr("Comprou " + string(_pr.qty) + " moedas!", "Bought " + string(_pr.qty) + " coins!");
+                casino_shop_msg_timer = 100;
+            } else {
+                sfx_play(snd_cancel);
+                casino_shop_msg = ui_tr("Dinheiro insuficiente!", "Not enough money!");
+                casino_shop_msg_timer = 100;
+            }
+        } else {
+            if (global.game.coins < _pr.cost) {
+                sfx_play(snd_cancel);
+                casino_shop_msg = ui_tr("Moedas insuficientes! Jogue no Caça-Níquel!", "Not enough Coins! Play the Slots!");
+                casino_shop_msg_timer = 110;
+            } else {
+                global.game.coins -= _pr.cost;
+                if (_pr.kind == "pokemon") {
+                    var _pdest = game_add_captured_pokemon(_pr.poke_id, _pr.level, "CELADON GAME CORNER", undefined, undefined);
+                    sfx_play(snd_item_get);
+                    sfx_play_cry(_pr.poke_id);
+                    casino_shop_msg = (_pdest == "team")
+                        ? ui_tr("Trocou por " + _pr.name + "! Foi p/ equipe!", "Exchanged for " + _pr.name + "! Joined party!")
+                        : ui_tr("Trocou por " + _pr.name + "! Foi p/ o PC!", "Exchanged for " + _pr.name + "! Sent to PC!");
+                    casino_shop_msg_timer = 120;
+                } else if (_pr.kind == "tm") {
+                    game_add_tm(_pr.id, _pr.name, _pr.mv, _pr.tp, _pr.pw, _pr.pp, _pr.desc_pt, _pr.desc_en);
+                    sfx_play(snd_item_get);
+                    casino_shop_msg = ui_tr("Recebeu " + _pr.name + "!", "Received " + _pr.name + "!");
+                    casino_shop_msg_timer = 110;
+                } else {
+                    game_add_bag_item("items", _pr.id, 1);
+                    sfx_play(snd_item_get);
+                    casino_shop_msg = ui_tr("Recebeu " + _pr.name + "!", "Received " + _pr.name + "!");
+                    casino_shop_msg_timer = 110;
+                }
+                game_save_to_disk();
+            }
+        }
+    }
+} else if (route_state == "GHOST_BLOCKED") {
+    if (_in.confirm_key || _in.cancel_key || _in.mouse_click || _in.mouse_right_click) {
+        sfx_play(snd_select);
+        game_enter_area("lavender_town");
+    }
+} else if (route_state == "FUJI_EVENT") {
+    if (_in.confirm_key || _in.cancel_key || _in.mouse_click || _in.mouse_right_click) {
+        sfx_play(snd_select);
+        game_heal_team();
+        game_enter_area("lavender_town");
     }
 } else if (route_state == "GATE_BLOCKED") {
     if (_in.confirm_key || _in.cancel_key || _in.mouse_click || _in.mouse_right_click) {

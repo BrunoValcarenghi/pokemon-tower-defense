@@ -687,16 +687,16 @@ if (menu_state == "BAG") {
         exit;
     }
 
-    if (_in.up) {
+    if (_in.up || mouse_wheel_up()) {
         bag_sel = (bag_sel + _total - 1) mod _total;
         sfx_play(snd_cursor);
-    } else if (_in.down) {
+    } else if (_in.down || mouse_wheel_down()) {
         bag_sel = (bag_sel + 1) mod _total;
         sfx_play(snd_cursor);
     }
 
-    var _b_vis = min(7, _total);
-    var _b_off = clamp(bag_sel - 3, 0, max(0, _total - _b_vis));
+    var _b_vis = min(6, _total);
+    var _b_off = clamp(bag_sel - 2, 0, max(0, _total - _b_vis));
     var _hrow = -1;
     for (var _vi = 0; _vi < _b_vis; _vi++) {
         var _ry1 = 18 + (_vi * 32);
@@ -752,9 +752,13 @@ if (menu_state == "BAG") {
                 status_timer = 90;
             }
         } else if (bag_pocket == 1) {
-            sfx_play(snd_cursor);
-            status_msg = ui_tr("Item chave ativo automaticamente.", "Key item active automatically.");
-            status_timer = 100;
+            if (_item.id == "hm02_fly") {
+                open_fly_map();
+            } else {
+                sfx_play(snd_cursor);
+                status_msg = ui_tr("Item chave ativo automaticamente.", "Key item active automatically.");
+                status_timer = 100;
+            }
         } else if (bag_pocket == 2) {
             if (bag_sel == 0) {
                 sfx_play(snd_cursor);
@@ -876,7 +880,8 @@ if (menu_state == "BAG_TARGET") {
             }
         } else if (variable_struct_exists(bag_pending_item, "cure_status") && bag_pending_item.cure_status != "") {
             var _cur_st = variable_struct_exists(_tp, "status") ? _tp.status : "NONE";
-            if (_cur_st == bag_pending_item.cure_status) {
+            var _can_cure = (_cur_st != "NONE") && (bag_pending_item.cure_status == "ALL" || _cur_st == bag_pending_item.cure_status);
+            if (_can_cure) {
                 _tp.status = "NONE";
                 bag_pending_item.qty -= 1;
                 sfx_play(snd_heal);
@@ -1062,6 +1067,55 @@ if (menu_state == "BAG_EVOLUTION") {
     exit;
 }
 
+if (menu_state == "FLY_MAP") {
+    var _flen = array_length(fly_unlocked);
+    if (_flen <= 0) {
+        menu_state = "BAG";
+        exit;
+    }
+    fly_sel = clamp(fly_sel, 0, _flen - 1);
+
+    if (_in.left || _in.up) {
+        fly_sel = (fly_sel + _flen - 1) mod _flen;
+        sfx_play(snd_cursor);
+    } else if (_in.right || _in.down) {
+        fly_sel = (fly_sel + 1) mod _flen;
+        sfx_play(snd_cursor);
+    }
+
+    // Mouse hover/click directly on discovered city pins on the Kanto map!
+    var _hf = -1;
+    var _best_d = 22;
+    for (var _fi = 0; _fi < _flen; _fi++) {
+        var _fn = fly_unlocked[_fi];
+        var _fd = point_distance(_mx, _my, vx + _fn.x, _fn.y);
+        if (_fd < _best_d) {
+            _best_d = _fd;
+            _hf = _fi;
+        }
+    }
+    if (_hf != -1 && (_in.mouse_moved || _in.mouse_click)) {
+        if (fly_sel != _hf) { sfx_play(snd_cursor); }
+        fly_sel = _hf;
+    }
+
+    if (_in.cancel_key || _in.mouse_right_click) {
+        sfx_play(snd_cancel);
+        menu_state = "BAG";
+        exit;
+    }
+
+    if (_in.confirm_key || (_in.mouse_click && _hf != -1)) {
+        var _dest = fly_unlocked[fly_sel];
+        sfx_play(snd_select);
+        global.menu_open = false;
+        menu_state = "CLOSED";
+        consume_frame_input();
+        game_enter_area(_dest.id);
+    }
+    exit;
+}
+
 if (menu_state == "TRAINER_CARD") {
     if (_in.cancel_key || _in.confirm_key || _in.mouse_click || _in.mouse_right_click) {
         sfx_play(snd_cancel);
@@ -1071,7 +1125,7 @@ if (menu_state == "TRAINER_CARD") {
 }
 
 if (menu_state == "OPTION") {
-    var _opt_count = 6; // 0: Language, 1: SFX, 2: BGM, 3: Level Cap, 4: Battle Style, 5: Cancel
+    var _opt_count = 7; // 0: Language, 1: SFX, 2: BGM, 3: Level Cap, 4: Battle Style, 5: Indicators, 6: Cancel
     if (_in.up) {
         option_sel = (option_sel + _opt_count - 1) mod _opt_count;
         sfx_play(snd_cursor);
@@ -1082,8 +1136,8 @@ if (menu_state == "OPTION") {
 
     var _hopt = -1;
     for (var _oi = 0; _oi < _opt_count; _oi++) {
-        var _oy1 = 106 + (_oi * 31);
-        if (ui_point_in_rect(_mx, _my, vx + 26, _oy1, vx + 454, _oy1 + 29)) {
+        var _oy1 = 95 + (_oi * 29);
+        if (ui_point_in_rect(_mx, _my, vx + 26, _oy1, vx + 454, _oy1 + 27)) {
             _hopt = _oi;
             break;
         }
@@ -1134,7 +1188,12 @@ if (menu_state == "OPTION") {
             global.game.battle_style = (_cur_bs == "SHIFT") ? "SET" : "SHIFT";
             game_save_to_disk();
             sfx_play(snd_cursor);
-        } else if (option_sel == 5 && (_in.confirm_key || _clicked_row)) {
+        } else if (option_sel == 5) {
+            var _cur_bt = variable_struct_exists(global.game, "show_battle_texts") ? global.game.show_battle_texts : true;
+            global.game.show_battle_texts = !_cur_bt;
+            game_save_to_disk();
+            sfx_play(snd_cursor);
+        } else if (option_sel == 6 && (_in.confirm_key || _clicked_row)) {
             game_save_options();
             sfx_play(snd_cancel);
             menu_state = "START";

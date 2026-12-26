@@ -61,10 +61,10 @@ var _sel_name = is_undefined(_sel_data) ? "POKÉMON" : string_upper(_sel_data.na
 
 // Bottom Dialogue + Stats Panels inside 4:3 viewport with generous inner margin
 ui_draw_panel(vx + 6, 258, vx + 258, 354);
-ui_draw_text_shadow(vx + 20, 270, "PROF. CARVALHO:", make_color_rgb(176, 64, 56));
-ui_draw_text_ext_shadow(vx + 20, 286, _sel_name + ": " + _sel.note, 13, 224, make_color_rgb(56, 60, 72));
+ui_draw_text_shadow(vx + 20, 270, ui_tr("PROF. CARVALHO:", "PROF. OAK:"), make_color_rgb(176, 64, 56));
+ui_draw_text_ext_shadow(vx + 20, 286, _sel_name + ": " + ui_tr(_sel.note_pt, _sel.note_en), 13, 224, make_color_rgb(56, 60, 72));
 draw_set_color(make_color_rgb(112, 120, 138));
-draw_text(vx + 20, 328, "[Setas/Mouse] Mover   [Z/Clq] Escolher");
+draw_text(vx + 20, 328, ui_tr("[Setas/Mouse] Mover   [Z/Clq] Escolher", "[Arrows/Mouse] Move   [Z/Click] Pick"));
 
 ui_draw_panel(vx + 264, 258, vx + 474, 354);
 var _id_str = "#" + string_replace_all(string_format(_sel.id, 3, 0), " ", "0");
@@ -129,7 +129,7 @@ if (confirm_anim > 0.01) {
     ui_draw_panel(vcx - 166, 62, vcx + 166, 286);
 
     draw_set_halign(fa_center);
-    ui_draw_text_shadow(vcx, 76, "CONFIRMAR POKÉMON INICIAL?", make_color_rgb(56, 60, 72));
+    ui_draw_text_shadow(vcx, 76, ui_tr("CONFIRMAR POKÉMON INICIAL?", "CONFIRM STARTER POKÉMON?"), make_color_rgb(56, 60, 72));
 
     draw_set_alpha(0.22 * confirm_anim);
     draw_set_color(_sel.accent_color);
@@ -140,12 +140,12 @@ if (confirm_anim > 0.01) {
         draw_sprite_ext(_sel.sprite, 0, vcx, 140 + sin(anim_time * 0.08) * 2.0, 1.4, 1.4, 0, c_white, confirm_anim);
     }
 
-    ui_draw_text_shadow(vcx, 188, "Iniciar jornada na Rota 1 com " + _sel_name + "?", make_color_rgb(56, 60, 72));
+    ui_draw_text_shadow(vcx, 188, ui_tr("Iniciar jornada na Rota 1 com " + _sel_name + "?", "Start your Route 1 journey with " + _sel_name + "?"), make_color_rgb(56, 60, 72));
     draw_set_halign(fa_left);
 
     var _btns = [
-        { rect: btn_yes_rect, label: "SIM, ESCOLHER!", col: make_color_rgb(66, 162, 82) },
-        { rect: btn_no_rect, label: "NÃO, VOLTAR", col: make_color_rgb(196, 78, 72) }
+        { rect: btn_yes_rect, label: ui_tr("SIM, ESCOLHER!", "YES, CHOOSE!"), col: make_color_rgb(66, 162, 82) },
+        { rect: btn_no_rect,  label: ui_tr("NÃO, VOLTAR", "NO, GO BACK"),    col: make_color_rgb(196, 78, 72) }
     ];
 
     for (var _bi = 0; _bi < 2; _bi++) {
@@ -173,11 +173,59 @@ if (confirm_anim > 0.01) {
     draw_set_halign(fa_center);
     draw_set_valign(fa_top);
     draw_set_color(make_color_rgb(112, 120, 138));
-    draw_text(vcx, 254, "[Z/Clique] Confirmar    [X/Dir.Mouse] Cancelar");
+    draw_text(vcx, 254, ui_tr("[Z/Clique] Confirmar    [X/Dir.Mouse] Cancelar", "[Z/Click] Confirm    [X/Right Click] Cancel"));
     draw_set_halign(fa_left);
 }
 
-if (state == "TUTORIAL_ASK") {
+if (state == "LANG_SELECT") {
+    // Dedicated pre-game Language Selection screen (clean FireRed navy backdrop + crisp buttons)
+    draw_set_color(make_color_rgb(20, 34, 62));
+    draw_rectangle(vx, 0, 640, 360, false);
+    draw_set_color(make_color_rgb(28, 48, 86));
+    for (var _lsy = 0; _lsy < 360; _lsy += 8) {
+        draw_rectangle(vx, _lsy, 640, _lsy + 3, false);
+    }
+
+    ui_draw_panel(vcx - 208, 44, vcx + 208, 316);
+
+    // Top FireRed blue header bar inside panel
+    draw_set_color(make_color_rgb(44, 108, 180));
+    draw_rectangle(vcx - 198, 54, vcx + 198, 92, false);
+    draw_set_color(make_color_rgb(96, 168, 236));
+    draw_rectangle(vcx - 198, 90, vcx + 198, 92, false);
+
+    ui_use_gba_font_2x();
+    draw_set_halign(fa_center);
+    ui_draw_text_shadow_2x(vcx, 62, "LANGUAGE / IDIOMA", c_white, make_color_rgb(20, 52, 96));
+
+    ui_use_gba_font();
+    ui_draw_text_shadow(vcx, 110, "Select your language / Escolha seu idioma", make_color_rgb(72, 78, 94));
+
+    var _lbtns = [
+        { rect: lang_en_rect, label: "ENGLISH",            col: make_color_rgb(52, 124, 196) },
+        { rect: lang_pt_rect, label: "PORTUGUÊS (PT-BR)",  col: make_color_rgb(56, 158, 76) }
+    ];
+    ui_use_gba_font_2x();
+    for (var _li = 0; _li < 2; _li++) {
+        var _lb = _lbtns[_li];
+        var _lr = _lb.rect;
+        var _lact = (lang_sel == _li);
+        draw_set_color(_lact ? make_color_rgb(48, 52, 68) : make_color_rgb(156, 162, 178));
+        draw_rectangle(_lr[0], _lr[1], _lr[2], _lr[3], false);
+        draw_set_color(_lact ? _lb.col : make_color_rgb(234, 232, 222));
+        draw_rectangle(_lr[0] + 2, _lr[1] + 2, _lr[2] - 2, _lr[3] - 2, false);
+        var _lcx = (_lr[0] + _lr[2]) * 0.5;
+        if (_lact) {
+            ui_draw_text_shadow_2x(_lcx, _lr[1] + 10, "> " + _lb.label, c_white, make_color_rgb(32, 40, 56));
+        } else {
+            ui_draw_text_shadow_2x(_lcx, _lr[1] + 10, _lb.label, make_color_rgb(72, 78, 94));
+        }
+    }
+
+    ui_use_gba_font();
+    ui_draw_text_shadow(vcx, 276, "[Arrows / Mouse] Select   [Z / Click] Confirm", make_color_rgb(104, 112, 128));
+    draw_set_halign(fa_left);
+} else if (state == "TUTORIAL_ASK") {
     draw_set_alpha(0.62);
     draw_set_color(c_black);
     draw_rectangle(vx, 0, 640, 360, false);

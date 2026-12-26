@@ -741,6 +741,12 @@ if (menu_state == "TRAINER_CARD") {
     if (_b_cnt >= 3 && sprite_exists(spr_badge_thunder)) {
         draw_sprite(spr_badge_thunder, 0, vx + 176, 271);
     }
+    if (_b_cnt >= 4 && sprite_exists(spr_badge_rainbow)) {
+        draw_sprite(spr_badge_rainbow, 0, vx + 224, 271);
+    }
+    if (_b_cnt >= 5 && sprite_exists(spr_badge_soul)) {
+        draw_sprite(spr_badge_soul, 0, vx + 272, 271);
+    }
 
     draw_set_color(c_white);
     exit;
@@ -783,14 +789,14 @@ if (menu_state == "BAG") {
     ui_draw_text_shadow_2x(vx + 8, 134, "<", _arr_col, _arr_sh);
     ui_draw_text_shadow_2x(vx + 142, 134, ">", _arr_col, _arr_sh);
 
-    // Right Cream Item List (scrollable 7-row window)
+    // Right Cream Item List (scrollable 6-row window matching spr_fr_bag_bg's 6 slots!)
     var _plist = get_bag_pocket_list(bag_pocket);
     var _plen = array_length(_plist);
     var _b_ink = make_color_rgb(64, 64, 72);
     var _b_sh = make_color_rgb(220, 212, 176);
     var _b_tot = _plen + 1;
-    var _b_vis = min(7, _b_tot);
-    var _b_off = clamp(bag_sel - 3, 0, max(0, _b_tot - _b_vis));
+    var _b_vis = min(6, _b_tot);
+    var _b_off = clamp(bag_sel - 2, 0, max(0, _b_tot - _b_vis));
 
     for (var _vi = 0; _vi < _b_vis; _vi++) {
         var _ri = _b_off + _vi;
@@ -816,6 +822,16 @@ if (menu_state == "BAG") {
         }
     }
 
+    // Crisp red scroll indicators when Bag pocket has > 6 rows
+    if (_b_off > 0) {
+        draw_set_color(_arr_col);
+        draw_triangle(vx + 314, 15, vx + 326, 15, vx + 320, 8, false);
+    }
+    if (_b_off + _b_vis < _b_tot) {
+        draw_set_color(_arr_col);
+        draw_triangle(vx + 314, 210, vx + 326, 210, vx + 320, 217, false);
+    }
+
     // Bottom Blue Description Area + Left White Item Icon Box (uniform 2x GBA font!)
     var _desc_text = (_plen == 0)
         ? ui_tr("Bolso vazio.", "Pocket is empty.")
@@ -835,6 +851,104 @@ if (menu_state == "BAG") {
     } else {
         ui_draw_text_ext_shadow_2x(vx + 82, 244, _desc_text, 24, 384, c_white, make_color_rgb(16, 48, 96));
     }
+
+    draw_set_color(c_white);
+    exit;
+}
+
+// 5B. AUTHENTIC FIRERED HM02 FLY INTERACTIVE KANTO TOWN MAP
+if (menu_state == "FLY_MAP") {
+    draw_set_color(c_black);
+    draw_rectangle(vx, 0, 640, 360, false);
+
+    if (sprite_exists(spr_kanto_fly_map)) {
+        draw_sprite(spr_kanto_fly_map, 0, vx, 0);
+    }
+
+    // Authentic FireRed Royal Blue Top Header Bar (y = 0..30)
+    draw_set_color(make_color_rgb(16, 128, 232));
+    draw_rectangle(vx, 0, 640, 28, false);
+    draw_set_color(make_color_rgb(8, 84, 168));
+    draw_rectangle(vx, 28, 640, 30, false);
+
+    ui_use_gba_font();
+    ui_draw_text_shadow(vx + 10, 8, ui_tr("HM02 FLY - MAPA DE KANTO", "HM02 FLY - KANTO MAP"), c_white, make_color_rgb(12, 48, 96));
+    draw_set_halign(fa_right);
+    ui_draw_text_shadow(630, 8, ui_tr("[+] MOVER   [Z/Clq] VOAR", "[+] MOVE   [Z/Click] FLY"), make_color_rgb(252, 236, 120), make_color_rgb(12, 48, 96));
+    draw_set_halign(fa_left);
+
+    // Draw all Kanto nodes: dark muted square if undiscovered, crisp glowing blue/white pin if unlocked!
+    var _cur_pc = variable_struct_exists(global.game, "last_pokecenter") ? global.game.last_pokecenter : "moms_house";
+    var _disc_f = global.game.discovered_cities;
+    var _pulse_f = (floor(anim_time / 12) mod 2 == 0);
+    for (var _ni = 0; _ni < array_length(fly_all_nodes); _ni++) {
+        var _fn = fly_all_nodes[_ni];
+        var _vis_n = (_fn.flag == "pallet_town")
+            || (_fn.id == _cur_pc)
+            || (is_struct(_disc_f) && variable_struct_exists(_disc_f, _fn.flag) && variable_struct_get(_disc_f, _fn.flag));
+        var _px = vx + _fn.x;
+        var _py = _fn.y;
+        if (_vis_n) {
+            draw_set_color(make_color_rgb(24, 36, 56));
+            draw_rectangle(_px - 8, _py - 8, _px + 8, _py + 8, false);
+            draw_set_color(_pulse_f ? make_color_rgb(56, 160, 248) : make_color_rgb(96, 200, 255));
+            draw_rectangle(_px - 6, _py - 6, _px + 6, _py + 6, false);
+            draw_set_color(c_white);
+            draw_rectangle(_px - 3, _py - 3, _px + 3, _py + 3, false);
+        } else {
+            draw_set_alpha(0.65);
+            draw_set_color(make_color_rgb(48, 48, 56));
+            draw_rectangle(_px - 5, _py - 5, _px + 5, _py + 5, false);
+            draw_set_alpha(1);
+        }
+        // Mark current player location with a small crisp red indicator
+        if (_fn.id == _cur_pc) {
+            draw_set_color(make_color_rgb(232, 56, 48));
+            draw_rectangle(_px - 2, _py - 2, _px + 2, _py + 2, false);
+        }
+    }
+
+    // Highlight selected destination with animated pixel-square FireRed Fly Cursor + Top-left City Nameplate!
+    var _flen_d = array_length(fly_unlocked);
+    if (_flen_d > 0) {
+        var _sel_n = fly_unlocked[clamp(fly_sel, 0, _flen_d - 1)];
+        var _sx = vx + _sel_n.x;
+        var _sy = _sel_n.y;
+        var _pad = _pulse_f ? 12 : 10;
+
+        draw_set_color(make_color_rgb(252, 224, 56));
+        // Pixel-crisp corner brackets around selected city!
+        draw_rectangle(_sx - _pad, _sy - _pad, _sx - _pad + 6, _sy - _pad + 2, false);
+        draw_rectangle(_sx - _pad, _sy - _pad, _sx - _pad + 2, _sy - _pad + 6, false);
+        draw_rectangle(_sx + _pad - 6, _sy - _pad, _sx + _pad, _sy - _pad + 2, false);
+        draw_rectangle(_sx + _pad - 2, _sy - _pad, _sx + _pad, _sy - _pad + 6, false);
+        draw_rectangle(_sx - _pad, _sy + _pad - 2, _sx - _pad + 6, _sy + _pad, false);
+        draw_rectangle(_sx - _pad, _sy + _pad - 6, _sx - _pad + 2, _sy + _pad, false);
+        draw_rectangle(_sx + _pad - 6, _sy + _pad - 2, _sx + _pad, _sy + _pad, false);
+        draw_rectangle(_sx + _pad - 2, _sy + _pad - 6, _sx + _pad, _sy + _pad, false);
+
+        // FireRed-style dark translucent city banner at top-left of Kanto map (just like 7 fly map.jpg!)
+        draw_set_alpha(0.72);
+        draw_set_color(make_color_rgb(16, 44, 24));
+        draw_rectangle(vx + 48, 32, vx + 286, 62, false);
+        draw_set_alpha(1);
+        ui_use_gba_font_2x();
+        var _snm = ui_tr(_sel_n.name_pt, _sel_n.name_en);
+        ui_draw_text_shadow_2x(vx + 56, 35, _snm, c_white, make_color_rgb(16, 28, 20));
+    }
+
+    // Bottom 40px FireRed Blue Bezel Bar (y = 320..360)
+    draw_set_color(make_color_rgb(24, 84, 156));
+    draw_rectangle(vx, 320, 640, 360, false);
+    draw_set_color(make_color_rgb(96, 168, 236));
+    draw_rectangle(vx, 320, 640, 322, false);
+    ui_use_gba_font();
+    draw_set_halign(fa_center);
+    var _fly_foot = (_flen_d > 0)
+        ? (ui_tr("VOAR PARA: ", "FLY TO: ") + ui_tr(fly_unlocked[clamp(fly_sel, 0, _flen_d - 1)].name_pt, fly_unlocked[clamp(fly_sel, 0, _flen_d - 1)].name_en) + ui_tr("   [Z/Clq] CONFIRMAR   [X] VOLTAR", "   [Z/Click] FLY   [X] BACK"))
+        : ui_tr("[X] VOLTAR", "[X] BACK");
+    ui_draw_text_shadow(vcx, 333, _fly_foot, c_white, make_color_rgb(16, 44, 88));
+    draw_set_halign(fa_left);
 
     draw_set_color(c_white);
     exit;
@@ -866,22 +980,23 @@ if (menu_state == "OPTION") {
     draw_set_halign(fa_left);
 
     // Top Title Box: OPTION
-    ui_draw_panel(vx + 16, 36, vx + 464, 84);
+    ui_draw_panel(vx + 16, 32, vx + 464, 74);
     ui_use_gba_font_2x();
     var _opt_ink = make_color_rgb(64, 64, 72);
     var _opt_sh = make_color_rgb(208, 208, 200);
     var _opt_red = make_color_rgb(224, 56, 48);
     var _opt_red_sh = make_color_rgb(240, 176, 168);
 
-    ui_draw_text_shadow_2x(vx + 38, 48, ui_tr("OPÇÕES", "OPTION"), _opt_ink, _opt_sh);
+    ui_draw_text_shadow_2x(vx + 38, 41, ui_tr("OPÇÕES", "OPTION"), _opt_ink, _opt_sh);
 
     // Main Options Box with FireRed gray inner fill & white active row highlight
-    ui_draw_panel(vx + 16, 92, vx + 464, 310);
+    ui_draw_panel(vx + 16, 82, vx + 464, 312);
     draw_set_color(make_color_rgb(222, 224, 222));
-    draw_rectangle(vx + 26, 102, vx + 454, 300, false);
+    draw_rectangle(vx + 26, 92, vx + 454, 302, false);
 
     var _lc_en = (!variable_struct_exists(global.game, "level_cap_enabled") || global.game.level_cap_enabled);
     var _bs_val = variable_struct_exists(global.game, "battle_style") ? global.game.battle_style : "SHIFT";
+    var _bt_en = (!variable_struct_exists(global.game, "show_battle_texts") || global.game.show_battle_texts);
 
     var _opt_labels = [
         ui_tr("IDIOMA", "LANGUAGE"),
@@ -889,6 +1004,7 @@ if (menu_state == "OPTION") {
         ui_tr("MÚSICA", "BGM VOLUME"),
         "LEVEL CAP",
         ui_tr("BATALHA", "BATTLE STYLE"),
+        ui_tr("INDICADORES", "INDICATORS"),
         ui_tr("VOLTAR", "CANCEL")
     ];
     var _opt_vals = [
@@ -897,19 +1013,20 @@ if (menu_state == "OPTION") {
         string(global.game.bgm_volume) + "%",
         _lc_en ? ui_tr("ATIVADO", "ON") : ui_tr("DESATIVADO", "OFF"),
         _bs_val,
+        _bt_en ? ui_tr("ATIVADO", "ON") : ui_tr("DESATIVADO", "OFF"),
         ""
     ];
 
-    for (var _oi = 0; _oi < 6; _oi++) {
-        var _oy1 = 106 + (_oi * 31);
+    for (var _oi = 0; _oi < 7; _oi++) {
+        var _oy1 = 95 + (_oi * 29);
         var _is_sel_o = (_oi == option_sel);
         if (_is_sel_o) {
             draw_set_color(c_white);
-            draw_rectangle(vx + 26, _oy1, vx + 454, _oy1 + 29, false);
+            draw_rectangle(vx + 26, _oy1, vx + 454, _oy1 + 27, false);
         }
-        ui_draw_text_shadow_2x(vx + 40, _oy1 + 3, _opt_labels[_oi], _opt_ink, _opt_sh);
+        ui_draw_text_shadow_2x(vx + 40, _oy1 + 2, _opt_labels[_oi], _opt_ink, _opt_sh);
         if (_opt_vals[_oi] != "") {
-            ui_draw_text_shadow_2x(vx + 268, _oy1 + 3, _opt_vals[_oi], _opt_red, _opt_red_sh);
+            ui_draw_text_shadow_2x(vx + 268, _oy1 + 2, _opt_vals[_oi], _opt_red, _opt_red_sh);
         }
     }
 

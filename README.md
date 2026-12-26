@@ -10,7 +10,7 @@ Pokemon Reverse Tower Defense is an independent fan-made project that reimagines
 
 Instead of placing static towers, your team of Pokemon marches in formation along authentic FireRed routes, attacking wild Pokemon and defending trainers positioned along the way. Wild Pokemon can be weakened and captured directly on the map, while route trainers and Gym Leaders block your path until defeated.
 
-Development is being carried out in stages, progressing city by city through Kanto. Version 0.3 covers the journey from Pallet Town all the way through Vermilion City (S.S. Anne and Lt. Surge), Diglett's Cave, Route 11, Route 9, Power Plant (Zapdos), Rock Tunnel (with Flash darkness), and Lavender Town (71 playable areas).
+Development is being carried out in stages, progressing city by city through Kanto. Version 0.4 covers the journey from Pallet Town all the way through Lavender Town (Pokemon Tower), Celadon City (Erika, Game Corner, and Rocket Hideout), Routes 12-18 (Cycling Road and Snorlax), Fuchsia City (Koga), and the Safari Zone (123 playable areas, 5 Gym Badges).
 
 ## Legal Disclaimer
 
@@ -119,6 +119,25 @@ You can also play the game directly in your browser on itch.io.
 - **Level and HP-Based Capture System:** Capture rate now scales dynamically by Pokemon level, remaining HP percentage, Poke Ball tier, status effects, and Boss difficulty, with a **2x catch rate bonus for Shiny Pokemon**.
 - **Combat and Economy Rebalance:** Speed-based attack cooldowns, lead 100% / party 50% (65% with Exp. Share) XP split, official FireRed trainer healing items (`Potion`, `Super Potion`, `Full Heal`), status conditions (`PSN`, `PAR`, `FRZ`, `SLP`, `BRN`) with cure items, 50% reward defeat money penalty, and `STRUGGLE` stalemate protection.
 - **Authentic FireRed Item Icons and Visual Fixes:** Imported official FireRed icons for all 21 Bag/Mart items, unified Vermilion Gym layout and background, polished S.S. Anne decks and corridors, and paginated long NPC dialogs with accept/decline prompts on item gifts.
+
+## Update - Version 0.4
+
+### New Routes, Cities, Gyms, Dungeons, and Safari Zone (123 Playable Areas)
+
+- **Pokemon Tower (2F to 7F):** Multi-floor Lavender Town tower with unidentifiable Ghost encounters (until obtaining the Silph Scope), Rival Blue battle, Channelers, 5F Purified Zone full heal, Ghost Marowak on 6F, and Mr. Fuji on 7F awarding the **Poke Flute**.
+- **Routes 7 and 8, Underground Path (7-8), and Celadon City:** New routes with cleared shortcuts, Celadon Pokemon Center, Department Store Poke Mart (Evolution Stones, Hyper Potion, Full Heal, and Held Items), Tea Lady NPC, Eevee Gift NPC, and **Celadon Gym** against **Erika** awarding the **Rainbow Badge** and **TM19 Giga Drain**.
+- **Celadon Game Corner and Rocket Hideout (B1F to B4F):** Playable FireRed **Slot Machine** (1-3 coin bets and multiple payout lines), **Prize Exchange** (Abra, Clefairy, Dratini, Scyther, Pinsir, Porygon, TMs `Ice Beam`, `Thunderbolt`, `Flamethrower`, `Shadow Ball`, `Iron Tail`, Moon Stone, and Leftovers), and multi-floor **Rocket Hideout** maze featuring the **Lift Key** and **Giovanni** awarding the **Silph Scope**.
+- **Route 16, Cycling Road (Routes 17 and 18), and Routes 12-15:** Second **Sleeping Snorlax (Lv.30)** blocking Route 16, Fly House awarding **HM02 Fly**, **Super Rod** Fishing Guru on Route 12, **Prof. Oak's Aide** awarding **Exp. Share** on Route 15 (50+ caught Pokedex species), Bikers and coastal trainers, and expanded ocean fishing spawns.
+- **Fuchsia City and Fuchsia Gym:** Pokemon Center, city-specific Poke Mart (Ultra Ball, Hyper Potion, Full Heal), Fishing Guru gifting the **Good Rod**, Safari Warden exchanging **Gold Teeth** for **HM04 Strength**, and **Fuchsia Gym** against **Koga** awarding the **Soul Badge** and **TM06 Toxic**.
+- **Safari Zone (6 Areas - Center, East, North, and Secret House):** Unique no-combat exploration mode where **Red walks directly across the map** with **30 Safari Balls** (no entry fee); wild Safari Pokemon do not attack and flee after a random timer; manual clickable **Gold Teeth** Poke Ball on the sand in the final area; **Secret House** awarding **HM03 Surf**; Menu, Bag, and sidebar reordering locked while inside (`ESC` exits cleanly back to Fuchsia City).
+
+### New Systems, Pokedex Coverage, and Polish
+
+- **Interactive Kanto Fly Map (`HM02 Fly`):** Use `HM02 Fly` from the Bag in any Pokemon Center to open the official Kanto map and fast-travel to any discovered city.
+- **Tiered Fishing Rods (`Old Rod`, `Good Rod`, `Super Rod`):** Water spawns automatically scale to the strongest rod in your Bag, unlocking rare species including Dratini and Dragonair in the Safari Zone.
+- **FireRed + LeafGreen Complete Spawns (Zero Version Exclusives):** Added LeafGreen exclusives (`Sandshrew`, `Bellsprout`, `Vulpix`, `Slowpoke`, `Staryu`, `Pinsir`) across Kanto routes, ponds, Celadon Casino, and Safari Zone (`134 reachable species`).
+- **Startup Language Selector (English Default) and Battle Indicators Option:** Added an upfront language selection screen before the tutorial (defaulting to English) and a persisted `INDICATORS` (`ON / OFF`) toggle in `OPTION` to enable or hide floating damage, heal, and capture popups.
+- **UI and Visual Polish:** Added dark high-contrast backgrounds behind floating battle texts, removed visual clutter circles around Pokemon and Poke Balls, fixed Bag `CANCEL` alignment when scrolling large inventories, fixed Pokemon Tower floor directions and Biker sprites, and polished Slot Machine indicators and coastal tile borders.
 
 ## How Can I Support the Project?
 

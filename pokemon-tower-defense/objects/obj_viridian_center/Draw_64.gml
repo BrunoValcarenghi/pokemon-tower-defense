@@ -25,7 +25,7 @@ for (var _ni = 0; _ni < array_length(npcs); _ni++) {
     // Floating indicator above NPCs in TALK mode
     if (ui_mode == "TALK") {
         var _bob = sin((anim_time * 0.14) + _ni) * 3;
-        var _has_gift = (_np.kind == "gift_item" && !game_is_item_collected(_np.flag));
+        var _has_gift = ((_np.kind == "gift_item" || _np.kind == "gift_key_item" || _np.kind == "gift_pokemon" || _np.kind == "choose_hitmon" || _np.kind == "move_tutor" || _np.kind == "single_tutor") && !game_is_item_collected(_np.flag));
         ui_use_gba_font_2x();
         draw_set_halign(fa_center);
         if (_is_talk_sel) {
@@ -469,6 +469,14 @@ if (ui_mode == "HUB") {
             ui_draw_text_shadow_2x(vx + 196, _my, ui_tr("VOLTAR", "CANCEL"), _mink, _msh);
         }
     }
+    if (_moff > 0) {
+        draw_set_color(make_color_rgb(224, 56, 48));
+        draw_triangle(vx + 314, 37, vx + 324, 37, vx + 319, 31, false);
+    }
+    if (_moff + _mvis < _mtot) {
+        draw_set_color(make_color_rgb(224, 56, 48));
+        draw_triangle(vx + 314, 236, vx + 324, 236, vx + 319, 242, false);
+    }
 
     // Bottom Blue Description Bar with Item Icon & Owned Qty
     draw_set_color(make_color_rgb(24, 96, 164));
@@ -488,7 +496,9 @@ if (ui_mode == "HUB") {
         var _cur_sold = is_mart_item_sold_out(_cur.id);
         var _sub_line = _cur_sold
             ? ui_tr("Já comprado (limite: 1x).", "Already bought (limit: 1x).")
-            : (ui_tr("Na Bag: ", "In Bag: ") + string(_owned));
+            : (is_celadon
+                ? (ui_tr("Na Bag: ", "In Bag: ") + string(_owned) + ui_tr(" (Shopping: sem limite!)", " (Dept. Store: unlimited!)"))
+                : (ui_tr("Na Bag: ", "In Bag: ") + string(_owned)));
         var _mtxt = (status_timer > 0)
             ? status_msg
             : (ui_tr(_cur.desc_pt, _cur.desc_en) + "\n" + _sub_line);
@@ -513,6 +523,26 @@ if (ui_mode == "GIFT_CONFIRM") {
             ui_draw_text_shadow_2x(vx + 318, _gy, ">", make_color_rgb(224, 56, 48));
         }
         ui_draw_text_shadow_2x(vx + 336, _gy, _gf_lbls[_gi], make_color_rgb(56, 60, 72));
+    }
+} else if (ui_mode == "HITMON_CHOICE") {
+    ui_draw_panel(vx + 206, 116, vx + 474, 242);
+    ui_use_gba_font_2x();
+    var _hm_lbls = ["HITMONLEE Lv25", "HITMONCHAN Lv25", ui_tr("CANCELAR", "CANCEL")];
+    var _hm_ids = [106, 107, -1];
+    for (var _hi = 0; _hi < 3; _hi++) {
+        var _hy = 128 + (_hi * 34);
+        if (_hi == hitmon_sel) {
+            ui_draw_text_shadow_2x(vx + 216, _hy + 2, ">", make_color_rgb(224, 56, 48));
+        }
+        if (_hm_ids[_hi] > 0) {
+            var _hico = game_get_map_icon_sprite(_hm_ids[_hi]);
+            if (sprite_exists(_hico)) {
+                draw_sprite(_hico, 0, vx + 244, _hy + 12);
+            }
+            ui_draw_text_shadow_2x(vx + 264, _hy + 2, _hm_lbls[_hi], make_color_rgb(56, 60, 72));
+        } else {
+            ui_draw_text_shadow_2x(vx + 236, _hy + 2, _hm_lbls[_hi], make_color_rgb(96, 100, 114));
+        }
     }
 } else if (ui_mode == "BUY_MAGIKARP") {
     ui_draw_panel(vx + 286, 156, vx + 474, 240);

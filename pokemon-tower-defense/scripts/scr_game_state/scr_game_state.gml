@@ -98,6 +98,96 @@ function game_can_learn_tm(_poke_id, _tm_id) {
                 return false;
         }
     }
+    if (_tm_id == "tm_grass") {
+        // Official FireRed TM19 Giga Drain compatibility
+        switch (_poke_id) {
+            case 1: case 2: case 3: case 12: case 15:
+            case 41: case 42: case 43: case 44: case 45:
+            case 46: case 47: case 48: case 49: case 69: case 70: case 71:
+            case 72: case 73: case 92: case 93: case 94: case 102: case 103:
+            case 114: case 140: case 141: case 151:
+                return true;
+            default:
+                return false;
+        }
+    }
+    if (_tm_id == "tm_ice") {
+        // Official FireRed TM13 Ice Beam compatibility
+        switch (_poke_id) {
+            case 7: case 8: case 9: case 19: case 20: case 29: case 30: case 31:
+            case 32: case 33: case 34: case 35: case 36: case 39: case 40:
+            case 54: case 55: case 60: case 61: case 62: case 72: case 73:
+            case 79: case 80: case 86: case 87: case 90: case 91: case 98: case 99:
+            case 104: case 105: case 108: case 112: case 113: case 115: case 116: case 117:
+            case 118: case 119: case 120: case 121: case 124: case 128: case 130: case 131:
+            case 134: case 137: case 138: case 139: case 140: case 141: case 143: case 144:
+            case 147: case 148: case 149: case 150: case 151:
+                return true;
+            default:
+                return false;
+        }
+    }
+    if (_tm_id == "tm_tbolt") {
+        // Official FireRed TM24 Thunderbolt compatibility
+        switch (_poke_id) {
+            case 19: case 20: case 25: case 26: case 29: case 30: case 31:
+            case 32: case 33: case 34: case 35: case 36: case 39: case 40:
+            case 52: case 53: case 56: case 57: case 81: case 82: case 88: case 89:
+            case 92: case 93: case 94: case 100: case 101: case 109: case 110:
+            case 112: case 113: case 115: case 120: case 121: case 122: case 125:
+            case 128: case 130: case 131: case 135: case 137: case 143: case 145:
+            case 147: case 148: case 149: case 150: case 151:
+                return true;
+            default:
+                return false;
+        }
+    }
+    if (_tm_id == "tm_flame") {
+        // Official FireRed TM35 Flamethrower compatibility
+        switch (_poke_id) {
+            case 4: case 5: case 6: case 31: case 34: case 35: case 36:
+            case 37: case 38: case 39: case 40: case 58: case 59: case 66: case 67: case 68:
+            case 74: case 75: case 76: case 77: case 78: case 79: case 80: case 88: case 89:
+            case 104: case 105: case 108: case 109: case 110: case 111: case 112: case 113:
+            case 115: case 126: case 128: case 130: case 136: case 142: case 143: case 146:
+            case 147: case 148: case 149: case 150: case 151:
+                return true;
+            default:
+                return false;
+        }
+    }
+    if (_tm_id == "tm_ghost") {
+        // Official FireRed TM30 Shadow Ball compatibility
+        switch (_poke_id) {
+            case 12: case 19: case 20: case 31: case 34: case 35: case 36:
+            case 39: case 40: case 41: case 42: case 48: case 49: case 52: case 53:
+            case 63: case 64: case 65: case 79: case 80: case 88: case 89: case 92: case 93: case 94:
+            case 96: case 97: case 108: case 109: case 110: case 113: case 115: case 122: case 124:
+            case 133: case 134: case 135: case 136: case 137: case 143: case 150: case 151:
+                return true;
+            default:
+                return false;
+        }
+    }
+    if (_tm_id == "tm_steel") {
+        // Official FireRed TM23 Iron Tail compatibility
+        switch (_poke_id) {
+            case 4: case 5: case 6: case 7: case 8: case 9: case 19: case 20:
+            case 23: case 24: case 25: case 26: case 27: case 28: case 29: case 30: case 31:
+            case 32: case 33: case 34: case 35: case 36: case 37: case 38: case 52: case 53:
+            case 54: case 55: case 56: case 57: case 58: case 59: case 77: case 78:
+            case 79: case 80: case 83: case 95: case 104: case 105: case 108: case 111: case 112:
+            case 113: case 115: case 125: case 126: case 128: case 131: case 133: case 134:
+            case 135: case 136: case 137: case 142: case 147: case 148: case 149: case 150: case 151:
+                return true;
+            default:
+                return false;
+        }
+    }
+    if (_tm_id == "tm_poison") {
+        // Official FireRed TM06 Toxic compatibility (almost all Pokémon except Caterpie/Metapod/Weedle/Kakuna/Magikarp/Ditto)
+        return (_poke_id != 10 && _poke_id != 11 && _poke_id != 13 && _poke_id != 14 && _poke_id != 129 && _poke_id != 132);
+    }
     return false;
 }
 
@@ -147,11 +237,12 @@ function game_state_init() {
         trainer_name: "RED",
         trainer_id: 65192,
         play_frames: 0,
-        language: "PT",
+        language: "EN",
         sfx_volume: 100,
         bgm_volume: 100,
         level_cap_enabled: true,
         battle_style: "SHIFT",
+        show_battle_texts: true,
         badges: 0,
         current_city: "viridian_city",
         starter_id: -1,
@@ -161,6 +252,8 @@ function game_state_init() {
         pokedex_seen: {},
         pokedex_caught: {},
         money: 500,
+        coins: 50,
+        safari_balls: 30,
         bag: game_create_default_bag(),
         repel_active: false,
         battle_speed: 1,
@@ -264,6 +357,8 @@ function game_get_moves_for_pokemon(_poke_id, _level) {
         case 51:  return [{ name: "EARTHQUAKE",   type: "ground",   power: 100, pp: 10, max_pp: 10 }];
         case 52:  return [{ name: "PAY DAY",      type: "normal",   power: 45,  pp: 20, max_pp: 20 }];
         case 53:  return [{ name: "SLASH",        type: "normal",   power: 75,  pp: 20, max_pp: 20 }];
+        case 54:  return [{ name: "WATER PULSE",  type: "water",    power: 55,  pp: 20, max_pp: 20 }];
+        case 55:  return [{ name: "HYDRO PUMP",   type: "water",    power: 95,  pp: 10, max_pp: 10 }];
         case 56:  return [{ name: "KARATE CHOP",  type: "fighting", power: 50,  pp: 25, max_pp: 25 }];
         case 57:  return [{ name: "CROSS CHOP",   type: "fighting", power: 100, pp: 10, max_pp: 10 }];
         case 58:  return [{ name: "EMBER",        type: "fire",     power: 45,  pp: 25, max_pp: 25 }];
@@ -290,6 +385,8 @@ function game_get_moves_for_pokemon(_poke_id, _level) {
         case 81:  return [{ name: "THUNDERSHOCK", type: "electric", power: 45,  pp: 30, max_pp: 30 }];
         case 82:  return [{ name: "THUNDERBOLT",  type: "electric", power: 90,  pp: 15, max_pp: 15 }];
         case 83:  return [{ name: "FURY CUTTER",  type: "flying",   power: 60,  pp: 20, max_pp: 20 }];
+        case 84:  return [{ name: "PECK",         type: "flying",   power: 45,  pp: 30, max_pp: 30 }];
+        case 85:  return [{ name: "DRILL PECK",   type: "flying",   power: 85,  pp: 20, max_pp: 20 }];
         case 88:  return [{ name: "SLUDGE",       type: "poison",   power: 55,  pp: 20, max_pp: 20 }];
         case 89:  return [{ name: "SLUDGE BOMB",  type: "poison",   power: 85,  pp: 10, max_pp: 10 }];
         case 90:  return [{ name: "CLAMP",        type: "water",    power: 45,  pp: 20, max_pp: 20 }];
@@ -301,12 +398,21 @@ function game_get_moves_for_pokemon(_poke_id, _level) {
         case 96:  return [{ name: "CONFUSION",    type: "psychic",  power: 50,  pp: 25, max_pp: 25 }];
         case 97:  return [{ name: "PSYCHIC",      type: "psychic",  power: 90,  pp: 10, max_pp: 10 }];
         case 98:  return [{ name: "BUBBLE",       type: "water",    power: 45,  pp: 30, max_pp: 30 }];
+        case 99:  return [{ name: "CRABHAMMER",   type: "water",    power: 90,  pp: 10, max_pp: 10 }];
         case 100: return [{ name: "SPARK",        type: "electric", power: 55,  pp: 25, max_pp: 25 }];
         case 101: return [{ name: "THUNDERBOLT",  type: "electric", power: 90,  pp: 15, max_pp: 15 }];
+        case 102: return [{ name: "CONFUSION",    type: "psychic",  power: 55,  pp: 25, max_pp: 25 }];
+        case 103: return [{ name: "SOLAR BEAM",   type: "grass",    power: 115, pp: 10, max_pp: 10 }];
         case 104: return [{ name: "BONE CLUB",    type: "ground",   power: 65,  pp: 20, max_pp: 20 }];
         case 105: return [{ name: "BONEMERANG",   type: "ground",   power: 95,  pp: 10, max_pp: 10 }];
+        case 106: return [{ name: "HI JUMP KICK", type: "fighting", power: 85,  pp: 15, max_pp: 15 }];
+        case 107: return [{ name: "SKY UPPERCUT", type: "fighting", power: 85,  pp: 15, max_pp: 15 }];
         case 109: return [{ name: "SMOG",         type: "poison",   power: 45,  pp: 20, max_pp: 20 }];
         case 110: return [{ name: "SLUDGE BOMB",  type: "poison",   power: 85,  pp: 10, max_pp: 10 }];
+        case 111: return [{ name: "STOMP",        type: "ground",   power: 65,  pp: 20, max_pp: 20 }];
+        case 112: return [{ name: "EARTHQUAKE",   type: "ground",   power: 100, pp: 10, max_pp: 10 }];
+        case 113: return [{ name: "EGG BOMB",     type: "normal",   power: 85,  pp: 10, max_pp: 10 }];
+        case 114: return [{ name: "GIGA DRAIN",   type: "grass",    power: 75,  pp: 10, max_pp: 10 }];
         case 115: return [{ name: "MEGA PUNCH",   type: "normal",   power: 85,  pp: 20, max_pp: 20 }];
         case 116: return [{ name: "BUBBLEBEAM",   type: "water",    power: 55,  pp: 20, max_pp: 20 }];
         case 117: return [{ name: "HYDRO PUMP",   type: "water",    power: 95,  pp: 10, max_pp: 10 }];
@@ -315,11 +421,24 @@ function game_get_moves_for_pokemon(_poke_id, _level) {
         case 120: return [{ name: "WATER PULSE",  type: "water",    power: 60,  pp: 20, max_pp: 20 }];
         case 121: return [{ name: "SURF",         type: "water",    power: 85,  pp: 15, max_pp: 15 }];
         case 122: return [{ name: "PSYCHIC",      type: "psychic",  power: 85,  pp: 10, max_pp: 10 }];
+        case 123: return [{ name: "WING ATTACK",  type: "flying",   power: 75,  pp: 25, max_pp: 25 }];
         case 125: return [{ name: "THUNDERPUNCH", type: "electric", power: 80,  pp: 15, max_pp: 15 }];
+        case 126: return [{ name: "FIRE PUNCH",   type: "fire",     power: 80,  pp: 15, max_pp: 15 }];
+        case 127: return [{ name: "BRICK BREAK",  type: "fighting", power: 75,  pp: 15, max_pp: 15 }];
+        case 128: return [{ name: "TAKE DOWN",    type: "normal",   power: 90,  pp: 20, max_pp: 20 }];
         case 129: return [{ name: "SPLASH",       type: "normal",   power: 0,   pp: 40, max_pp: 40 }];
         case 130: return [{ name: "HYDRO PUMP",   type: "water",    power: 120, pp: 5,  max_pp: 5 }];
+        case 132: return [{ name: "TRANSFORM",    type: "normal",   power: 45,  pp: 20, max_pp: 20 }];
+        case 133: return [{ name: "QUICK ATTACK", type: "normal",   power: 45,  pp: 30, max_pp: 30 }];
+        case 134: return [{ name: "SURF",         type: "water",    power: 95,  pp: 15, max_pp: 15 }];
+        case 135: return [{ name: "THUNDERBOLT",  type: "electric", power: 95,  pp: 15, max_pp: 15 }];
+        case 136: return [{ name: "FLAMETHROWER", type: "fire",     power: 95,  pp: 15, max_pp: 15 }];
+        case 137: return [{ name: "TRI ATTACK",   type: "normal",   power: 80,  pp: 10, max_pp: 10 }];
         case 143: return [{ name: "BODY SLAM",    type: "normal",   power: 85,  pp: 15, max_pp: 15 }];
         case 145: return [{ name: "THUNDERBOLT",  type: "electric", power: 95,  pp: 15, max_pp: 15 }];
+        case 147: return [{ name: "TWISTER",      type: "dragon",   power: 50,  pp: 20, max_pp: 20 }];
+        case 148: return [{ name: "DRAGON RAGE",  type: "dragon",   power: 75,  pp: 15, max_pp: 15 }];
+        case 149: return [{ name: "OUTRAGE",      type: "dragon",   power: 115, pp: 10, max_pp: 10 }];
         default:
             var _entry = get_pokemon_data(_poke_id);
             var _tp = (!is_undefined(_entry) && array_length(_entry.types) > 0) ? _entry.types[0] : "normal";
@@ -688,8 +807,36 @@ function game_roll_route22_wild() {
     return { id: 21, level: irandom_range(3, 5) };
 }
 
+function game_get_best_rod() {
+    if (!variable_global_exists("game")) {
+        return 0;
+    }
+    var _best = 0;
+    var _list = global.game.bag.key_items;
+    for (var _i = 0; _i < array_length(_list); _i++) {
+        if (_list[_i].qty <= 0) { continue; }
+        var _id = _list[_i].id;
+        if (_id == "super_rod") { _best = max(_best, 3); }
+        else if (_id == "good_rod") { _best = max(_best, 2); }
+        else if (_id == "old_rod") { _best = max(_best, 1); }
+    }
+    return _best;
+}
+
 function game_roll_route22_water() {
-    // Official FireRed MAP_ROUTE22 Old Rod: Magikarp Lv.5
+    var _rod = game_get_best_rod();
+    var _r = irandom(99);
+    if (_rod >= 3) {
+        if (_r < 35) { return { id: 61, level: irandom_range(20, 28) }; } // Poliwhirl
+        if (_r < 60) { return { id: 54, level: irandom_range(20, 28) }; } // Psyduck (FR)
+        if (_r < 85) { return { id: 79, level: irandom_range(20, 28) }; } // Slowpoke (LG)
+        return { id: 130, level: irandom_range(22, 28) };                 // Gyarados
+    }
+    if (_rod == 2) {
+        if (_r < 50) { return { id: 60, level: irandom_range(10, 15) }; } // Poliwag
+        if (_r < 75) { return { id: 118, level: irandom_range(10, 15) }; }// Goldeen
+        return { id: 129, level: irandom_range(8, 12) };
+    }
     return { id: 129, level: 5 };
 }
 
@@ -781,6 +928,8 @@ function game_get_map_icon_sprite(_poke_id) {
         case 51:  return spr_poke_icon_051;
         case 52:  return spr_poke_icon_052;
         case 53:  return spr_poke_icon_053;
+        case 54:  return spr_poke_icon_054;
+        case 55:  return spr_poke_icon_055;
         case 56:  return spr_icon_fr_056;
         case 57:  return spr_icon_fr_057;
         case 58:  return spr_poke_icon_058;
@@ -807,20 +956,34 @@ function game_get_map_icon_sprite(_poke_id) {
         case 81:  return spr_poke_icon_081;
         case 82:  return spr_poke_icon_082;
         case 83:  return spr_poke_icon_083;
+        case 84:  return spr_poke_icon_084;
+        case 85:  return spr_poke_icon_085;
         case 88:  return spr_poke_icon_088;
         case 89:  return spr_poke_icon_089;
         case 90:  return spr_poke_icon_090;
         case 91:  return spr_poke_icon_091;
+        case 92:  return spr_poke_icon_092;
+        case 93:  return spr_poke_icon_093;
+        case 94:  return spr_poke_icon_094;
         case 95:  return spr_icon_fr_095;
         case 96:  return spr_poke_icon_096;
         case 97:  return spr_poke_icon_097;
         case 98:  return spr_poke_icon_098;
+        case 99:  return spr_poke_icon_099;
         case 100: return spr_poke_icon_100;
         case 101: return spr_poke_icon_101;
+        case 102: return spr_poke_icon_102;
+        case 103: return spr_poke_icon_103;
         case 104: return spr_poke_icon_104;
         case 105: return spr_poke_icon_105;
+        case 106: return spr_poke_icon_106;
+        case 107: return spr_poke_icon_107;
         case 109: return spr_poke_icon_109;
         case 110: return spr_poke_icon_110;
+        case 111: return spr_poke_icon_111;
+        case 112: return spr_poke_icon_112;
+        case 113: return spr_poke_icon_113;
+        case 114: return spr_poke_icon_114;
         case 115: return spr_poke_icon_115;
         case 116: return spr_poke_icon_116;
         case 117: return spr_poke_icon_117;
@@ -829,11 +992,24 @@ function game_get_map_icon_sprite(_poke_id) {
         case 120: return spr_poke_icon_120;
         case 121: return spr_poke_icon_121;
         case 122: return spr_poke_icon_122;
+        case 123: return spr_poke_icon_123;
         case 125: return spr_poke_icon_125;
+        case 126: return spr_poke_icon_126;
+        case 127: return spr_poke_icon_127;
+        case 128: return spr_poke_icon_128;
         case 129: return spr_icon_fr_129;
         case 130: return spr_icon_fr_130;
+        case 132: return spr_poke_icon_132;
+        case 133: return spr_poke_icon_133;
+        case 134: return spr_poke_icon_134;
+        case 135: return spr_poke_icon_135;
+        case 136: return spr_poke_icon_136;
+        case 137: return spr_poke_icon_137;
         case 143: return spr_poke_icon_143;
         case 145: return spr_poke_icon_145;
+        case 147: return spr_poke_icon_147;
+        case 148: return spr_poke_icon_148;
+        case 149: return spr_poke_icon_149;
     }
     return sprite_cache_get_pokemon(_poke_id, "icon");
 }
@@ -868,6 +1044,7 @@ function game_get_summary_front_sprite(_poke_id, _is_shiny) {
             case 25:  return spr_poke_shiny_025;
             case 26:  return spr_poke_shiny_026;
             case 27:  return spr_poke_shiny_027;
+            case 28:  return spr_poke_shiny_028;
             case 29:  return spr_poke_shiny_029;
             case 30:  return spr_poke_shiny_030;
             case 31:  return spr_poke_shiny_031;
@@ -876,11 +1053,15 @@ function game_get_summary_front_sprite(_poke_id, _is_shiny) {
             case 34:  return spr_poke_shiny_034;
             case 35:  return spr_poke_shiny_035;
             case 36:  return spr_poke_shiny_036;
+            case 37:  return spr_poke_shiny_037;
+            case 38:  return spr_poke_shiny_038;
             case 39:  return spr_poke_shiny_039;
             case 40:  return spr_poke_shiny_040;
             case 41:  return spr_poke_shiny_041;
             case 42:  return spr_poke_shiny_042;
             case 43:  return spr_poke_shiny_043;
+            case 44:  return spr_poke_shiny_044;
+            case 45:  return spr_poke_shiny_045;
             case 46:  return spr_poke_shiny_046;
             case 47:  return spr_poke_shiny_047;
             case 48:  return spr_poke_shiny_048;
@@ -888,46 +1069,83 @@ function game_get_summary_front_sprite(_poke_id, _is_shiny) {
             case 50:  return spr_poke_shiny_050;
             case 51:  return spr_poke_shiny_051;
             case 52:  return spr_poke_shiny_052;
+            case 53:  return spr_poke_shiny_053;
+            case 54:  return spr_poke_shiny_054;
+            case 55:  return spr_poke_shiny_055;
             case 56:  return spr_poke_shiny_056;
             case 57:  return spr_poke_shiny_057;
             case 58:  return spr_poke_shiny_058;
+            case 59:  return spr_poke_shiny_059;
             case 60:  return spr_poke_shiny_060;
             case 61:  return spr_poke_shiny_061;
             case 63:  return spr_poke_shiny_063;
             case 64:  return spr_poke_shiny_064;
             case 66:  return spr_poke_shiny_066;
             case 69:  return spr_poke_shiny_069;
+            case 70:  return spr_poke_shiny_070;
+            case 71:  return spr_poke_shiny_071;
             case 72:  return spr_poke_shiny_072;
+            case 73:  return spr_poke_shiny_073;
             case 74:  return spr_poke_shiny_074;
             case 79:  return spr_poke_shiny_079;
+            case 80:  return spr_poke_shiny_080;
             case 81:  return spr_poke_shiny_081;
             case 82:  return spr_poke_shiny_082;
             case 83:  return spr_poke_shiny_083;
+            case 84:  return spr_poke_shiny_084;
+            case 85:  return spr_poke_shiny_085;
             case 88:  return spr_poke_shiny_088;
             case 89:  return spr_poke_shiny_089;
             case 90:  return spr_poke_shiny_090;
+            case 91:  return spr_poke_shiny_091;
+            case 92:  return spr_poke_shiny_092;
+            case 93:  return spr_poke_shiny_093;
+            case 94:  return spr_poke_shiny_094;
             case 95:  return spr_poke_shiny_095;
             case 96:  return spr_poke_shiny_096;
             case 97:  return spr_poke_shiny_097;
             case 98:  return spr_poke_shiny_098;
+            case 99:  return spr_poke_shiny_099;
             case 100: return spr_poke_shiny_100;
             case 101: return spr_poke_shiny_101;
+            case 102: return spr_poke_shiny_102;
+            case 103: return spr_poke_shiny_103;
             case 104: return spr_poke_shiny_104;
             case 105: return spr_poke_shiny_105;
+            case 106: return spr_poke_shiny_106;
+            case 107: return spr_poke_shiny_107;
             case 109: return spr_poke_shiny_109;
             case 110: return spr_poke_shiny_110;
+            case 111: return spr_poke_shiny_111;
+            case 112: return spr_poke_shiny_112;
+            case 113: return spr_poke_shiny_113;
+            case 114: return spr_poke_shiny_114;
             case 115: return spr_poke_shiny_115;
             case 116: return spr_poke_shiny_116;
+            case 117: return spr_poke_shiny_117;
             case 118: return spr_poke_shiny_118;
             case 119: return spr_poke_shiny_119;
             case 120: return spr_poke_shiny_120;
             case 121: return spr_poke_shiny_121;
             case 122: return spr_poke_shiny_122;
+            case 123: return spr_poke_shiny_123;
             case 125: return spr_poke_shiny_125;
+            case 126: return spr_poke_shiny_126;
+            case 127: return spr_poke_shiny_127;
+            case 128: return spr_poke_shiny_128;
             case 129: return spr_poke_shiny_129;
             case 130: return spr_poke_shiny_130;
+            case 132: return spr_poke_shiny_132;
+            case 133: return spr_poke_shiny_133;
+            case 134: return spr_poke_shiny_134;
+            case 135: return spr_poke_shiny_135;
+            case 136: return spr_poke_shiny_136;
+            case 137: return spr_poke_shiny_137;
             case 143: return spr_poke_shiny_143;
             case 145: return spr_poke_shiny_145;
+            case 147: return spr_poke_shiny_147;
+            case 148: return spr_poke_shiny_148;
+            case 149: return spr_poke_shiny_149;
         }
     }
     switch (_poke_id) {
@@ -984,6 +1202,8 @@ function game_get_summary_front_sprite(_poke_id, _is_shiny) {
         case 51:  return spr_poke_front_051;
         case 52:  return spr_poke_front_052;
         case 53:  return spr_poke_front_053;
+        case 54:  return spr_poke_front_054;
+        case 55:  return spr_poke_front_055;
         case 56:  return spr_poke_fr_056;
         case 57:  return spr_poke_fr_057;
         case 58:  return spr_poke_front_058;
@@ -1010,20 +1230,34 @@ function game_get_summary_front_sprite(_poke_id, _is_shiny) {
         case 81:  return spr_poke_front_081;
         case 82:  return spr_poke_front_082;
         case 83:  return spr_poke_front_083;
+        case 84:  return spr_poke_front_084;
+        case 85:  return spr_poke_front_085;
         case 88:  return spr_poke_front_088;
         case 89:  return spr_poke_front_089;
         case 90:  return spr_poke_front_090;
         case 91:  return spr_poke_front_091;
+        case 92:  return spr_poke_front_092;
+        case 93:  return spr_poke_front_093;
+        case 94:  return spr_poke_front_094;
         case 95:  return spr_poke_fr_095;
         case 96:  return spr_poke_front_096;
         case 97:  return spr_poke_front_097;
         case 98:  return spr_poke_front_098;
+        case 99:  return spr_poke_front_099;
         case 100: return spr_poke_front_100;
         case 101: return spr_poke_front_101;
+        case 102: return spr_poke_front_102;
+        case 103: return spr_poke_front_103;
         case 104: return spr_poke_front_104;
         case 105: return spr_poke_front_105;
+        case 106: return spr_poke_front_106;
+        case 107: return spr_poke_front_107;
         case 109: return spr_poke_front_109;
         case 110: return spr_poke_front_110;
+        case 111: return spr_poke_front_111;
+        case 112: return spr_poke_front_112;
+        case 113: return spr_poke_front_113;
+        case 114: return spr_poke_front_114;
         case 115: return spr_poke_front_115;
         case 116: return spr_poke_front_116;
         case 117: return spr_poke_front_117;
@@ -1032,11 +1266,24 @@ function game_get_summary_front_sprite(_poke_id, _is_shiny) {
         case 120: return spr_poke_front_120;
         case 121: return spr_poke_front_121;
         case 122: return spr_poke_front_122;
+        case 123: return spr_poke_front_123;
         case 125: return spr_poke_front_125;
+        case 126: return spr_poke_front_126;
+        case 127: return spr_poke_front_127;
+        case 128: return spr_poke_front_128;
         case 129: return spr_poke_fr_129;
         case 130: return spr_poke_fr_130;
+        case 132: return spr_poke_front_132;
+        case 133: return spr_poke_front_133;
+        case 134: return spr_poke_front_134;
+        case 135: return spr_poke_front_135;
+        case 136: return spr_poke_front_136;
+        case 137: return spr_poke_front_137;
         case 143: return spr_poke_front_143;
         case 145: return spr_poke_front_145;
+        case 147: return spr_poke_front_147;
+        case 148: return spr_poke_front_148;
+        case 149: return spr_poke_front_149;
     }
     return sprite_cache_get_pokemon(_poke_id, "front");
 }
@@ -1071,6 +1318,18 @@ function game_calc_catch_chance(_level, _hp, _max_hp, _ball_rate, _is_boss, _sta
     return clamp(_base * _ball_rate * _st_mult * _sh_mult, 0.03, _max_cap);
 }
 
+function game_calc_safari_catch_chance(_poke_id, _level, _is_shiny) {
+    // Dedicated Safari Ball full-HP capture curve (balanced for no-combat Safari Zone, 2x for Shinies!)
+    var _base = 0.60;
+    if (_poke_id == 113 || _poke_id == 115 || _poke_id == 123 || _poke_id == 127 || _poke_id == 128 || _poke_id == 147 || _poke_id == 148) {
+        _base = 0.34;
+    } else if (_poke_id == 30 || _poke_id == 33 || _poke_id == 47 || _poke_id == 49 || _poke_id == 111 || _poke_id == 119 || _poke_id == 54 || _poke_id == 79) {
+        _base = 0.48;
+    }
+    var _sh_mult = (!is_undefined(_is_shiny) && _is_shiny) ? 2.0 : 1.0;
+    return clamp(_base * _sh_mult, 0.15, 0.98);
+}
+
 function game_prioritize_pokeball(_index) {
     var _balls = global.game.bag.pokeballs;
     if (_index <= 0 || _index >= array_length(_balls)) {
@@ -1096,6 +1355,9 @@ function game_add_bag_item(_pocket, _item_id, _qty) {
             return true;
         } else if (_item_id == "super_potion") {
             array_push(_list, { id: "super_potion", name: "SUPER POTION", qty: _qty, heal: 50, revive: false, is_repel: false, desc: "Restaura 50 HP.", desc_en: "Restores 50 HP." });
+            return true;
+        } else if (_item_id == "hyper_potion") {
+            array_push(_list, { id: "hyper_potion", name: "HYPER POTION", qty: _qty, heal: 200, revive: false, is_repel: false, desc: "Restaura 200 HP.", desc_en: "Restores 200 HP." });
             return true;
         } else if (_item_id == "revive") {
             array_push(_list, { id: "revive", name: "REVIVE", qty: _qty, heal: 0, revive: true, is_repel: false, desc: "Revive com 50% HP.", desc_en: "Revives with 50% HP." });
@@ -1126,6 +1388,9 @@ function game_add_bag_item(_pocket, _item_id, _qty) {
             return true;
         } else if (_item_id == "burn_heal") {
             array_push(_list, { id: "burn_heal", name: "BURN HEAL", qty: _qty, heal: 0, revive: false, is_repel: false, cure_status: "BRN", desc: "Cura queimadura (BRN).", desc_en: "Cures burn (BRN)." });
+            return true;
+        } else if (_item_id == "full_heal") {
+            array_push(_list, { id: "full_heal", name: "FULL HEAL", qty: _qty, heal: 0, revive: false, is_repel: false, cure_status: "ALL", desc: "Cura qualquer status.", desc_en: "Cures all status conditions." });
             return true;
         } else if (_item_id == "oran_berry") {
             array_push(_list, { id: "oran_berry", name: "ORAN BERRY", qty: _qty, heal: 0, revive: false, is_repel: false, is_held: true, desc: "Segurável: cura 30% HP 1x/rota.", desc_en: "Held: auto-heals 30% HP 1x/route." });
@@ -1203,10 +1468,11 @@ function game_roll_route24_wild() {
 }
 
 function game_roll_route5_wild() {
-    // Official FireRed MAP_ROUTE5: Oddish 40%, Pidgey 40%, Meowth 20% (Lv.13-16)
+    // FireRed + LeafGreen MAP_ROUTE5: Pidgey 35%, Oddish 25%, Bellsprout 20%, Meowth 20% (Lv.13-16)
     var _r = irandom(99);
-    if (_r < 40) { return { id: 43, level: irandom_range(13, 16) }; }
-    if (_r < 80) { return { id: 16, level: irandom_range(13, 16) }; }
+    if (_r < 35) { return { id: 16, level: irandom_range(13, 16) }; }
+    if (_r < 60) { return { id: 43, level: irandom_range(13, 16) }; }
+    if (_r < 80) { return { id: 69, level: irandom_range(13, 16) }; }
     return { id: 52, level: irandom_range(10, 16) };
 }
 
@@ -1217,27 +1483,30 @@ function game_roll_diglett_wild() {
 }
 
 function game_roll_route11_wild() {
-    // Official FireRed MAP_ROUTE11: Ekans 40% (Lv.12-15), Spearow 35% (Lv.13-17), Drowzee 25% (Lv.11-15)
+    // FireRed + LeafGreen MAP_ROUTE11: Ekans 25%, Sandshrew 15%, Spearow 35%, Drowzee 25% (Lv.11-17)
     var _r = irandom(99);
-    if (_r < 40) { return { id: 23, level: irandom_range(12, 15) }; }
+    if (_r < 25) { return { id: 23, level: irandom_range(12, 15) }; }
+    if (_r < 40) { return { id: 27, level: irandom_range(12, 15) }; }
     if (_r < 75) { return { id: 21, level: irandom_range(13, 17) }; }
     return { id: 96, level: irandom_range(11, 15) };
 }
 
 function game_roll_route9_wild() {
-    // Official FireRed MAP_ROUTE9: Rattata 40% (Lv.14-17), Spearow 35% (Lv.13-17), Ekans 25% (Lv.11-17)
+    // FireRed + LeafGreen MAP_ROUTE9: Rattata 35%, Spearow 35%, Ekans 18%, Sandshrew 12% (Lv.11-17)
     var _r = irandom(99);
-    if (_r < 40) { return { id: 19, level: irandom_range(14, 17) }; }
-    if (_r < 75) { return { id: 21, level: irandom_range(13, 17) }; }
-    return { id: 23, level: irandom_range(11, 17) };
+    if (_r < 35) { return { id: 19, level: irandom_range(14, 17) }; }
+    if (_r < 70) { return { id: 21, level: irandom_range(13, 17) }; }
+    if (_r < 88) { return { id: 23, level: irandom_range(11, 17) }; }
+    return { id: 27, level: irandom_range(11, 17) };
 }
 
 function game_roll_route10_wild() {
-    // Official FireRed MAP_ROUTE10: Voltorb 40% (Lv.14-17), Spearow 35% (Lv.13-17), Ekans 25% (Lv.11-17)
+    // FireRed + LeafGreen MAP_ROUTE10: Voltorb 38%, Spearow 32%, Ekans 18%, Sandshrew 12% (Lv.11-17)
     var _r = irandom(99);
-    if (_r < 40) { return { id: 100, level: irandom_range(14, 17) }; }
-    if (_r < 75) { return { id: 21, level: irandom_range(13, 17) }; }
-    return { id: 23, level: irandom_range(11, 17) };
+    if (_r < 38) { return { id: 100, level: irandom_range(14, 17) }; }
+    if (_r < 70) { return { id: 21,  level: irandom_range(13, 17) }; }
+    if (_r < 88) { return { id: 23,  level: irandom_range(11, 17) }; }
+    return { id: 27, level: irandom_range(11, 17) };
 }
 
 function game_roll_power_plant_wild() {
@@ -1259,6 +1528,174 @@ function game_roll_rock_tunnel_wild() {
     return { id: 56, level: irandom_range(16, 17) };
 }
 
+function game_roll_tower_wild() {
+    // Official FireRed MAP_POKEMON_TOWER_3F..6F: Gastly 85% (Lv.13-19), Cubone 10% (Lv.15-19), Haunter 5% (Lv.20-25)
+    var _r = irandom(99);
+    if (_r < 85) { return { id: 92, level: irandom_range(13, 19) }; }
+    if (_r < 95) { return { id: 104, level: irandom_range(15, 19) }; }
+    return { id: 93, level: irandom_range(20, 25) };
+}
+
+function game_roll_route8_wild() {
+    // FireRed + LeafGreen MAP_ROUTE8: Meowth 28%, Pidgey 22%, Growlithe 15%, Vulpix 13%, Ekans 12%, Sandshrew 10%
+    var _r = irandom(99);
+    if (_r < 28) { return { id: 52, level: irandom_range(18, 20) }; }
+    if (_r < 50) { return { id: 16, level: irandom_range(18, 20) }; }
+    if (_r < 65) { return { id: 58, level: irandom_range(15, 18) }; }
+    if (_r < 78) { return { id: 37, level: irandom_range(15, 18) }; }
+    if (_r < 90) { return { id: 23, level: irandom_range(17, 19) }; }
+    return { id: 27, level: irandom_range(17, 19) };
+}
+
+function game_roll_route7_wild() {
+    // FireRed + LeafGreen MAP_ROUTE7: Pidgey 25%, Meowth 25%, Oddish 15%, Bellsprout 13%, Growlithe 12%, Vulpix 10%
+    var _r = irandom(99);
+    if (_r < 25) { return { id: 16, level: irandom_range(19, 22) }; }
+    if (_r < 50) { return { id: 52, level: irandom_range(17, 20) }; }
+    if (_r < 65) { return { id: 43, level: irandom_range(19, 22) }; }
+    if (_r < 78) { return { id: 69, level: irandom_range(19, 22) }; }
+    if (_r < 90) { return { id: 58, level: irandom_range(18, 20) }; }
+    return { id: 37, level: irandom_range(18, 20) };
+}
+
+function game_roll_route16_wild() {
+    // Official FireRed MAP_ROUTE16: Rattata 30%, Spearow 30%, Doduo 30%, Raticate 10% (Lv.18-25)
+    var _r = irandom(99);
+    if (_r < 30) { return { id: 19, level: irandom_range(18, 22) }; }
+    if (_r < 60) { return { id: 21, level: irandom_range(20, 22) }; }
+    if (_r < 90) { return { id: 84, level: irandom_range(18, 22) }; }
+    return { id: 20, level: irandom_range(23, 25) };
+}
+
+function game_roll_route12_wild() {
+    // Official FireRed MAP_ROUTE12 & ROUTE13: Oddish 30%, Venonat 25%, Pidgey 20%, Bellsprout 10%, Gloom 10%, Weepinbell 5% (Lv.22-30)
+    var _r = irandom(99);
+    if (_r < 30) { return { id: 43, level: irandom_range(22, 26) }; }
+    if (_r < 55) { return { id: 48, level: irandom_range(24, 26) }; }
+    if (_r < 75) { return { id: 16, level: irandom_range(23, 27) }; }
+    if (_r < 85) { return { id: 69, level: irandom_range(22, 26) }; }
+    if (_r < 95) { return { id: 44, level: irandom_range(28, 30) }; }
+    return { id: 70, level: irandom_range(28, 30) };
+}
+
+function game_roll_route15_wild() {
+    // FireRed + LeafGreen MAP_ROUTE14 & ROUTE15: Oddish 18%, Bellsprout 14%, Venonat 23%, Pidgeotto 15%, Gloom 10%, Weepinbell 8%, Ditto 12%
+    var _r = irandom(99);
+    if (_r < 18) { return { id: 43,  level: irandom_range(24, 26) }; }
+    if (_r < 32) { return { id: 69,  level: irandom_range(24, 26) }; }
+    if (_r < 55) { return { id: 48,  level: irandom_range(24, 26) }; }
+    if (_r < 70) { return { id: 17,  level: irandom_range(26, 29) }; }
+    if (_r < 80) { return { id: 44,  level: irandom_range(28, 30) }; }
+    if (_r < 88) { return { id: 70,  level: irandom_range(28, 30) }; }
+    return { id: 132, level: irandom_range(23, 25) };
+}
+
+function game_roll_route17_wild() {
+    // Official FireRed MAP_ROUTE17 & ROUTE18: Doduo 35%, Raticate 30%, Spearow 20%, Fearow 15% (Lv.20-29)
+    var _r = irandom(99);
+    if (_r < 35) { return { id: 84, level: irandom_range(24, 28) }; }
+    if (_r < 65) { return { id: 20, level: irandom_range(25, 29) }; }
+    if (_r < 85) { return { id: 21, level: irandom_range(20, 24) }; }
+    return { id: 22, level: irandom_range(25, 29) };
+}
+
+function game_roll_safari_center_wild() {
+    // FireRed + LeafGreen Safari Zone Center (no exclusives!): Nidoran F/M, Nidorina/o, Exeggcute, Paras/ect, Venonat, Chansey
+    var _r = irandom(99);
+    if (_r < 14) { return { id: 29,  level: irandom_range(22, 24) }; } // Nidoran-F
+    if (_r < 28) { return { id: 32,  level: irandom_range(22, 24) }; } // Nidoran-M
+    if (_r < 36) { return { id: 30,  level: irandom_range(29, 31) }; } // Nidorina
+    if (_r < 44) { return { id: 33,  level: irandom_range(29, 31) }; } // Nidorino
+    if (_r < 64) { return { id: 102, level: irandom_range(24, 26) }; } // Exeggcute
+    if (_r < 76) { return { id: 46,  level: irandom_range(22, 24) }; } // Paras
+    if (_r < 82) { return { id: 47,  level: irandom_range(25, 27) }; } // Parasect
+    if (_r < 92) { return { id: 48,  level: irandom_range(22, 24) }; } // Venonat
+    return { id: 113, level: irandom_range(23, 25) };                  // Chansey
+}
+
+function game_roll_safari_east_wild() {
+    // FireRed + LeafGreen Safari Zone East (includes BOTH Scyther & Pinsir + Kangaskhan + Doduo!)
+    var _r = irandom(99);
+    if (_r < 10) { return { id: 29,  level: irandom_range(23, 25) }; } // Nidoran-F
+    if (_r < 20) { return { id: 32,  level: irandom_range(23, 25) }; } // Nidoran-M
+    if (_r < 27) { return { id: 30,  level: irandom_range(30, 33) }; } // Nidorina
+    if (_r < 34) { return { id: 33,  level: irandom_range(30, 33) }; } // Nidorino
+    if (_r < 48) { return { id: 84,  level: irandom_range(25, 27) }; } // Doduo
+    if (_r < 64) { return { id: 102, level: irandom_range(24, 26) }; } // Exeggcute
+    if (_r < 72) { return { id: 46,  level: irandom_range(22, 24) }; } // Paras
+    if (_r < 78) { return { id: 47,  level: irandom_range(25, 27) }; } // Parasect
+    if (_r < 86) { return { id: 115, level: irandom_range(25, 28) }; } // Kangaskhan
+    if (_r < 93) { return { id: 123, level: irandom_range(23, 26) }; } // Scyther (FR)
+    return { id: 127, level: irandom_range(23, 26) };                  // Pinsir (LG)
+}
+
+function game_roll_safari_north_wild() {
+    // FireRed + LeafGreen Safari Zone North/West (Rhyhorn, Tauros, Venomoth, Chansey, Scyther, Pinsir!)
+    var _r = irandom(99);
+    if (_r < 10) { return { id: 30,  level: irandom_range(28, 31) }; } // Nidorina
+    if (_r < 20) { return { id: 33,  level: irandom_range(28, 31) }; } // Nidorino
+    if (_r < 34) { return { id: 102, level: irandom_range(25, 27) }; } // Exeggcute
+    if (_r < 50) { return { id: 111, level: irandom_range(25, 28) }; } // Rhyhorn
+    if (_r < 60) { return { id: 48,  level: irandom_range(23, 25) }; } // Venonat
+    if (_r < 68) { return { id: 49,  level: irandom_range(31, 33) }; } // Venomoth
+    if (_r < 74) { return { id: 47,  level: irandom_range(25, 27) }; } // Parasect
+    if (_r < 84) { return { id: 128, level: irandom_range(26, 28) }; } // Tauros
+    if (_r < 90) { return { id: 113, level: irandom_range(26, 28) }; } // Chansey
+    if (_r < 95) { return { id: 123, level: irandom_range(26, 28) }; } // Scyther (FR)
+    return { id: 127, level: irandom_range(26, 28) };                  // Pinsir (LG)
+}
+
+function game_roll_safari_water() {
+    // FireRed + LeafGreen Safari Zone Fishing tiered by Rod (Dratini, Dragonair, Psyduck, Slowpoke, Seaking, Goldeen, Poliwag!)
+    var _rod = game_get_best_rod();
+    var _r = irandom(99);
+    if (_rod >= 3) {
+        if (_r < 25) { return { id: 147, level: irandom_range(15, 25) }; } // Dratini
+        if (_r < 35) { return { id: 148, level: irandom_range(25, 32) }; } // Dragonair
+        if (_r < 50) { return { id: 54,  level: irandom_range(20, 28) }; } // Psyduck (FR)
+        if (_r < 65) { return { id: 79,  level: irandom_range(20, 28) }; } // Slowpoke (LG)
+        if (_r < 85) { return { id: 119, level: irandom_range(23, 30) }; } // Seaking
+        return { id: 118, level: irandom_range(18, 24) };                  // Goldeen
+    }
+    if (_rod == 2) {
+        if (_r < 15) { return { id: 147, level: irandom_range(15, 20) }; } // Dratini
+        if (_r < 40) { return { id: 60,  level: irandom_range(15, 20) }; } // Poliwag
+        if (_r < 65) { return { id: 118, level: irandom_range(15, 20) }; } // Goldeen
+        if (_r < 80) { return { id: 54,  level: irandom_range(16, 22) }; } // Psyduck
+        if (_r < 95) { return { id: 79,  level: irandom_range(16, 22) }; } // Slowpoke
+        return { id: 129, level: irandom_range(10, 15) };                  // Magikarp
+    }
+    if (_r < 50) { return { id: 129, level: irandom_range(5, 10) }; }      // Magikarp
+    if (_r < 75) { return { id: 60,  level: irandom_range(10, 15) }; }     // Poliwag
+    return { id: 118, level: irandom_range(10, 15) };                      // Goldeen
+}
+
+function game_roll_route12_water() {
+    // FireRed + LeafGreen East Coast (Route 12/13/18) Fishing tiered by Rod (includes Shellder & Staryu + Psyduck & Slowpoke!)
+    var _rod = game_get_best_rod();
+    var _r = irandom(99);
+    if (_rod >= 3) {
+        if (_r < 15) { return { id: 116, level: irandom_range(20, 26) }; } // Horsea
+        if (_r < 26) { return { id: 117, level: irandom_range(25, 32) }; } // Seadra
+        if (_r < 40) { return { id: 98,  level: irandom_range(20, 26) }; } // Krabby
+        if (_r < 50) { return { id: 99,  level: irandom_range(25, 32) }; } // Kingler
+        if (_r < 62) { return { id: 90,  level: irandom_range(22, 28) }; } // Shellder (FR)
+        if (_r < 74) { return { id: 120, level: irandom_range(22, 28) }; } // Staryu (LG)
+        if (_r < 84) { return { id: 73,  level: irandom_range(26, 32) }; } // Tentacruel
+        if (_r < 90) { return { id: 54,  level: irandom_range(24, 28) }; } // Psyduck (FR)
+        if (_r < 96) { return { id: 79,  level: irandom_range(24, 28) }; } // Slowpoke (LG)
+        return { id: 130, level: irandom_range(25, 30) };                  // Gyarados
+    }
+    if (_rod == 2) {
+        if (_r < 25) { return { id: 116, level: irandom_range(12, 18) }; } // Horsea
+        if (_r < 50) { return { id: 98,  level: irandom_range(12, 18) }; } // Krabby
+        if (_r < 70) { return { id: 72,  level: irandom_range(14, 18) }; } // Tentacool
+        if (_r < 85) { return { id: 60,  level: irandom_range(12, 16) }; } // Poliwag
+        return { id: 129, level: irandom_range(10, 15) };
+    }
+    return { id: 129, level: 5 };
+}
+
 function game_has_key_item(_item_id) {
     if (!variable_global_exists("game")) {
         return false;
@@ -1273,10 +1710,25 @@ function game_has_key_item(_item_id) {
 }
 
 function game_roll_cerulean_water() {
+    // FireRed + LeafGreen Cerulean/Route 24/25 Fishing tiered by Rod!
+    var _rod = game_get_best_rod();
     var _r = irandom(99);
-    if (_r < 50) { return { id: 129, level: irandom_range(5, 10) }; } // Magikarp 50%
-    if (_r < 80) { return { id: 60,  level: irandom_range(10, 14) }; } // Poliwag 30%
-    return { id: 118, level: irandom_range(10, 14) };                  // Goldeen 20%
+    if (_rod >= 3) {
+        if (_r < 25) { return { id: 54,  level: irandom_range(20, 26) }; } // Psyduck (FR)
+        if (_r < 50) { return { id: 79,  level: irandom_range(20, 26) }; } // Slowpoke (LG)
+        if (_r < 68) { return { id: 90,  level: irandom_range(20, 26) }; } // Shellder (FR)
+        if (_r < 86) { return { id: 120, level: irandom_range(20, 26) }; } // Staryu (LG)
+        return { id: 130, level: irandom_range(22, 28) };                  // Gyarados
+    }
+    if (_rod == 2) {
+        if (_r < 35) { return { id: 60,  level: irandom_range(10, 16) }; } // Poliwag
+        if (_r < 65) { return { id: 118, level: irandom_range(10, 16) }; } // Goldeen
+        if (_r < 82) { return { id: 98,  level: irandom_range(10, 16) }; } // Krabby
+        return { id: 116, level: irandom_range(10, 16) };                  // Horsea
+    }
+    if (_r < 50) { return { id: 129, level: irandom_range(5, 10) }; }      // Magikarp 50%
+    if (_r < 80) { return { id: 60,  level: irandom_range(10, 14) }; }     // Poliwag 30%
+    return { id: 118, level: irandom_range(10, 14) };                      // Goldeen 20%
 }
 
 function game_has_hm(_hm_id) {
@@ -1447,6 +1899,7 @@ function game_set_starter(_poke_id) {
     global.game.pokedex_caught = {};
     variable_struct_set(global.game.pokedex_caught, string(_poke_id), true);
     global.game.money = 500;
+    global.game.coins = 50;
     global.game.badges = 0;
     global.game.bag = game_create_default_bag();
     global.game.repel_active = false;
@@ -1569,6 +2022,8 @@ function game_get_last_pokecenter_name() {
         case "vermilion_city": return "Centro Pokémon de Vermilion";
         case "rock_tunnel_center": return "Centro Pokémon do Rock Tunnel";
         case "lavender_town": return "Centro Pokémon de Lavender";
+        case "celadon_city": return "Centro Pokémon de Celadon";
+        case "fuchsia_city": return "Centro Pokémon de Fuchsia";
         default: return "Casa da Mãe (Pallet)";
     }
 }
@@ -1592,7 +2047,7 @@ function game_enter_area(_area_id) {
         room_goto(rm_moms_house);
         return;
     }
-    if (_area_id == "viridian_city" || _area_id == "pewter_city" || _area_id == "mt_moon_center" || _area_id == "cerulean_city" || _area_id == "vermilion_city" || _area_id == "rock_tunnel_center" || _area_id == "lavender_town") {
+    if (_area_id == "viridian_city" || _area_id == "pewter_city" || _area_id == "mt_moon_center" || _area_id == "cerulean_city" || _area_id == "vermilion_city" || _area_id == "rock_tunnel_center" || _area_id == "lavender_town" || _area_id == "celadon_city" || _area_id == "fuchsia_city") {
         global.game.route_reverse = false;
         global.game.current_city = _area_id;
         global.game.last_pokecenter = _area_id;
@@ -1637,7 +2092,7 @@ function game_complete_area(_area_id) {
 function game_return_to_nearest_heal() {
     game_heal_team();
     global.menu_open = false;
-    if (global.game.last_pokecenter == "viridian_city" || global.game.last_pokecenter == "pewter_city" || global.game.last_pokecenter == "mt_moon_center" || global.game.last_pokecenter == "cerulean_city" || global.game.last_pokecenter == "vermilion_city" || global.game.last_pokecenter == "rock_tunnel_center" || global.game.last_pokecenter == "lavender_town") {
+    if (global.game.last_pokecenter == "viridian_city" || global.game.last_pokecenter == "pewter_city" || global.game.last_pokecenter == "mt_moon_center" || global.game.last_pokecenter == "cerulean_city" || global.game.last_pokecenter == "vermilion_city" || global.game.last_pokecenter == "rock_tunnel_center" || global.game.last_pokecenter == "lavender_town" || global.game.last_pokecenter == "celadon_city" || global.game.last_pokecenter == "fuchsia_city") {
         global.game.current_city = global.game.last_pokecenter;
         if (room == rm_viridian_center) {
             room_restart();
@@ -1657,6 +2112,9 @@ function game_can_open_menu() {
         return (obj_viridian_center.ui_mode == "HUB");
     }
     if (room == rm_route && instance_exists(obj_route_controller)) {
+        if (obj_route_controller.is_safari_zone) {
+            return false;
+        }
         return (obj_route_controller.route_state == "EXIT_CHOICE");
     }
     return false;
@@ -1749,11 +2207,12 @@ function game_save_options() {
     var _g = global.game;
     try {
         ini_open("pokemon_rtd_options.ini");
-        ini_write_string("options", "language", variable_struct_exists(_g, "language") ? _g.language : "PT");
+        ini_write_string("options", "language", variable_struct_exists(_g, "language") ? _g.language : "EN");
         ini_write_real("options", "sfx_volume", variable_struct_exists(_g, "sfx_volume") ? _g.sfx_volume : 100);
         ini_write_real("options", "bgm_volume", variable_struct_exists(_g, "bgm_volume") ? _g.bgm_volume : 100);
         ini_write_real("options", "level_cap_enabled", (variable_struct_exists(_g, "level_cap_enabled") && !_g.level_cap_enabled) ? 0 : 1);
         ini_write_string("options", "battle_style", variable_struct_exists(_g, "battle_style") ? _g.battle_style : "SHIFT");
+        ini_write_real("options", "show_battle_texts", (variable_struct_exists(_g, "show_battle_texts") && !_g.show_battle_texts) ? 0 : 1);
         ini_close();
         return true;
     } catch (_e) {
@@ -1788,6 +2247,10 @@ function game_load_options() {
         if (_bst == "SHIFT" || _bst == "SET") {
             _g.battle_style = _bst;
         }
+        var _sbt = ini_read_real("options", "show_battle_texts", -1);
+        if (_sbt == 0 || _sbt == 1) {
+            _g.show_battle_texts = (_sbt == 1);
+        }
         ini_close();
         return true;
     } catch (_e) {
@@ -1811,6 +2274,7 @@ function game_save_to_disk() {
     ini_write_string("meta", "current_city", _g.current_city);
     ini_write_real("meta", "starter_id", _g.starter_id);
     ini_write_real("meta", "money", _g.money);
+    ini_write_real("meta", "coins", variable_struct_exists(_g, "coins") ? _g.coins : 50);
     ini_write_real("meta", "badges", _g.badges);
     ini_write_real("meta", "play_frames", _g.play_frames);
     ini_write_string("meta", "language", _g.language);
@@ -1818,6 +2282,7 @@ function game_save_to_disk() {
     ini_write_real("meta", "bgm_volume", _g.bgm_volume);
     ini_write_real("meta", "level_cap_enabled", (variable_struct_exists(_g, "level_cap_enabled") && !_g.level_cap_enabled) ? 0 : 1);
     ini_write_string("meta", "battle_style", variable_struct_exists(_g, "battle_style") ? _g.battle_style : "SHIFT");
+    ini_write_real("meta", "show_battle_texts", (variable_struct_exists(_g, "show_battle_texts") && !_g.show_battle_texts) ? 0 : 1);
     ini_write_real("meta", "battle_speed", _g.battle_speed);
 
     // Team
@@ -1909,14 +2374,16 @@ function game_load_from_disk() {
     _g.current_city = ini_read_string("meta", "current_city", _g.last_pokecenter);
     _g.starter_id = floor(ini_read_real("meta", "starter_id", 1));
     _g.money = floor(ini_read_real("meta", "money", 500));
+    _g.coins = max(0, floor(ini_read_real("meta", "coins", 50)));
     _g.badges = floor(ini_read_real("meta", "badges", 0));
     _g.play_frames = floor(ini_read_real("meta", "play_frames", 0));
-    _g.language = ini_read_string("meta", "language", "PT");
+    _g.language = ini_read_string("meta", "language", "EN");
     _g.sfx_volume = floor(ini_read_real("meta", "sfx_volume", 100));
     _g.bgm_volume = floor(ini_read_real("meta", "bgm_volume", 100));
     _g.level_cap_enabled = (floor(ini_read_real("meta", "level_cap_enabled", 1)) == 1);
     _g.battle_style = ini_read_string("meta", "battle_style", "SHIFT");
     if (_g.battle_style != "SHIFT" && _g.battle_style != "SET") { _g.battle_style = "SHIFT"; }
+    _g.show_battle_texts = (floor(ini_read_real("meta", "show_battle_texts", 1)) == 1);
     _g.battle_speed = clamp(floor(ini_read_real("meta", "battle_speed", 1)), 1, 3);
 
     // Team
@@ -1968,6 +2435,20 @@ function game_load_from_disk() {
             game_add_tm("tm_water", "TM03 WATER PULSE", "WATER PULSE", "water", 60, 20, "Ensina WATER PULSE.", "Teaches WATER PULSE.");
         } else if (_tid == "tm_electric" && _tq > 0) {
             game_add_tm("tm_electric", "TM34 SHOCK WAVE", "SHOCK WAVE", "electric", 60, 20, "Ensina SHOCK WAVE.", "Teaches SHOCK WAVE.");
+        } else if (_tid == "tm_grass" && _tq > 0) {
+            game_add_tm("tm_grass", "TM19 GIGA DRAIN", "GIGA DRAIN", "grass", 75, 10, "Ensina GIGA DRAIN.", "Teaches GIGA DRAIN.");
+        } else if (_tid == "tm_ice" && _tq > 0) {
+            game_add_tm("tm_ice", "TM13 ICE BEAM", "ICE BEAM", "ice", 95, 10, "Ensina ICE BEAM.", "Teaches ICE BEAM.");
+        } else if (_tid == "tm_tbolt" && _tq > 0) {
+            game_add_tm("tm_tbolt", "TM24 THUNDERBOLT", "THUNDERBOLT", "electric", 95, 15, "Ensina THUNDERBOLT.", "Teaches THUNDERBOLT.");
+        } else if (_tid == "tm_flame" && _tq > 0) {
+            game_add_tm("tm_flame", "TM35 FLAMETHROWER", "FLAMETHROWER", "fire", 95, 15, "Ensina FLAMETHROWER.", "Teaches FLAMETHROWER.");
+        } else if (_tid == "tm_ghost" && _tq > 0) {
+            game_add_tm("tm_ghost", "TM30 SHADOW BALL", "SHADOW BALL", "ghost", 80, 15, "Ensina SHADOW BALL.", "Teaches SHADOW BALL.");
+        } else if (_tid == "tm_steel" && _tq > 0) {
+            game_add_tm("tm_steel", "TM23 IRON TAIL", "IRON TAIL", "steel", 100, 15, "Ensina IRON TAIL.", "Teaches IRON TAIL.");
+        } else if (_tid == "tm_poison" && _tq > 0) {
+            game_add_tm("tm_poison", "TM06 TOXIC", "TOXIC", "poison", 75, 10, "Ensina TOXIC.", "Teaches TOXIC.");
         }
     }
     var _kn = max(0, floor(ini_read_real("bag", "keys_n", 0)));
@@ -1975,18 +2456,32 @@ function game_load_from_disk() {
         var _kid = ini_read_string("bag", "ki" + string(_ki) + "_id", "");
         if (_kid == "old_rod") {
             game_add_key_item("old_rod", "OLD ROD", "Permite pescar em lagos.", "Lets you fish in ponds.");
+        } else if (_kid == "good_rod") {
+            game_add_key_item("good_rod", "GOOD ROD", "Pesca POKÉMON de água mais fortes.", "Fishes stronger Water POKÉMON.");
+        } else if (_kid == "super_rod") {
+            game_add_key_item("super_rod", "SUPER ROD", "A melhor vara! Pesca POKÉMON raros na água.", "The best rod! Fishes rare Water POKÉMON.");
         } else if (_kid == "ss_ticket") {
             game_add_key_item("ss_ticket", "S.S. TICKET", "Bilhete para o navio S.S. Anne.", "Ticket for the S.S. Anne.");
         } else if (_kid == "hm01_cut") {
             game_add_key_item("hm01_cut", "HM01 CUT", "Permite cortar arbustos no mapa.", "Lets you cut bushes on routes.");
+        } else if (_kid == "hm02_fly") {
+            game_add_key_item("hm02_fly", "HM02 FLY", "Abre o mapa de Kanto para voar a cidades visitadas.", "Opens Kanto map to fly to visited cities.");
+        } else if (_kid == "hm04_strength") {
+            game_add_key_item("hm04_strength", "HM04 STRENGTH", "Permite empurrar pedras pesadas.", "Lets you push heavy boulders.");
         } else if (_kid == "hm05_flash") {
             game_add_key_item("hm05_flash", "HM05 FLASH", "Ilumina cavernas escuras como o Rock Tunnel.", "Lights up dark caves like Rock Tunnel.");
         } else if (_kid == "hm03_surf") {
             game_add_key_item("hm03_surf", "HM03 SURF", "Permite atravessar rios e acessar a Usina Elétrica.", "Lets you cross rivers and reach the Power Plant.");
         } else if (_kid == "pokeflute") {
             game_add_key_item("pokeflute", "POKÉ FLUTE", "Acorda POKÉMON adormecidos.", "Wakes up sleeping POKÉMON.");
+        } else if (_kid == "silph_scope") {
+            game_add_key_item("silph_scope", "SILPH SCOPE", "Identifica fantasmas na Torre Pokémon.", "Identifies ghosts in Pokémon Tower.");
         } else if (_kid == "tea") {
             game_add_key_item("tea", "TEA", "Chá quente para o guarda de Saffron City.", "Hot tea for the Saffron City guard.");
+        } else if (_kid == "lift_key") {
+            game_add_key_item("lift_key", "LIFT KEY", "Chave do elevador do Esconderijo Rocket.", "Elevator key for Rocket Hideout.");
+        } else if (_kid == "gold_teeth") {
+            game_add_key_item("gold_teeth", "GOLD TEETH", "Dentadura de ouro do Guardião da Safari Zone.", "Safari Zone Warden's lost Gold Teeth.");
         }
     }
 
