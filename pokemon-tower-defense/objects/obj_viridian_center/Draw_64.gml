@@ -28,7 +28,7 @@ for (var _ni = 0; _ni < array_length(npcs); _ni++) {
         var _has_fossil_gift = (_np.kind == "revive_fossil")
             && !game_is_item_collected("cinnabar_fossil_done")
             && game_has_key_item("old_fossil");
-        var _has_gift = _has_fossil_gift || ((_np.kind == "gift_item" || _np.kind == "gift_key_item" || _np.kind == "gift_pokemon" || _np.kind == "choose_hitmon" || _np.kind == "move_tutor" || _np.kind == "single_tutor") && !game_is_item_collected(_np.flag));
+        var _has_gift = _has_fossil_gift || ((_np.kind == "gift_item" || _np.kind == "gift_key_item" || _np.kind == "gift_pokemon" || _np.kind == "trade_npc" || _np.kind == "choose_hitmon" || _np.kind == "move_tutor" || _np.kind == "single_tutor") && !game_is_item_collected(_np.flag));
         ui_use_gba_font_2x();
         draw_set_halign(fa_center);
         if (_is_talk_sel) {
@@ -180,7 +180,7 @@ if (ui_mode == "HUB") {
             draw_sprite_ext(_pspr, 0, vx + 80, 96, 2.0, 2.0, 0, c_white, 1);
         }
         ui_use_gba_font_2x();
-        var _pnm = (_pr_sh ? "*" : "") + string_upper(string_copy(_preview.name, 1, 9));
+        var _pnm = (_pr_sh ? "*" : "") + string_upper(string_copy(game_get_unit_name(_preview), 1, 9));
         var _gcol = (_preview.gender == "M") ? make_color_rgb(96, 200, 255) : make_color_rgb(255, 116, 124);
         var _gsym = (_preview.gender == "M") ? "♂" : "♀";
         ui_draw_text_shadow_2x(vx + 10, 178, _pnm, _pr_sh ? make_color_rgb(255, 232, 88) : c_white, make_color_rgb(56, 56, 72));
@@ -253,7 +253,7 @@ if (ui_mode == "HUB") {
 
         // Bottom prompt box ("EEVEE is selected." / "Soltar EEVEE?")
         ui_draw_panel(vx + 168, 250, vx + 476, 314);
-        var _anm = string_upper(_at.unit.name);
+        var _anm = string_upper(game_get_unit_name(_at.unit));
         if (pc_release_confirm) {
             ui_draw_text_shadow_2x(vx + 182, 270, ui_tr("Soltar " + _anm + "?", "Release " + _anm + "?"), make_color_rgb(196, 56, 52));
             ui_draw_panel(vx + 322, 156, vx + 474, 240);
@@ -316,7 +316,7 @@ if (ui_mode == "HUB") {
         if (_tri < _tlen_tr) {
             var _tp = _tm_tr[_tri];
             var _match = (_tp.id == trade_cfg.give_id);
-            ui_draw_text_shadow_2x(vcx - 166, _try, string_upper(_tp.name) + " Lv" + string(_tp.level), make_color_rgb(56, 60, 72));
+            ui_draw_text_shadow_2x(vcx - 166, _try, string_upper(game_get_unit_name(_tp)) + " Lv" + string(_tp.level), make_color_rgb(56, 60, 72));
             draw_set_halign(fa_right);
             ui_draw_text_shadow_2x(vcx + 184, _try, _match ? ui_tr("TROCAR", "TRADE") : "---", _match ? make_color_rgb(48, 152, 72) : make_color_rgb(156, 160, 172));
             draw_set_halign(fa_left);
@@ -602,7 +602,7 @@ if (ui_mode == "GIFT_CONFIRM") {
         if (_tpi < _tcnt) {
             var _tp = _tm_list[_tpi];
             var _ok = game_can_learn_tutor(_tp.id, tutor_chosen_move.id);
-            ui_draw_text_shadow_2x(vx + 208, _tpy, string_upper(_tp.name), make_color_rgb(56, 60, 72));
+            ui_draw_text_shadow_2x(vx + 208, _tpy, string_upper(game_get_unit_name(_tp)), make_color_rgb(56, 60, 72));
             draw_set_halign(fa_right);
             ui_draw_text_shadow_2x(vx + 462, _tpy, _ok ? ui_tr("PODE", "ABLE") : ui_tr("NÃO", "NO"), _ok ? make_color_rgb(52, 148, 72) : make_color_rgb(184, 72, 68));
             draw_set_halign(fa_left);

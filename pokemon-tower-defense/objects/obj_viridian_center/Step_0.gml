@@ -1000,6 +1000,7 @@ if (ui_mode == "FOSSIL_CHOICE") {
             var _fsp = variable_global_exists("SHINY_ODDS_SPECIAL") ? global.SHINY_ODDS_SPECIAL : 256;
             var _fdest = game_add_captured_pokemon(_fid, 30, "CINNABAR LAB", undefined, undefined, _fsp);
             game_mark_item_collected("cinnabar_fossil_done");
+            game_unlock_achievement("ach_fossil");
             game_save_to_disk();
             sfx_play(snd_item_get);
             sfx_play_cry(_fid);
@@ -1304,6 +1305,11 @@ if (ui_mode == "TRADE_ANIM" && !is_undefined(trade_cfg)) {
             game_mark_pokedex_seen(trade_new_unit.id);
             variable_struct_set(global.game.pokedex_caught, string(trade_new_unit.id), true);
             game_mark_item_collected(trade_cfg.flag);
+            game_unlock_achievement("ach_trade");
+            if (variable_struct_exists(trade_new_unit, "is_shiny") && trade_new_unit.is_shiny) {
+                game_unlock_achievement("ach_catch_shiny");
+            }
+            game_sync_achievements(false);
             game_save_to_disk();
             trade_flash = 1.0;
             sfx_play(snd_level_up);

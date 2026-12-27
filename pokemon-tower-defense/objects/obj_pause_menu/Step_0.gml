@@ -31,8 +31,8 @@ if (menu_state == "START") {
 
     var _hstart = -1;
     for (var _i = 0; _i < _slen; _i++) {
-        var _ry1 = 36 + (_i * 27);
-        if (ui_point_in_rect(_mx, _my, vx + 332, _ry1, vx + 468, _ry1 + 24)) {
+        var _ry1 = 28 + (_i * 27);
+        if (ui_point_in_rect(_mx, _my, vx + 312, _ry1, vx + 468, _ry1 + 25)) {
             _hstart = _i;
             break;
         }
@@ -69,9 +69,17 @@ if (menu_state == "START") {
         } else if (_choice == "RED") {
             sfx_play(snd_select);
             menu_state = "TRAINER_CARD";
+        } else if (_choice == "ACHIEVEMENTS") {
+            game_sync_achievements();
+            ach_defs = game_get_achievement_defs();
+            ach_sel = 0;
+            ach_scroll = 0;
+            sfx_play(snd_select);
+            menu_state = "ACHIEVEMENTS";
         } else if (_choice == "OPTION") {
             sfx_play(snd_select);
             option_sel = 0;
+            status_timer = 0;
             menu_state = "OPTION";
         } else {
             close_menu();
@@ -328,7 +336,7 @@ if (menu_state == "PARTY_ACTION") {
 
     var _hact = -1;
     for (var _ai = 0; _ai < _alen; _ai++) {
-        var _ay1 = 182 + (_ai * 28);
+        var _ay1 = 156 + (_ai * 28);
         if (ui_point_in_rect(_mx, _my, vx + 314, _ay1, vx + 468, _ay1 + 26)) {
             _hact = _ai;
             break;
@@ -374,10 +382,125 @@ if (menu_state == "PARTY_ACTION") {
             party_item_sel = 0;
             sfx_play(snd_select);
             menu_state = "PARTY_ITEM_ACTION";
+        } else if (_act == "RENAME") {
+            var _rp = global.game.team[party_sel];
+            rename_unit_idx = party_sel;
+            rename_buf = string_upper(game_get_unit_name(_rp));
+            if (string_length(rename_buf) > 10) {
+                rename_buf = string_copy(rename_buf, 1, 10);
+            }
+            rename_hover_key = -1;
+            sfx_play(snd_select);
+            menu_state = "PARTY_RENAME";
         } else {
             sfx_play(snd_cancel);
             menu_state = "PARTY";
         }
+    }
+    exit;
+}
+
+if (menu_state == "PARTY_RENAME") {
+    if (rename_unit_idx < 0 || rename_unit_idx >= array_length(global.game.team)) {
+        menu_state = "PARTY";
+        exit;
+    }
+
+    // Cancel via ESC or Right-Click (do NOT use _in.cancel_key because X is a letter!)
+    if (keyboard_check_pressed(vk_escape) || _in.mouse_right_click) {
+        sfx_play(snd_cancel);
+        menu_state = "PARTY";
+        exit;
+    }
+
+    // Direct physical keyboard input (A-Z, 0-9, Space, Backspace)
+    for (var _kc = ord("A"); _kc <= ord("Z"); _kc++) {
+        if (keyboard_check_pressed(_kc) && string_length(rename_buf) < 10) {
+            rename_buf += chr(_kc);
+            sfx_play(snd_cursor);
+        }
+    }
+    for (var _kd = ord("0"); _kd <= ord("9"); _kd++) {
+        if (keyboard_check_pressed(_kd) && string_length(rename_buf) < 10) {
+            rename_buf += chr(_kd);
+            sfx_play(snd_cursor);
+        }
+    }
+    if (keyboard_check_pressed(vk_space) && string_length(rename_buf) > 0 && string_length(rename_buf) < 10) {
+        rename_buf += " ";
+        sfx_play(snd_cursor);
+    }
+    if (keyboard_check_pressed(vk_backspace) && string_length(rename_buf) > 0) {
+        rename_buf = string_delete(rename_buf, string_length(rename_buf), 1);
+        sfx_play(snd_cancel);
+    }
+
+    // Clickable on-screen GBA letter grid (A-Z, 0-9, SPACE, DEL)
+    rename_hover_key = -1;
+    for (var _ki = 0; _ki < array_length(rename_keys); _ki++) {
+        var _gcol = _ki mod 10;
+        var _grow = floor(_ki / 10);
+        var _kx1 = vx + 24 + (_gcol * 43);
+        var _ky1 = 136 + (_grow * 36);
+        var _kw = (_ki == 37) ? 80 : 38;
+        if (ui_point_in_rect(_mx, _my, _kx1, _ky1, _kx1 + _kw, _ky1 + 30)) {
+            rename_hover_key = _ki;
+            break;
+        }
+    }
+
+    var _do_commit = keyboard_check_pressed(vk_enter);
+    if (_in.mouse_click) {
+        if (rename_hover_key != -1) {
+            if (rename_hover_key == 37) {
+                if (string_length(rename_buf) > 0) {
+                    rename_buf = string_delete(rename_buf, string_length(rename_buf), 1);
+                    sfx_play(snd_cancel);
+                }
+            } else if (string_length(rename_buf) < 10) {
+                var _ch_k = rename_keys[rename_hover_key];
+                if (_ch_k != " " || string_length(rename_buf) > 0) {
+                    rename_buf += _ch_k;
+                    sfx_play(snd_cursor);
+                }
+            }
+        } else if (ui_point_in_rect(_mx, _my, vx + 24, 290, vx + 156, 326)) {
+            // CLEAR
+            rename_buf = "";
+            sfx_play(snd_cancel);
+        } else if (ui_point_in_rect(_mx, _my, vx + 170, 290, vx + 312, 326)) {
+            // SAVE
+            _do_commit = true;
+        } else if (ui_point_in_rect(_mx, _my, vx + 326, 290, vx + 456, 326)) {
+            // CANCEL
+            sfx_play(snd_cancel);
+            menu_state = "PARTY";
+            exit;
+        }
+    }
+
+    if (_do_commit) {
+        var _trimmed = rename_buf;
+        while (string_length(_trimmed) > 0 && string_char_at(_trimmed, 1) == " ") {
+            _trimmed = string_delete(_trimmed, 1, 1);
+        }
+        while (string_length(_trimmed) > 0 && string_char_at(_trimmed, string_length(_trimmed)) == " ") {
+            _trimmed = string_delete(_trimmed, string_length(_trimmed), 1);
+        }
+        var _ru = global.game.team[rename_unit_idx];
+        if (_trimmed == "" || string_upper(_trimmed) == string_upper(_ru.name)) {
+            _ru.nickname = "";
+        } else {
+            _ru.nickname = _trimmed;
+        }
+        game_save_to_disk();
+        sfx_play(snd_item_get);
+        status_msg = ui_tr(
+            "Renomeado para " + string_upper(game_get_unit_name(_ru)) + "!",
+            "Renamed to " + string_upper(game_get_unit_name(_ru)) + "!"
+        );
+        status_timer = 110;
+        menu_state = "PARTY";
     }
     exit;
 }
@@ -940,33 +1063,39 @@ if (menu_state == "BAG_TARGET") {
                 menu_state = "BAG";
             }
         } else if (bag_pending_item.revive) {
-            if (_tp.hp <= 0) {
+            if (game_is_nuzlocke()) {
+                sfx_play(snd_cancel);
+                status_msg = ui_tr("NUZLOCKE: Não é possível reviver!", "NUZLOCKE: Reviving is forbidden!");
+                status_timer = 110;
+            } else if (_tp.hp <= 0) {
                 _tp.hp = max(1, floor(_tp.max_hp * 0.5));
                 bag_pending_item.qty -= 1;
                 sfx_play(snd_heal);
-                status_msg = string_upper(_tp.name) + " foi revivido!";
+                status_msg = ui_tr(string_upper(game_get_unit_name(_tp)) + " foi revivido!", string_upper(game_get_unit_name(_tp)) + " was revived!");
                 status_timer = 110;
                 bag_pending_item = undefined;
                 menu_state = "BAG";
             } else {
                 sfx_play(snd_cancel);
-                status_msg = string_upper(_tp.name) + " não está desmaiado!";
+                status_msg = ui_tr(string_upper(game_get_unit_name(_tp)) + " não está desmaiado!", string_upper(game_get_unit_name(_tp)) + " has not fainted!");
                 status_timer = 90;
             }
         } else {
             if (_tp.hp <= 0) {
                 sfx_play(snd_cancel);
-                status_msg = "Use REVIVE em um POKÉMON desmaiado!";
+                status_msg = game_is_nuzlocke()
+                    ? ui_tr("NUZLOCKE: Pokémon caído em batalha!", "NUZLOCKE: This Pokémon has fallen!")
+                    : ui_tr("Use REVIVE em um POKÉMON desmaiado!", "Use REVIVE on a fainted POKÉMON!");
                 status_timer = 90;
             } else if (_tp.hp >= _tp.max_hp) {
                 sfx_play(snd_cancel);
-                status_msg = "HP de " + string_upper(_tp.name) + " já está cheio!";
+                status_msg = ui_tr("HP de " + string_upper(game_get_unit_name(_tp)) + " já está cheio!", string_upper(game_get_unit_name(_tp)) + "'s HP is already full!");
                 status_timer = 90;
             } else {
                 _tp.hp = min(_tp.max_hp, _tp.hp + bag_pending_item.heal);
                 bag_pending_item.qty -= 1;
                 sfx_play(snd_heal);
-                status_msg = "Curou " + string_upper(_tp.name) + "!";
+                status_msg = ui_tr("Curou " + string_upper(game_get_unit_name(_tp)) + "!", "Healed " + string_upper(game_get_unit_name(_tp)) + "!");
                 status_timer = 110;
                 bag_pending_item = undefined;
                 menu_state = "BAG";
@@ -1145,8 +1274,113 @@ if (menu_state == "TRAINER_CARD") {
     exit;
 }
 
+if (menu_state == "ACHIEVEMENTS") {
+    var _ac_len = array_length(ach_defs);
+    var _ac_vis = 5;
+    if (_ac_len <= 0) {
+        menu_state = "START";
+        exit;
+    }
+
+    if (_in.up || mouse_wheel_up()) {
+        ach_sel = max(0, ach_sel - 1);
+        sfx_play(snd_cursor);
+    } else if (_in.down || mouse_wheel_down()) {
+        ach_sel = min(_ac_len - 1, ach_sel + 1);
+        sfx_play(snd_cursor);
+    } else if (_in.left) {
+        ach_sel = max(0, ach_sel - _ac_vis);
+        sfx_play(snd_cursor);
+    } else if (_in.right) {
+        ach_sel = min(_ac_len - 1, ach_sel + _ac_vis);
+        sfx_play(snd_cursor);
+    }
+
+    if (ach_sel < ach_scroll) {
+        ach_scroll = ach_sel;
+    } else if (ach_sel >= ach_scroll + _ac_vis) {
+        ach_scroll = ach_sel - _ac_vis + 1;
+    }
+    ach_scroll = clamp(ach_scroll, 0, max(0, _ac_len - _ac_vis));
+
+    // Clicking scroll arrows
+    if (_in.mouse_click && ui_point_in_rect(_mx, _my, vcx - 18, 60, vcx + 18, 72) && ach_scroll > 0) {
+        ach_scroll = max(0, ach_scroll - _ac_vis);
+        ach_sel = ach_scroll;
+        sfx_play(snd_cursor);
+        exit;
+    }
+    if (_in.mouse_click && ui_point_in_rect(_mx, _my, vcx - 18, 310, vcx + 18, 322) && ach_scroll + _ac_vis < _ac_len) {
+        ach_scroll = min(max(0, _ac_len - _ac_vis), ach_scroll + _ac_vis);
+        ach_sel = ach_scroll;
+        sfx_play(snd_cursor);
+        exit;
+    }
+
+    var _hac = -1;
+    for (var _vi = 0; _vi < _ac_vis; _vi++) {
+        var _idx = ach_scroll + _vi;
+        if (_idx >= _ac_len) { break; }
+        var _cy = 72 + (_vi * 48);
+        if (ui_point_in_rect(_mx, _my, vx + 14, _cy, vx + 466, _cy + 44)) {
+            _hac = _idx;
+            break;
+        }
+    }
+    if (_hac != -1 && (_in.mouse_moved || _in.mouse_click)) {
+        if (ach_sel != _hac) { sfx_play(snd_cursor); }
+        ach_sel = _hac;
+    }
+
+    if (_in.cancel_key || _in.mouse_right_click) {
+        sfx_play(snd_cancel);
+        menu_state = "START";
+    }
+    exit;
+}
+
+if (menu_state == "CONFIRM_NUZLOCKE" || menu_state == "CONFIRM_RESET_SAVE") {
+    var _is_nz_cf = (menu_state == "CONFIRM_NUZLOCKE");
+    var _cur_cf = _is_nz_cf ? confirm_nuz_sel : confirm_reset_sel;
+
+    if (_in.left || _in.right || _in.up || _in.down) {
+        _cur_cf = 1 - _cur_cf;
+        sfx_play(snd_cursor);
+    }
+
+    var _hcf = -1;
+    if (ui_point_in_rect(_mx, _my, vcx - 172, 224, vcx - 10, 260)) { _hcf = 0; }
+    else if (ui_point_in_rect(_mx, _my, vcx + 10, 224, vcx + 172, 260)) { _hcf = 1; }
+    if (_hcf != -1 && (_in.mouse_moved || _in.mouse_click)) {
+        if (_cur_cf != _hcf) { sfx_play(snd_cursor); }
+        _cur_cf = _hcf;
+    }
+
+    if (_is_nz_cf) { confirm_nuz_sel = _cur_cf; } else { confirm_reset_sel = _cur_cf; }
+
+    if (_in.cancel_key || _in.mouse_right_click) {
+        sfx_play(snd_cancel);
+        menu_state = "OPTION";
+        exit;
+    }
+
+    if (_in.confirm_key || (_in.mouse_click && _hcf != -1)) {
+        if (_cur_cf == 0) {
+            sfx_play(snd_select);
+            global.menu_open = false;
+            menu_state = "CLOSED";
+            consume_frame_input();
+            game_reset_save(_is_nz_cf);
+        } else {
+            sfx_play(snd_cancel);
+            menu_state = "OPTION";
+        }
+    }
+    exit;
+}
+
 if (menu_state == "OPTION") {
-    var _opt_count = 7; // 0: Language, 1: SFX, 2: BGM, 3: Level Cap, 4: Battle Style, 5: Indicators, 6: Cancel
+    var _opt_count = 9; // 0: Language, 1: SFX, 2: BGM, 3: Level Cap, 4: Battle Style, 5: Indicators, 6: Nuzlocke, 7: Reset Save, 8: Cancel
     if (_in.up) {
         option_sel = (option_sel + _opt_count - 1) mod _opt_count;
         sfx_play(snd_cursor);
@@ -1157,8 +1391,8 @@ if (menu_state == "OPTION") {
 
     var _hopt = -1;
     for (var _oi = 0; _oi < _opt_count; _oi++) {
-        var _oy1 = 95 + (_oi * 29);
-        if (ui_point_in_rect(_mx, _my, vx + 26, _oy1, vx + 454, _oy1 + 27)) {
+        var _oy1 = 88 + (_oi * 24);
+        if (ui_point_in_rect(_mx, _my, vx + 26, _oy1, vx + 454, _oy1 + 22)) {
             _hopt = _oi;
             break;
         }
@@ -1182,7 +1416,10 @@ if (menu_state == "OPTION") {
     var _clicked_row = (_in.mouse_click && _hopt != -1);
     if (_delta != 0 || _in.confirm_key || _clicked_row) {
         if (option_sel == 0) {
-            global.game.language = (global.game.language == "PT") ? "EN" : "PT";
+            var _langs = ["EN", "PT", "ES"];
+            var _lidx = (global.game.language == "PT") ? 1 : ((global.game.language == "ES") ? 2 : 0);
+            var _lstep = (_delta < 0) ? 2 : 1;
+            global.game.language = _langs[(_lidx + _lstep) mod 3];
             game_save_to_disk();
             sfx_play(snd_cursor);
         } else if (option_sel == 1) {
@@ -1200,21 +1437,49 @@ if (menu_state == "OPTION") {
             game_save_to_disk();
             sfx_play(snd_cursor);
         } else if (option_sel == 3) {
-            var _cur_lc = variable_struct_exists(global.game, "level_cap_enabled") ? global.game.level_cap_enabled : true;
-            global.game.level_cap_enabled = !_cur_lc;
-            game_save_to_disk();
-            sfx_play(snd_cursor);
+            if (game_is_nuzlocke()) {
+                sfx_play(snd_cancel);
+                status_msg = ui_tr("Travado pelo modo NUZLOCKE!", "Locked by NUZLOCKE mode!");
+                status_timer = 100;
+            } else {
+                var _cur_lc = variable_struct_exists(global.game, "level_cap_enabled") ? global.game.level_cap_enabled : true;
+                global.game.level_cap_enabled = !_cur_lc;
+                game_save_to_disk();
+                sfx_play(snd_cursor);
+            }
         } else if (option_sel == 4) {
-            var _cur_bs = variable_struct_exists(global.game, "battle_style") ? global.game.battle_style : "SHIFT";
-            global.game.battle_style = (_cur_bs == "SHIFT") ? "SET" : "SHIFT";
-            game_save_to_disk();
-            sfx_play(snd_cursor);
+            if (game_is_nuzlocke()) {
+                sfx_play(snd_cancel);
+                status_msg = ui_tr("Travado pelo modo NUZLOCKE!", "Locked by NUZLOCKE mode!");
+                status_timer = 100;
+            } else {
+                var _cur_bs = variable_struct_exists(global.game, "battle_style") ? global.game.battle_style : "SHIFT";
+                global.game.battle_style = (_cur_bs == "SHIFT") ? "SET" : "SHIFT";
+                game_save_to_disk();
+                sfx_play(snd_cursor);
+            }
         } else if (option_sel == 5) {
             var _cur_bt = variable_struct_exists(global.game, "show_battle_texts") ? global.game.show_battle_texts : true;
             global.game.show_battle_texts = !_cur_bt;
             game_save_to_disk();
             sfx_play(snd_cursor);
-        } else if (option_sel == 6 && (_in.confirm_key || _clicked_row)) {
+        } else if (option_sel == 6) {
+            if (game_is_nuzlocke()) {
+                global.game.nuzlocke_enabled = false;
+                game_save_to_disk();
+                sfx_play(snd_select);
+                status_msg = ui_tr("Modo NUZLOCKE desativado!", "NUZLOCKE mode disabled!");
+                status_timer = 110;
+            } else {
+                confirm_nuz_sel = 1; // Default NO for safety!
+                sfx_play(snd_cursor);
+                menu_state = "CONFIRM_NUZLOCKE";
+            }
+        } else if (option_sel == 7 && (_in.confirm_key || _clicked_row)) {
+            confirm_reset_sel = 1; // Default NO for safety!
+            sfx_play(snd_cursor);
+            menu_state = "CONFIRM_RESET_SAVE";
+        } else if (option_sel == 8 && (_in.confirm_key || _clicked_row)) {
             game_save_options();
             sfx_play(snd_cancel);
             menu_state = "START";

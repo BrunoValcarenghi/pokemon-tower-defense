@@ -385,8 +385,7 @@ if (route_state == "PLAYING") {
                     _unit.ref.hp = _unit.hp;
                     spawn_float(_unit.x, _unit.y - 18, "BRN -" + string(_sdmg), make_color_rgb(248, 136, 56));
                     if (_unit.hp <= 0) {
-                        _unit.alive = false;
-                        spawn_float(_unit.x, _unit.y - 26, "DESMAIOU!", make_color_rgb(232, 76, 68));
+                        handle_team_unit_faint(_unit);
                         continue;
                     }
                 }
@@ -450,8 +449,7 @@ if (route_state == "PLAYING") {
                         _unit.hp = max(0, _unit.hp - _psn_step);
                         _unit.ref.hp = _unit.hp;
                         if (_unit.hp <= 0) {
-                            _unit.alive = false;
-                            spawn_float(_unit.x, _unit.y - 24, "DESMAIOU!", make_color_rgb(232, 76, 68));
+                            handle_team_unit_faint(_unit);
                             continue;
                         }
                     }
@@ -555,8 +553,7 @@ if (route_state == "PLAYING") {
                         _unit.ref.hp = _unit.hp;
                         spawn_float(_unit.x, _unit.y - 18, "PSN -" + string(_psn_atk), make_color_rgb(196, 112, 240));
                         if (_unit.hp <= 0) {
-                            _unit.alive = false;
-                            spawn_float(_unit.x, _unit.y - 26, "DESMAIOU!", make_color_rgb(232, 76, 68));
+                            handle_team_unit_faint(_unit);
                         }
                     }
                     _unit.atk_cd = calc_attack_cooldown(_unit.stats, false, _unit.item, _unit.status);
@@ -801,8 +798,7 @@ if (route_state == "PLAYING") {
                             _rec_u.hp = max(0, _rec_u.hp - _recoil);
                             _rec_u.ref.hp = _rec_u.hp;
                             if (_rec_u.hp <= 0) {
-                                _rec_u.alive = false;
-                                spawn_float(_rec_u.x, _rec_u.y - 24, "DESMAIOU!", make_color_rgb(232, 76, 68));
+                                handle_team_unit_faint(_rec_u);
                             }
                         }
                         if (_tm_k.hp > 0) {
@@ -961,8 +957,7 @@ if (route_state == "PLAYING") {
                         }
                     }
                     if (_tk.hp <= 0) {
-                        _tk.alive = false;
-                        spawn_float(_tk.x, _tk.y - 24, "DESMAIOU!", make_color_rgb(232, 76, 68));
+                        handle_team_unit_faint(_tk);
                     }
                 }
                 array_delete(projectiles, _pi, 1);
@@ -1021,6 +1016,7 @@ if (route_state == "PLAYING") {
                         if (random(1.0) <= _bcatch) {
                             var _norm_hp = max(1, round(_bhp_ratio * _bmon.normal_max_hp));
                             var _bdest = game_add_captured_pokemon(_bmon.id, _bmon.level, area_title, _norm_hp, _bmon.is_shiny);
+                            game_nuzlocke_mark_caught(area_id);
                             _btr_c.defeated = true;
                             _btr_c.being_captured = false;
                             if (_btr_c.flag != "") { game_mark_item_collected(_btr_c.flag); }
@@ -1045,6 +1041,7 @@ if (route_state == "PLAYING") {
                             : game_calc_catch_chance(_wt.level, _wt.hp, _wt.max_hp, _cb.ball_rate, false, _wt.status, _wt.is_shiny);
                         if (random(1.0) <= _catch_chance) {
                             var _dest = game_add_captured_pokemon(_wt.id, _wt.level, area_title, _wt.hp, _wt.is_shiny);
+                            game_nuzlocke_mark_caught(area_id);
                             sfx_play(snd_ball_catch);
                             sfx_play_cry(_wt.id);
                             var _msg = (_dest == "team")
@@ -1232,6 +1229,7 @@ if (route_state == "PLAYING") {
                     game_add_bag_item("pokeballs", "ultra_ball", 3);
                     lostelle_just_saved = true;
                 }
+                game_unlock_achievement("ach_sevii_hero");
                 game_complete_area(area_id);
                 sfx_play(snd_item_get);
                 game_save_to_disk();
@@ -1379,6 +1377,15 @@ if (route_state == "PLAYING") {
                 hof_first_clear = !game_is_item_collected("hall_of_fame");
                 game_mark_item_collected("hall_of_fame");
                 game_complete_area(area_id);
+                game_unlock_achievement("ach_champion");
+                if (game_is_nuzlocke()) {
+                    game_unlock_achievement("ach_nuzlocke_win");
+                }
+                var _hc_lc = game_is_nuzlocke() || (!variable_struct_exists(global.game, "level_cap_enabled") || global.game.level_cap_enabled);
+                var _hc_bs = game_is_nuzlocke() ? "SET" : (variable_struct_exists(global.game, "battle_style") ? global.game.battle_style : "SHIFT");
+                if (_hc_lc && _hc_bs == "SET") {
+                    game_unlock_achievement("ach_hardcore_champ");
+                }
                 game_reset_elite_four();
                 game_heal_team();
                 game_save_to_disk();
@@ -1415,6 +1422,30 @@ if (route_state == "PLAYING") {
             break;
         }
         if (_alive_or_pending <= 0) {
+            if (game_is_nuzlocke()) {
+                nuzlocke_go_snapshot = [];
+                for (var _nsi = 0; _nsi < array_length(global.game.team); _nsi++) {
+                    var _nsu = global.game.team[_nsi];
+                    array_push(nuzlocke_go_snapshot, {
+                        id: _nsu.id,
+                        name: game_get_unit_name(_nsu),
+                        level: _nsu.level,
+                        is_shiny: (variable_struct_exists(_nsu, "is_shiny") && _nsu.is_shiny)
+                    });
+                }
+                nuzlocke_go_badges = global.game.badges;
+                nuzlocke_go_dex = game_get_pokedex_count();
+                nuzlocke_go_area = area_title;
+                nuzlocke_go_fallen_total = array_length(nuzlocke_go_snapshot) + (variable_struct_exists(global.game, "nuzlocke_fallen") ? array_length(global.game.nuzlocke_fallen) : 0);
+                nuzlocke_go_timer = 0;
+                // Wipe save immediately (preserving Achievements & Options) so reload cannot cheat!
+                game_save_options();
+                game_achievements_save();
+                game_wipe_save_file();
+                sfx_play(snd_cancel);
+                route_state = "NUZLOCKE_GAME_OVER";
+                break;
+            }
             defeat_penalty = 0;
             if (!is_undefined(last_trainer_ref) && !last_trainer_ref.defeated && last_trainer_ref.reward > 0) {
                 defeat_penalty = min(global.game.money, round(last_trainer_ref.reward * 0.5));
@@ -2445,6 +2476,11 @@ if (route_state == "PLAYING") {
             game_mark_pokedex_seen(trade_new_unit.id);
             variable_struct_set(global.game.pokedex_caught, string(trade_new_unit.id), true);
             game_mark_item_collected(trade_cfg.flag);
+            game_unlock_achievement("ach_trade");
+            if (variable_struct_exists(trade_new_unit, "is_shiny") && trade_new_unit.is_shiny) {
+                game_unlock_achievement("ach_catch_shiny");
+            }
+            game_sync_achievements(false);
             game_save_to_disk();
             trade_flash = 1.0;
             sfx_play(snd_level_up);
@@ -2464,6 +2500,13 @@ if (route_state == "PLAYING") {
     if (hof_timer >= 45 && (_in.confirm_key || _in.cancel_key || _in.mouse_click)) {
         sfx_play(snd_select);
         game_enter_area("indigo_plateau");
+    }
+} else if (route_state == "NUZLOCKE_GAME_OVER") {
+    in_active_battle = false;
+    nuzlocke_go_timer += 1;
+    if (nuzlocke_go_timer >= 50 && (_in.confirm_key || _in.cancel_key || _in.mouse_click)) {
+        sfx_play(snd_select);
+        game_reset_save(false);
     }
 } else if (route_state == "DEFEAT") {
     if (_in.confirm_key || _in.cancel_key || _in.mouse_click) {

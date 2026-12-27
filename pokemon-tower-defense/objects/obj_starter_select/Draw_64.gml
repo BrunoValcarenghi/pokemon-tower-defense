@@ -19,6 +19,16 @@ if (sprite_exists(spr_player_red_2x)) {
     draw_sprite(spr_player_red_2x, 0, red_pos.x, red_pos.y);
 }
 
+if (game_is_nuzlocke()) {
+    draw_set_color(make_color_rgb(124, 36, 152));
+    draw_rectangle(vx + 324, 10, vx + 470, 34, false);
+    draw_set_color(make_color_rgb(248, 212, 84));
+    draw_rectangle(vx + 324, 10, vx + 470, 34, true);
+    draw_set_halign(fa_center);
+    ui_draw_text_shadow(vx + 397, 15, ui_tr("MODO NUZLOCKE", "NUZLOCKE MODE"), c_white, make_color_rgb(48, 12, 64));
+    draw_set_halign(fa_left);
+}
+
 for (var _i = 0; _i < 3; _i++) {
     var _s = starters[_i];
     var _bp = ball_positions[_i];
@@ -199,14 +209,15 @@ if (state == "LANG_SELECT") {
     ui_draw_text_shadow_2x(vcx, 62, "LANGUAGE / IDIOMA", c_white, make_color_rgb(20, 52, 96));
 
     ui_use_gba_font();
-    ui_draw_text_shadow(vcx, 110, "Select your language / Escolha seu idioma", make_color_rgb(72, 78, 94));
+    ui_draw_text_shadow(vcx, 104, "Select language / Escolha / Elige tu idioma", make_color_rgb(72, 78, 94));
 
     var _lbtns = [
-        { rect: lang_en_rect, label: "ENGLISH",            col: make_color_rgb(52, 124, 196) },
-        { rect: lang_pt_rect, label: "PORTUGUÊS (PT-BR)",  col: make_color_rgb(56, 158, 76) }
+        { rect: lang_en_rect, label: "ENGLISH",   col: make_color_rgb(52, 124, 196) },
+        { rect: lang_pt_rect, label: "PORTUGUÊS", col: make_color_rgb(56, 158, 76) },
+        { rect: lang_es_rect, label: "ESPAÑOL",   col: make_color_rgb(208, 124, 44) }
     ];
     ui_use_gba_font_2x();
-    for (var _li = 0; _li < 2; _li++) {
+    for (var _li = 0; _li < 3; _li++) {
         var _lb = _lbtns[_li];
         var _lr = _lb.rect;
         var _lact = (lang_sel == _li);
@@ -216,14 +227,14 @@ if (state == "LANG_SELECT") {
         draw_rectangle(_lr[0] + 2, _lr[1] + 2, _lr[2] - 2, _lr[3] - 2, false);
         var _lcx = (_lr[0] + _lr[2]) * 0.5;
         if (_lact) {
-            ui_draw_text_shadow_2x(_lcx, _lr[1] + 10, "> " + _lb.label, c_white, make_color_rgb(32, 40, 56));
+            ui_draw_text_shadow_2x(_lcx, _lr[1] + 8, "> " + _lb.label, c_white, make_color_rgb(32, 40, 56));
         } else {
-            ui_draw_text_shadow_2x(_lcx, _lr[1] + 10, _lb.label, make_color_rgb(72, 78, 94));
+            ui_draw_text_shadow_2x(_lcx, _lr[1] + 8, _lb.label, make_color_rgb(72, 78, 94));
         }
     }
 
     ui_use_gba_font();
-    ui_draw_text_shadow(vcx, 276, "[Arrows / Mouse] Select   [Z / Click] Confirm", make_color_rgb(104, 112, 128));
+    ui_draw_text_shadow(vcx, 286, "[Arrows / Mouse] Select   [Z / Click] Confirm", make_color_rgb(104, 112, 128));
     draw_set_halign(fa_left);
 } else if (state == "TUTORIAL_ASK") {
     draw_set_alpha(0.62);

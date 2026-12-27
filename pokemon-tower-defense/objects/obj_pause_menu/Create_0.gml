@@ -14,24 +14,43 @@ menu_state = "CLOSED";
 anim_time = 0;
 
 start_items = [
-    { id: "POKEDEX", label: "POKÉDEX", desc_pt: "Ver sua Pokédex de Kanto.", desc_en: "View your Kanto Pokédex." },
-    { id: "POKEMON", label: "POKÉMON", desc_pt: "Gerenciar sua equipe.",     desc_en: "Manage your party." },
-    { id: "BAG",     label: "BAG",     desc_pt: "Itens e Pokébolas.",        desc_en: "Items & Poké Balls." },
-    { id: "RED",     label: "RED",     desc_pt: "Cartão de Treinador.",      desc_en: "Trainer Card." },
-    { id: "OPTION",  label: "OPTION",  desc_pt: "Idioma e volumes.",         desc_en: "Language & audio." },
-    { id: "EXIT",    label: "EXIT",    desc_pt: "Fechar este menu.",         desc_en: "Close this menu." }
+    { id: "POKEDEX",      label_pt: "POKÉDEX",    label_en: "POKÉDEX",  desc_pt: "Ver sua Pokédex de Kanto.",     desc_en: "View your Kanto Pokédex." },
+    { id: "POKEMON",      label_pt: "POKÉMON",    label_en: "POKÉMON",  desc_pt: "Gerenciar e renomear equipe.",  desc_en: "Manage & rename party." },
+    { id: "BAG",          label_pt: "BAG",        label_en: "BAG",      desc_pt: "Itens, Pokébolas, TMs e HMs.",  desc_en: "Items, Balls, TMs & HMs." },
+    { id: "RED",          label_pt: "RED",        label_en: "RED",      desc_pt: "Cartão de Treinador.",          desc_en: "Trainer Card." },
+    { id: "ACHIEVEMENTS", label_pt: "CONQUISTAS", label_en: "TROPHIES", desc_pt: "Ver suas conquistas globais.",  desc_en: "View your global achievements." },
+    { id: "OPTION",       label_pt: "OPTION",     label_en: "OPTION",   desc_pt: "Nuzlocke, idioma e reset.",     desc_en: "Nuzlocke, audio & reset." },
+    { id: "EXIT",         label_pt: "EXIT",       label_en: "EXIT",     desc_pt: "Fechar este menu.",             desc_en: "Close this menu." }
 ];
 start_sel = 0;
 
 party_sel = 0;
 party_action_sel = 0;
-party_actions = ["SUMMARY", "SWITCH", "ITEM", "CANCEL"];
+party_actions = ["SUMMARY", "SWITCH", "ITEM", "RENAME", "CANCEL"];
 switch_from = -1;
 party_item_sel = 0;
 party_item_options = [];
 party_item_owner_idx = -1;
 party_equip_list = [];
 party_equip_sel = 0;
+
+// Nickname Naming Screen state
+rename_unit_idx = -1;
+rename_buf = "";
+rename_keys = [
+    "A","B","C","D","E","F","G","H","I","J",
+    "K","L","M","N","O","P","Q","R","S","T",
+    "U","V","W","X","Y","Z","0","1","2","3",
+    "4","5","6","7","8","9"," ","DEL"
+];
+rename_hover_key = -1;
+
+// Option confirmations & Achievements viewer state
+confirm_nuz_sel = 1;   // Default NO for safety!
+confirm_reset_sel = 1; // Default NO for safety!
+ach_defs = game_get_achievement_defs();
+ach_sel = 0;
+ach_scroll = 0;
 
 summary_page = 0;
 summary_poke_idx = 0;

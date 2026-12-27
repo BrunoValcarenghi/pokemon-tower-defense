@@ -13,11 +13,11 @@ var _my = _in.mouse_y_gui;
 
 if (state == "LANG_SELECT") {
     if (_in.up || _in.left) {
-        if (lang_sel != 0) { sfx_play(snd_cursor); }
-        lang_sel = 0;
+        lang_sel = (lang_sel + 2) mod 3;
+        sfx_play(snd_cursor);
     } else if (_in.down || _in.right) {
-        if (lang_sel != 1) { sfx_play(snd_cursor); }
-        lang_sel = 1;
+        lang_sel = (lang_sel + 1) mod 3;
+        sfx_play(snd_cursor);
     }
 
     var _hlang = -1;
@@ -25,6 +25,8 @@ if (state == "LANG_SELECT") {
         _hlang = 0;
     } else if (ui_point_in_rect(_mx, _my, lang_pt_rect[0], lang_pt_rect[1], lang_pt_rect[2], lang_pt_rect[3])) {
         _hlang = 1;
+    } else if (ui_point_in_rect(_mx, _my, lang_es_rect[0], lang_es_rect[1], lang_es_rect[2], lang_es_rect[3])) {
+        _hlang = 2;
     }
     if (_hlang != -1 && (_in.mouse_moved || _in.mouse_click)) {
         if (lang_sel != _hlang) { sfx_play(snd_cursor); }
@@ -32,7 +34,7 @@ if (state == "LANG_SELECT") {
     }
 
     if (_in.confirm_key || (_in.mouse_click && _hlang != -1)) {
-        global.game.language = (lang_sel == 0) ? "EN" : "PT";
+        global.game.language = (lang_sel == 0) ? "EN" : ((lang_sel == 1) ? "PT" : "ES");
         game_save_options();
         sfx_play(snd_select);
         tut_ask_sel = 0;

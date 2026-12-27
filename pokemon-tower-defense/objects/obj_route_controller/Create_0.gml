@@ -4624,8 +4624,8 @@ var _team_len = is_safari_zone ? 0 : array_length(global.game.team);
 var _spawn_order = 0;
 for (var _i = 0; _i < _team_len; _i++) {
     var _tm = global.game.team[_i];
-    if (_tm.hp <= 0) {
-        continue; // Fainted Pokémon stay fainted until healed at a Poké Center or via Revive!
+    if (_tm.hp <= 0 || (game_is_nuzlocke() && variable_struct_exists(_tm, "dead") && _tm.dead)) {
+        continue; // Fainted/fallen Pokémon stay out until healed (or buried in Nuzlocke)!
     }
     var _lane_offsets = [0, -2, 2, -1, 1, 0];
     var _spd = _tm.base_stats.speed;
@@ -4821,6 +4821,18 @@ get_status_duration = function(_st) {
     return 0;
 };
 
+handle_team_unit_faint = function(_tu) {
+    _tu.alive = false;
+    _tu.hp = 0;
+    _tu.ref.hp = 0;
+    if (game_is_nuzlocke()) {
+        _tu.ref.dead = true;
+        spawn_float(_tu.x, _tu.y - 26, "R.I.P. " + string_upper(game_get_unit_name(_tu.ref)), make_color_rgb(232, 64, 72));
+    } else {
+        spawn_float(_tu.x, _tu.y - 24, ui_tr("DESMAIOU!", "FAINTED!"), make_color_rgb(232, 76, 68));
+    }
+};
+
 throw_pokeball_at = function(_wild, _confirmed) {
     if (variable_struct_exists(_wild, "is_ghost") && _wild.is_ghost) {
         spawn_float(_wild.x, _wild.y - 20, ui_tr("PRECISA DO SILPH SCOPE!", "NEED SILPH SCOPE!"), make_color_rgb(208, 168, 255));
@@ -4828,6 +4840,15 @@ throw_pokeball_at = function(_wild, _confirmed) {
         return;
     }
     if (_wild.being_captured) {
+        return;
+    }
+    if (game_is_nuzlocke() && !game_nuzlocke_can_catch(area_id)) {
+        spawn_float(_wild.x, _wild.y - 20, ui_tr("NUZLOCKE: 1 POR ROTA!", "NUZLOCKE: 1 PER ROUTE!"), make_color_rgb(212, 112, 248));
+        sfx_play(snd_cancel);
+        return;
+    }
+    if (game_is_nuzlocke() && array_length(capture_balls) > 0) {
+        sfx_play(snd_cancel);
         return;
     }
     if (is_safari_zone) {
@@ -4901,6 +4922,15 @@ throw_pokeball_at_boss = function(_boss_tr, _confirmed) {
     }
     if (variable_struct_exists(_boss_tr, "is_uncapturable") && _boss_tr.is_uncapturable) {
         spawn_float(_boss_tr.x, _boss_tr.y - 24, ui_tr("NÃO PODE CAPTURAR!", "CAN'T CATCH IT!"), make_color_rgb(232, 132, 248));
+        sfx_play(snd_cancel);
+        return;
+    }
+    if (game_is_nuzlocke() && !game_nuzlocke_can_catch(area_id)) {
+        spawn_float(_boss_tr.x, _boss_tr.y - 24, ui_tr("NUZLOCKE: 1 POR ROTA!", "NUZLOCKE: 1 PER ROUTE!"), make_color_rgb(212, 112, 248));
+        sfx_play(snd_cancel);
+        return;
+    }
+    if (game_is_nuzlocke() && array_length(capture_balls) > 0) {
         sfx_play(snd_cancel);
         return;
     }
@@ -5081,6 +5111,12 @@ master_ball_just_got = false;
 lostelle_just_saved = false;
 hof_timer = 0;
 hof_first_clear = false;
+nuzlocke_go_timer = 0;
+nuzlocke_go_snapshot = [];
+nuzlocke_go_badges = 0;
+nuzlocke_go_dex = 0;
+nuzlocke_go_area = "";
+nuzlocke_go_fallen_total = 0;
 cape_tutor_sel = 0;
 cape_tutor_unit = undefined;
 cape_tutor_move = undefined;

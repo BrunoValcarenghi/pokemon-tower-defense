@@ -62,8 +62,8 @@ for (var _i = 0; _i < 3; _i++) {
 
 selected_index = 0;
 prev_selected_index = 0;
-state = "LANG_SELECT"; // LANG_SELECT -> TUTORIAL_ASK -> TUTORIAL -> BROWSE -> CONFIRM -> TRANSITION
-lang_sel = (global.game.language == "PT") ? 1 : 0; // 0 = ENGLISH (default), 1 = PORTUGUÊS
+state = game_is_nuzlocke() ? "BROWSE" : "LANG_SELECT"; // LANG_SELECT -> TUTORIAL_ASK -> TUTORIAL -> BROWSE -> CONFIRM -> TRANSITION
+lang_sel = (global.game.language == "PT") ? 1 : ((global.game.language == "ES") ? 2 : 0); // 0 = ENGLISH (default), 1 = PORTUGUÊS, 2 = ESPAÑOL
 tut_ask_sel = 0; // 0 = SIM/YES, 1 = NÃO/NO
 tut_page = 0;
 confirm_choice = 0;
@@ -120,8 +120,9 @@ display_stats = {
 
 btn_yes_rect = [vcx - 134, 212, vcx - 6, 240];
 btn_no_rect = [vcx + 6, 212, vcx + 134, 240];
-lang_en_rect = [vcx - 156, 150, vcx + 156, 194];
-lang_pt_rect = [vcx - 156, 206, vcx + 156, 250];
+lang_en_rect = [vcx - 156, 134, vcx + 156, 174];
+lang_pt_rect = [vcx - 156, 184, vcx + 156, 224];
+lang_es_rect = [vcx - 156, 234, vcx + 156, 274];
 tut_yes_rect = [vcx - 148, 206, vcx - 12, 242];
 tut_no_rect  = [vcx + 12,  206, vcx + 148, 242];
 tut_prev_rect = [vx + 28,  298, vx + 150, 330];

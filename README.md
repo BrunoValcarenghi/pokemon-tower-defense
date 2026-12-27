@@ -10,7 +10,7 @@ Pokemon Reverse Tower Defense is an independent fan-made project that reimagines
 
 Instead of placing static towers, your team of Pokemon marches in formation along authentic FireRed routes, attacking wild Pokemon and defending trainers positioned along the way. Wild Pokemon can be weakened and captured directly on the map, while route trainers and Gym Leaders block your path until defeated.
 
-Development is being carried out in stages, progressing city by city through Kanto. Version 0.5 completes the entire main Kanto journey from Pallet Town all the way through Saffron City (Silph Co. and Sabrina), Seafoam Islands (Articuno), Cinnabar Island (Pokemon Mansion, Fossil Lab, and Blaine), the Sevii Islands 1-3 (Biker Gang, Mt. Ember Rockets & Moltres, Cape Brink Tutor, and Berry Forest), Viridian Gym (Giovanni), Victory Road, and the full Pokemon League (Elite Four, Champion Blue, and Hall of Fame) — totaling 175 playable areas, all 8 Gym Badges, and 145 reachable species!
+Development is being carried out in stages, progressing city by city through Kanto. Version 0.6 expands the complete Kanto & Sevii Islands 1-3 campaign (175 playable areas, all 8 Gym Badges, and the Pokemon League) with **built-in Nuzlocke Mode**, **24 global persistent Achievements** with tiered Poke Ball badges, **Pokemon Nicknaming**, **Reset Save**, **all 9 official FireRed in-game NPC trades** (`149/151 reachable Gen-1 species`), and full **3-language support (English, Português, and Español)**!
 
 ## Legal Disclaimer
 
@@ -163,6 +163,29 @@ You can also play the game directly in your browser on itch.io.
 - **Master Ball Confirmation Popup:** Pauses combat and prompts with the target's name and level (defaulting to `NO`) before throwing your Master Ball.
 - **Non-Linear Mid-Game Gym Badges:** Individual badge flags allow challenging Erika, Koga, Sabrina, and Blaine in any order, faithful to FireRed.
 - **Rebalanced Shiny Rates & Boss Arena Rules:** `1/1024` Shiny odds for common wilds, `1/256` for starters, trades, gifts, and Bosses; zero wild encounters in all Boss arenas (`Zapdos`, `Articuno`, `Moltres`, `Marowak`, `Hypno`); `145 reachable Gen-1 species` with full shiny sprite coverage.
+
+## Update - Version 0.6
+
+### Nuzlocke Mode, Global Achievements, Nicknaming, Spanish Localization & All Official Trades
+
+- **Built-in Nuzlocke Mode (`MENU -> OPTION`):**
+  - Enabling Nuzlocke prompts for confirmation (defaulting to `NO`), cleanly resets the active save (preserving global Achievements and Options), and starts a Nuzlocke run with a badge on Oak's Lab and the Trainer Card.
+  - Locks `LEVEL CAP = ON` and `BATTLE STYLE = SET` (disabling mid-battle sidebar reordering), enforces **1 capture per route/zone** (with live `NUZ 1` / `NUZ 0` HUD indicator), and enables **permadeath** (Revives blocked; fainted Pokemon are buried on Center heal with held items safely returned to the Bag).
+  - If your entire team faints on a route, triggers a **Hall-of-Fame-style Memorial Game Over screen** showcasing your fallen squad and run stats, automatically wiping the save while keeping all Achievements.
+  - Can be turned OFF anytime without resetting your save.
+- **24 Global Persistent Achievements (`MENU -> TROPHIES / CONQUISTAS / LOGROS`):**
+  - Stored globally in `pokemon_rtd_achievements.ini` so they persist across save resets and Nuzlocke wipeouts, with automatic retroactive sync for existing saves.
+  - Features tiered official **Poke Ball badges** by difficulty: **Poke Ball** (First Catch, Gyms 1-3, Pokedex 15, NPC Trade), **Great Ball** (Gyms 4-6, Pokedex 50, Fossil Revive, Sevii Hero), **Ultra Ball** (Gyms 7-8, Kanto Champion, Pokedex 100, Articuno, Zapdos, Moltres, First Shiny), and **Master Ball** (Nuzlocke Champion, Tactical Master [Level Cap + SET], Pokedex 151/151, Mewtwo).
+  - Live sliding notification banner whenever an achievement unlocks.
+- **Pokemon Nicknaming (`MENU -> POKEMON -> RENAME`):**
+  - HTML5-safe FireRed-style Naming Screen supporting both physical keyboard typing (`A-Z`, `0-9`, `Space`, `Backspace`, `Enter`, `ESC`) and a clickable on-screen GBA letter grid (up to 10 characters; clearing restores the species name).
+  - Nicknames persist in saves and display across the Sidebar, Party, Summary, PC Box, Trades, Move Tutors, and Hall of Fame.
+- **Reset Save Option (`MENU -> OPTION -> RESET SAVE`):**
+  - Confirmation popup (default `NO`) with reliable Windows + HTML5/itch.io save wiping that preserves global Achievements and Options.
+- **Full Latin American Spanish Support (`ENGLISH` / `PORTUGUÊS` / `ESPAÑOL`):**
+  - Added Spanish glyphs (`Ñ`, `ñ`, `¡`, `¿`, `Ü`, `ü`) directly into both GBA pixel fonts (`spr_font_gba` and `spr_font_gba_2x`) and translated the entire UI, 6-page tutorial, menus, Pokedex, achievements, items, Gyms, NPCs, and League into natural Latin American Spanish.
+- **All 9 Official FireRed In-Game NPC Trades (`149/151 Reachable Species`):**
+  - Added the 6 remaining official trades in nearby Pokemon Centers: **Jynx** (Cerulean), **Lickitung** (Fuchsia), **Nidorina** (Vermilion), and **Tangela**, **Seel**, & **Electrode** (Cinnabar), leaving only Mewtwo and Mew for the upcoming Post-Game.
 
 ## How Can I Support the Project?
 

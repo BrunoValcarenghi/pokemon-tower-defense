@@ -1,4 +1,5 @@
 if (menu_state == "CLOSED") {
+    ui_draw_achievement_toast();
     exit;
 }
 
@@ -16,14 +17,15 @@ if (menu_state == "START") {
     draw_rectangle(vx, 0, 640, 360, false);
     draw_set_alpha(1);
 
-    ui_draw_panel(vx + 320, 22, vx + 474, 212);
+    ui_draw_panel(vx + 300, 18, vx + 474, 234);
     ui_use_gba_font_2x();
     for (var _i = 0; _i < array_length(start_items); _i++) {
-        var _ry = 34 + (_i * 27);
+        var _ry = 30 + (_i * 27);
         if (_i == start_sel) {
-            ui_draw_text_shadow_2x(vx + 334, _ry, ">", make_color_rgb(64, 68, 84));
+            ui_draw_text_shadow_2x(vx + 314, _ry, ">", make_color_rgb(64, 68, 84));
         }
-        ui_draw_text_shadow_2x(vx + 352, _ry, start_items[_i].label, make_color_rgb(56, 60, 72));
+        var _slbl = ui_tr(start_items[_i].label_pt, start_items[_i].label_en);
+        ui_draw_text_shadow_2x(vx + 332, _ry, _slbl, make_color_rgb(56, 60, 72));
     }
 
     draw_set_color(make_color_rgb(24, 96, 164));
@@ -367,7 +369,7 @@ if (menu_state == "PARTY" || menu_state == "PARTY_ACTION" || menu_state == "BAG_
         ui_use_gba_font_2x();
         var _psh = make_color_rgb(32, 64, 92);
         var _p_sh = variable_struct_exists(_p, "is_shiny") && _p.is_shiny;
-        var _pnm = (_p_sh ? "*" : "") + string_upper(string_copy(_p.name, 1, 9));
+        var _pnm = (_p_sh ? "*" : "") + string_upper(string_copy(game_get_unit_name(_p), 1, 9));
         var _pnm_col = _p_sh ? make_color_rgb(255, 236, 112) : c_white;
         if (_slot == 0) {
             ui_draw_text_shadow_2x(_r[0] + 46, _r[1] + 10, _pnm, _pnm_col, _psh);
@@ -446,13 +448,14 @@ if (menu_state == "PARTY" || menu_state == "PARTY_ACTION" || menu_state == "BAG_
     ui_draw_text_shadow_2x(vx + 22, 322, _prompt, make_color_rgb(56, 60, 72));
 
     if (menu_state == "PARTY_ACTION") {
-        ui_draw_panel(vx + 306, 172, vx + 474, 304);
+        ui_draw_panel(vx + 306, 146, vx + 474, 304);
         for (var _ai = 0; _ai < array_length(party_actions); _ai++) {
-            var _ay = 184 + (_ai * 28);
+            var _ay = 158 + (_ai * 28);
             if (_ai == party_action_sel) {
                 ui_draw_text_shadow_2x(vx + 318, _ay, ">", make_color_rgb(224, 56, 48));
             }
-            ui_draw_text_shadow_2x(vx + 336, _ay, party_actions[_ai], make_color_rgb(56, 60, 72));
+            var _pa_lbl = (party_actions[_ai] == "RENAME") ? ui_tr("RENOMEAR", "RENAME") : party_actions[_ai];
+            ui_draw_text_shadow_2x(vx + 336, _ay, _pa_lbl, make_color_rgb(56, 60, 72));
         }
     } else if (menu_state == "PARTY_ITEM_ACTION") {
         var _ilen_d = array_length(party_item_options);
@@ -514,8 +517,8 @@ if (menu_state == "PARTY" || menu_state == "PARTY_ACTION" || menu_state == "BAG_
         ui_draw_text_shadow_2x(vcx, 86, ui_tr("TROCAR ITEM SEGURADO?", "SWAP HELD ITEM?"), make_color_rgb(208, 120, 40));
 
         var _sw_msg = ui_tr(
-            string_upper(swap_confirm_target.name) + " já segura " + swap_confirm_target.item + ".\nTrocar por " + swap_confirm_item.name + "?",
-            string_upper(swap_confirm_target.name) + " holds " + swap_confirm_target.item + ".\nSwap for " + swap_confirm_item.name + "?"
+            string_upper(game_get_unit_name(swap_confirm_target)) + " já segura " + swap_confirm_target.item + ".\nTrocar por " + swap_confirm_item.name + "?",
+            string_upper(game_get_unit_name(swap_confirm_target)) + " holds " + swap_confirm_target.item + ".\nSwap for " + swap_confirm_item.name + "?"
         );
         ui_draw_text_ext_shadow_2x(vcx, 118, _sw_msg, 24, 400, make_color_rgb(56, 60, 72));
 
@@ -587,7 +590,7 @@ if (menu_state == "SUMMARY") {
     var _gsym2 = (_sp.gender == "M") ? "♂" : "♀";
     var _lh_sh = make_color_rgb(80, 76, 98);
     ui_draw_text_shadow_2x(vx + 8, 34, "Lv" + string(_sp.level), c_white, _lh_sh);
-    ui_draw_text_shadow_2x(vx + 68, 34, string_upper(_sp.name), c_white, _lh_sh);
+    ui_draw_text_shadow_2x(vx + 68, 34, string_upper(game_get_unit_name(_sp)), c_white, _lh_sh);
     ui_draw_text_shadow_2x(vx + 216, 34, _gsym2, _gcol2, _lh_sh);
 
     // Left Pokémon Front Sprite & Poké Ball at EXACT 2.0x integer scale (matching 2x pixel grid!)
@@ -725,9 +728,21 @@ if (menu_state == "TRAINER_CARD") {
     ui_draw_text_shadow_2x(vx + 298, 132, "$" + string(global.game.money), _tc_ink, _tc_sh);
     ui_draw_text_shadow_2x(vx + 298, 164, string(game_get_pokedex_count()), _tc_ink, _tc_sh);
     ui_draw_text_shadow_2x(vx + 298, 196, game_get_play_time_string(), _tc_ink, _tc_sh);
-    var _lc_on = (!variable_struct_exists(global.game, "level_cap_enabled") || global.game.level_cap_enabled);
+    var _lc_on = game_is_nuzlocke() || (!variable_struct_exists(global.game, "level_cap_enabled") || global.game.level_cap_enabled);
     ui_draw_text_shadow_2x(vx + 298, 76, _lc_on ? ("CAP Lv" + string(game_get_level_cap())) : "CAP OFF", make_color_rgb(184, 72, 68), _tc_sh);
     draw_set_halign(fa_left);
+
+    if (game_is_nuzlocke()) {
+        draw_set_color(make_color_rgb(124, 36, 152));
+        draw_rectangle(vx + 54, 102, vx + 178, 122, false);
+        draw_set_color(make_color_rgb(248, 212, 84));
+        draw_rectangle(vx + 54, 102, vx + 178, 122, true);
+        ui_use_gba_font();
+        draw_set_halign(fa_center);
+        ui_draw_text_shadow(vx + 116, 106, "MODO NUZLOCKE", c_white, make_color_rgb(48, 12, 64));
+        draw_set_halign(fa_left);
+        ui_use_gba_font_2x();
+    }
 
     // Draw earned Gym Badges centered inside the 8 Trainer Card slots!
     // Slot centers: x = vx + 80 + (slot * 48), y = 271
@@ -962,8 +977,171 @@ if (menu_state == "FLY_MAP") {
     exit;
 }
 
-// 6. AUTHENTIC FIRERED OPTION SCREEN (Img 3 layout + 2x GBA font!)
-if (menu_state == "OPTION") {
+// 5C. INTERACTIVE NICKNAME RENAMING SCREEN (Keyboard + On-Screen GBA Grid!)
+if (menu_state == "PARTY_RENAME" && rename_unit_idx >= 0 && rename_unit_idx < array_length(global.game.team)) {
+    var _ru_d = global.game.team[rename_unit_idx];
+    draw_set_color(make_color_rgb(24, 36, 56));
+    draw_rectangle(vx, 0, 640, 360, false);
+
+    // Header
+    draw_set_color(make_color_rgb(40, 96, 176));
+    draw_rectangle(vx, 0, 640, 34, false);
+    draw_set_color(make_color_rgb(18, 56, 112));
+    draw_rectangle(vx, 32, 640, 34, false);
+    ui_use_gba_font_2x();
+    draw_set_halign(fa_center);
+    ui_draw_text_shadow_2x(vcx, 4, ui_tr("RENOMEAR POKÉMON", "RENAME POKÉMON"), c_white, make_color_rgb(16, 40, 88));
+    draw_set_halign(fa_left);
+
+    // Pokémon preview + live nickname field
+    ui_draw_panel(vx + 16, 44, vx + 464, 122);
+    var _rico = game_get_map_icon_sprite(_ru_d.id);
+    if (sprite_exists(_rico)) {
+        draw_sprite_ext(_rico, _ic_frame mod max(1, sprite_get_number(_rico)), vx + 58, 84, 1.5, 1.5, 0, c_white, 1);
+    }
+    ui_use_gba_font();
+    ui_draw_text_shadow(vx + 96, 54, ui_tr("DIGITE NO TECLADO OU CLIQUE NAS LETRAS (MÁX 10):", "TYPE ON KEYBOARD OR CLICK LETTERS (MAX 10):"), make_color_rgb(80, 92, 116));
+
+    draw_set_color(make_color_rgb(36, 42, 58));
+    draw_rectangle(vx + 96, 74, vx + 444, 110, false);
+    draw_set_color(c_white);
+    draw_rectangle(vx + 98, 76, vx + 442, 108, false);
+
+    ui_use_gba_font_2x();
+    var _blink = ((floor(anim_time / 18) mod 2) == 0) && (string_length(rename_buf) < 10);
+    ui_draw_text_shadow_2x(vx + 110, 81, rename_buf + (_blink ? "_" : ""), make_color_rgb(40, 46, 62), make_color_rgb(208, 212, 220));
+    draw_set_halign(fa_right);
+    ui_use_gba_font();
+    ui_draw_text_shadow(vx + 436, 86, string(string_length(rename_buf)) + "/10", make_color_rgb(120, 128, 148));
+    draw_set_halign(fa_left);
+
+    // Clickable GBA Key Grid (A-Z, 0-9, SPACE, DEL)
+    ui_use_gba_font_2x();
+    draw_set_halign(fa_center);
+    for (var _ki2 = 0; _ki2 < array_length(rename_keys); _ki2++) {
+        var _kc2 = _ki2 mod 10;
+        var _kr2 = floor(_ki2 / 10);
+        var _kx1 = vx + 24 + (_kc2 * 43);
+        var _ky1 = 136 + (_kr2 * 36);
+        var _kw2 = (_ki2 == 37) ? 80 : 38;
+        var _khv = (_ki2 == rename_hover_key);
+        var _kbg = (_ki2 == 37) ? make_color_rgb(196, 72, 64) : (_khv ? make_color_rgb(76, 152, 228) : make_color_rgb(236, 236, 228));
+        draw_set_color(_khv ? make_color_rgb(252, 224, 72) : make_color_rgb(52, 60, 82));
+        draw_rectangle(_kx1, _ky1, _kx1 + _kw2, _ky1 + 30, false);
+        draw_set_color(_kbg);
+        draw_rectangle(_kx1 + 2, _ky1 + 2, _kx1 + _kw2 - 2, _ky1 + 28, false);
+        var _klbl = (rename_keys[_ki2] == " ") ? "_" : rename_keys[_ki2];
+        var _ktcol = (_ki2 == 37 || _khv) ? c_white : make_color_rgb(48, 52, 68);
+        ui_draw_text_shadow_2x(_kx1 + (_kw2 * 0.5), _ky1 + 4, _klbl, _ktcol, (_ki2 == 37 || _khv) ? make_color_rgb(28, 32, 44) : make_color_rgb(208, 208, 200));
+    }
+
+    // Bottom action buttons: CLEAR / OK / CANCEL
+    var _rbtns = [
+        { x1: vx + 24,  x2: vx + 156, lbl: ui_tr("LIMPAR", "CLEAR"),   col: make_color_rgb(132, 112, 168) },
+        { x1: vx + 170, x2: vx + 312, lbl: ui_tr("OK (SALVAR)", "SAVE"), col: make_color_rgb(56, 156, 76) },
+        { x1: vx + 326, x2: vx + 456, lbl: ui_tr("CANCELAR", "CANCEL"), col: make_color_rgb(184, 68, 64) }
+    ];
+    for (var _rb = 0; _rb < 3; _rb++) {
+        var _b = _rbtns[_rb];
+        draw_set_color(make_color_rgb(248, 232, 164));
+        draw_rectangle(_b.x1, 290, _b.x2, 326, false);
+        draw_set_color(_b.col);
+        draw_rectangle(_b.x1 + 2, 292, _b.x2 - 2, 324, false);
+        ui_draw_text_shadow_2x((_b.x1 + _b.x2) * 0.5, 298, _b.lbl, c_white, make_color_rgb(28, 32, 44));
+    }
+    ui_use_gba_font();
+    ui_draw_text_shadow(vcx, 338, ui_tr("[Enter] Salvar   [Backspace] Apagar   [ESC] Cancelar", "[Enter] Save   [Backspace] Delete   [ESC] Cancel"), make_color_rgb(188, 212, 240), make_color_rgb(12, 20, 36));
+    draw_set_halign(fa_left);
+    draw_set_color(c_white);
+    exit;
+}
+
+// 5D. GLOBAL PERSISTENT ACHIEVEMENTS VIEWER
+if (menu_state == "ACHIEVEMENTS") {
+    draw_set_color(make_color_rgb(22, 28, 44));
+    draw_rectangle(vx, 0, 640, 360, false);
+
+    var _ac_tot = array_length(ach_defs);
+    var _ac_got = game_count_achievements();
+
+    // Royal Gold-Blue Header
+    draw_set_color(make_color_rgb(36, 78, 152));
+    draw_rectangle(vx, 0, 640, 62, false);
+    draw_set_color(make_color_rgb(248, 204, 68));
+    draw_rectangle(vx, 60, 640, 62, false);
+
+    ui_use_gba_font_2x();
+    ui_draw_text_shadow_2x(vx + 16, 8, ui_tr("CONQUISTAS", "ACHIEVEMENTS"), make_color_rgb(252, 224, 92), make_color_rgb(16, 28, 56));
+    draw_set_halign(fa_right);
+    ui_draw_text_shadow_2x(vx + 464, 8, string(_ac_got) + "/" + string(_ac_tot), c_white, make_color_rgb(16, 28, 56));
+    draw_set_halign(fa_left);
+
+    // Progress Bar
+    draw_set_color(make_color_rgb(16, 24, 44));
+    draw_rectangle(vx + 16, 40, vx + 464, 52, false);
+    draw_set_color(make_color_rgb(248, 204, 68));
+    draw_rectangle(vx + 18, 42, vx + 18 + (444 * (_ac_got / max(1, _ac_tot))), 50, false);
+
+    // 5 Visible Achievement Cards
+    var _ac_vis = 5;
+    for (var _vi = 0; _vi < _ac_vis; _vi++) {
+        var _idx = ach_scroll + _vi;
+        if (_idx >= _ac_tot) { break; }
+        var _ad = ach_defs[_idx];
+        var _unl = game_is_achievement_unlocked(_ad.id);
+        var _isel = (_idx == ach_sel);
+        var _cy = 72 + (_vi * 48);
+
+        var _aball = variable_struct_exists(_ad, "ball") ? _ad.ball : "poke_ball";
+        var _tcol = (_aball == "master_ball") ? make_color_rgb(196, 108, 248)
+            : ((_aball == "ultra_ball") ? make_color_rgb(252, 212, 72)
+            : ((_aball == "great_ball") ? make_color_rgb(96, 180, 252) : make_color_rgb(240, 108, 96)));
+
+        draw_set_color(_isel ? make_color_rgb(252, 224, 72) : (_unl ? _tcol : make_color_rgb(64, 74, 96)));
+        draw_rectangle(vx + 14, _cy, vx + 466, _cy + 44, false);
+        draw_set_color(_unl ? make_color_rgb(44, 56, 82) : make_color_rgb(30, 36, 52));
+        draw_rectangle(vx + 16, _cy + 2, vx + 464, _cy + 42, false);
+
+        // Tiered Poké Ball Badge (full color when unlocked, dark silhouette when locked!)
+        var _aspr = ui_get_item_sprite(_aball);
+        if (sprite_exists(_aspr)) {
+            draw_sprite_ext(_aspr, 0, vx + 36, _cy + 22, 1.35, 1.35, 0, _unl ? c_white : make_color_rgb(56, 64, 84), _unl ? 1.0 : 0.62);
+        }
+
+        ui_use_gba_font();
+        ui_draw_text_shadow(vx + 58, _cy + 6, ui_tr(_ad.title_pt, _ad.title_en), _unl ? _tcol : make_color_rgb(148, 158, 178), make_color_rgb(12, 16, 24));
+        ui_draw_text_shadow(vx + 58, _cy + 23, ui_tr(_ad.desc_pt, _ad.desc_en), _unl ? c_white : make_color_rgb(112, 122, 142), make_color_rgb(12, 16, 24));
+
+        draw_set_halign(fa_right);
+        ui_draw_text_shadow(vx + 454, _cy + 6, _unl ? "OK" : "---", _unl ? make_color_rgb(104, 232, 124) : make_color_rgb(104, 112, 132), make_color_rgb(12, 16, 24));
+        draw_set_halign(fa_left);
+    }
+
+    // Scroll arrows
+    if (ach_scroll > 0) {
+        draw_set_color(make_color_rgb(252, 224, 72));
+        draw_triangle(vcx - 6, 70, vcx + 6, 70, vcx, 63, false);
+    }
+    if (ach_scroll + _ac_vis < _ac_tot) {
+        draw_set_color(make_color_rgb(252, 224, 72));
+        draw_triangle(vcx - 6, 313, vcx + 6, 313, vcx, 320, false);
+    }
+
+    // Bottom footer bar
+    draw_set_color(make_color_rgb(24, 84, 156));
+    draw_rectangle(vx, 322, 640, 360, false);
+    draw_set_color(make_color_rgb(96, 168, 236));
+    draw_rectangle(vx, 322, 640, 324, false);
+    ui_use_gba_font();
+    draw_set_halign(fa_center);
+    ui_draw_text_shadow(vcx, 335, ui_tr("[W/S / Roda] Rolar   [X / Botão Dir.] Voltar   (Salvas globalmente!)", "[W/S / Wheel] Scroll   [X / Right Click] Back   (Saved globally!)"), c_white, make_color_rgb(16, 44, 88));
+    draw_set_halign(fa_left);
+    draw_set_color(c_white);
+    exit;
+}
+
+// 6. AUTHENTIC FIRERED OPTION SCREEN (+ Nuzlocke & Reset Save!)
+if (menu_state == "OPTION" || menu_state == "CONFIRM_NUZLOCKE" || menu_state == "CONFIRM_RESET_SAVE") {
     // Top FireRed blue header bar
     draw_set_color(make_color_rgb(16, 128, 216));
     draw_rectangle(vx, 0, 640, 32, false);
@@ -984,7 +1162,8 @@ if (menu_state == "OPTION") {
     draw_set_halign(fa_right);
     ui_draw_text_shadow(628, 10, ui_tr("[W/S] ESCOLHER  [A/D] MUDAR  [X] VOLTAR", "[W/S] PICK  [A/D] SWITCH  [X] CANCEL"), c_white, make_color_rgb(12, 56, 112));
     draw_set_halign(fa_center);
-    ui_draw_text_shadow(vcx, 333, ui_tr("[Setas/Mouse] Ajustar   [X] Voltar", "[Arrows/Mouse] Adjust   [X] Back"), c_white, make_color_rgb(16, 44, 88));
+    var _opt_foot = (status_timer > 0) ? status_msg : ui_tr("[Setas/Mouse] Ajustar   [X] Voltar", "[Arrows/Mouse] Adjust   [X] Back");
+    ui_draw_text_shadow(vcx, 333, _opt_foot, (status_timer > 0) ? make_color_rgb(252, 236, 112) : c_white, make_color_rgb(16, 44, 88));
     draw_set_halign(fa_left);
 
     // Top Title Box: OPTION
@@ -997,13 +1176,14 @@ if (menu_state == "OPTION") {
 
     ui_draw_text_shadow_2x(vx + 38, 41, ui_tr("OPÇÕES", "OPTION"), _opt_ink, _opt_sh);
 
-    // Main Options Box with FireRed gray inner fill & white active row highlight
-    ui_draw_panel(vx + 16, 82, vx + 464, 312);
+    // Main Options Box (9 crisp rows)
+    ui_draw_panel(vx + 16, 78, vx + 464, 314);
     draw_set_color(make_color_rgb(222, 224, 222));
-    draw_rectangle(vx + 26, 92, vx + 454, 302, false);
+    draw_rectangle(vx + 26, 86, vx + 454, 306, false);
 
-    var _lc_en = (!variable_struct_exists(global.game, "level_cap_enabled") || global.game.level_cap_enabled);
-    var _bs_val = variable_struct_exists(global.game, "battle_style") ? global.game.battle_style : "SHIFT";
+    var _nz_on = game_is_nuzlocke();
+    var _lc_en = _nz_on || (!variable_struct_exists(global.game, "level_cap_enabled") || global.game.level_cap_enabled);
+    var _bs_val = _nz_on ? "SET" : (variable_struct_exists(global.game, "battle_style") ? global.game.battle_style : "SHIFT");
     var _bt_en = (!variable_struct_exists(global.game, "show_battle_texts") || global.game.show_battle_texts);
 
     var _opt_labels = [
@@ -1013,29 +1193,85 @@ if (menu_state == "OPTION") {
         "LEVEL CAP",
         ui_tr("BATALHA", "BATTLE STYLE"),
         ui_tr("INDICADORES", "INDICATORS"),
+        "NUZLOCKE",
+        ui_tr("RESETAR SAVE", "RESET SAVE"),
         ui_tr("VOLTAR", "CANCEL")
     ];
     var _opt_vals = [
-        (global.game.language == "PT") ? "PT-BR" : "ENGLISH",
+        (global.game.language == "PT") ? "PORTUGUÊS" : ((global.game.language == "ES") ? "ESPAÑOL" : "ENGLISH"),
         string(global.game.sfx_volume) + "%",
         string(global.game.bgm_volume) + "%",
-        _lc_en ? ui_tr("ATIVADO", "ON") : ui_tr("DESATIVADO", "OFF"),
-        _bs_val,
+        _nz_on ? ui_tr("TRAVADO (ON)", "LOCKED (ON)") : (_lc_en ? ui_tr("ATIVADO", "ON") : ui_tr("DESATIVADO", "OFF")),
+        _nz_on ? ui_tr("TRAVADO (SET)", "LOCKED (SET)") : _bs_val,
         _bt_en ? ui_tr("ATIVADO", "ON") : ui_tr("DESATIVADO", "OFF"),
+        _nz_on ? ui_tr("ATIVADO", "ON") : ui_tr("DESATIVADO", "OFF"),
+        ui_tr("[APAGAR]", "[ERASE]"),
         ""
     ];
 
-    for (var _oi = 0; _oi < 7; _oi++) {
-        var _oy1 = 95 + (_oi * 29);
+    for (var _oi = 0; _oi < 9; _oi++) {
+        var _oy1 = 88 + (_oi * 24);
         var _is_sel_o = (_oi == option_sel);
         if (_is_sel_o) {
             draw_set_color(c_white);
-            draw_rectangle(vx + 26, _oy1, vx + 454, _oy1 + 27, false);
+            draw_rectangle(vx + 26, _oy1, vx + 454, _oy1 + 22, false);
         }
-        ui_draw_text_shadow_2x(vx + 40, _oy1 + 2, _opt_labels[_oi], _opt_ink, _opt_sh);
+        var _lcol = (_oi == 7) ? make_color_rgb(184, 48, 44) : ((_oi == 6 && _nz_on) ? make_color_rgb(148, 44, 176) : _opt_ink);
+        ui_draw_text_shadow_2x(vx + 36, _oy1, _opt_labels[_oi], _lcol, _opt_sh);
         if (_opt_vals[_oi] != "") {
-            ui_draw_text_shadow_2x(vx + 268, _oy1 + 2, _opt_vals[_oi], _opt_red, _opt_red_sh);
+            var _vcol = (_nz_on && (_oi == 3 || _oi == 4)) ? make_color_rgb(156, 112, 32) : ((_oi == 6 && _nz_on) ? make_color_rgb(148, 44, 176) : _opt_red);
+            ui_draw_text_shadow_2x(vx + 252, _oy1, _opt_vals[_oi], _vcol, _opt_red_sh);
         }
+    }
+
+    // Confirmation Popups (Nuzlocke / Reset Save)
+    if (menu_state == "CONFIRM_NUZLOCKE" || menu_state == "CONFIRM_RESET_SAVE") {
+        var _is_nz_cf = (menu_state == "CONFIRM_NUZLOCKE");
+        draw_set_alpha(0.68);
+        draw_set_color(c_black);
+        draw_rectangle(vx, 0, 640, 360, false);
+        draw_set_alpha(1);
+
+        ui_draw_panel(vcx - 216, 62, vcx + 216, 282);
+        ui_use_gba_font_2x();
+        draw_set_halign(fa_center);
+        ui_draw_text_shadow_2x(
+            vcx, 76,
+            _is_nz_cf ? ui_tr("ATIVAR MODO NUZLOCKE?", "ENABLE NUZLOCKE MODE?") : ui_tr("RESETAR SAVE?", "RESET SAVE DATA?"),
+            _is_nz_cf ? make_color_rgb(148, 44, 176) : make_color_rgb(196, 56, 52)
+        );
+        ui_use_gba_font();
+        ui_draw_text_ext_shadow(
+            vcx, 114,
+            _is_nz_cf
+                ? ui_tr("ATENÇÃO: Ativar o Nuzlocke RESETA o save atual!\n\n- Trava Level Cap ON e Batalha SET\n- Máximo 1 captura por rota\n- Morreu na batalha = morte permanente\n- Se todos morrerem = Fim de Jogo (reseta save)\n(Suas Conquistas continuam salvas!)", "WARNING: Enabling Nuzlocke RESETS your current save!\n\n- Locks Level Cap ON & Battle Style SET\n- Only 1 capture allowed per route\n- Fainting in battle = permanent death\n- All faint = Game Over (resets save)\n(Your Achievements stay saved!)")
+                : ui_tr("ATENÇÃO: Tem certeza que deseja apagar\ntodo o progresso atual e recomeçar\ndo zero no Laboratório do Prof. Oak?\n\n(Suas Conquistas e Opções serão mantidas!)", "WARNING: Are you sure you want to erase\nall current progress and restart from\nscratch at Prof. Oak's Lab?\n\n(Your Achievements & Options stay saved!)"),
+            16, 396, make_color_rgb(56, 60, 72)
+        );
+
+        ui_use_gba_font_2x();
+        var _cf_sel = _is_nz_cf ? confirm_nuz_sel : confirm_reset_sel;
+        var _cf_lbls = [
+            _is_nz_cf ? ui_tr("SIM, INICIAR", "YES, START") : ui_tr("SIM, APAGAR", "YES, ERASE"),
+            ui_tr("NÃO", "NO")
+        ];
+        var _cf_x1 = [vcx - 172, vcx + 10];
+        var _cf_x2 = [vcx - 10,  vcx + 172];
+        var _cf_cols = [_is_nz_cf ? make_color_rgb(140, 56, 176) : make_color_rgb(196, 56, 52), make_color_rgb(76, 148, 86)];
+        for (var _ci = 0; _ci < 2; _ci++) {
+            var _cact = (_ci == _cf_sel);
+            draw_set_color(_cact ? make_color_rgb(48, 52, 68) : make_color_rgb(156, 162, 178));
+            draw_rectangle(_cf_x1[_ci], 224, _cf_x2[_ci], 260, false);
+            draw_set_color(_cact ? _cf_cols[_ci] : make_color_rgb(234, 232, 222));
+            draw_rectangle(_cf_x1[_ci] + 2, 226, _cf_x2[_ci] - 2, 258, false);
+            var _ccx = (_cf_x1[_ci] + _cf_x2[_ci]) * 0.5;
+            if (_cact) {
+                ui_draw_text_shadow_2x(_ccx, 232, "> " + _cf_lbls[_ci], c_white, make_color_rgb(38, 42, 54));
+            } else {
+                ui_draw_text_shadow_2x(_ccx, 232, _cf_lbls[_ci], make_color_rgb(72, 78, 94));
+            }
+        }
+        draw_set_halign(fa_left);
     }
 
     draw_set_color(c_white);

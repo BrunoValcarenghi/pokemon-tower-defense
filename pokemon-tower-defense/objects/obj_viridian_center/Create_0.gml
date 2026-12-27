@@ -452,6 +452,36 @@ if (is_indigo) {
                 : (_skey_ok
                     ? "You found the SECRET KEY! Blaine's Gym is unlocked now. Good luck!"
                     : "Blaine's Gym door is locked! Search the abandoned Pokémon Mansion for the SECRET KEY!")
+        },
+        {
+            id: "trade_tangela", name_pt: "TROCA (TANGELA):", name_en: "TRADE (TANGELA):",
+            sprite: spr_lass_2x, x: vx + 96, y: 168, kind: "trade_npc",
+            flag: "trade_tangela_done",
+            give_id: 48, give_name: "VENONAT",
+            recv_id: 114, recv_name: "TANGELA",
+            npc_name: "NORMA", met_loc: "CINNABAR ISLAND",
+            msg_pt: "Adorei seu VENONAT! Cuide muito bem da TANGELA!",
+            msg_en: "I love your VENONAT! Take great care of TANGELA!"
+        },
+        {
+            id: "trade_seel", name_pt: "TROCA (SEEL):", name_en: "TRADE (SEEL):",
+            sprite: spr_old_man_2x, x: vx + 308, y: 234, kind: "trade_npc",
+            flag: "trade_seel_done",
+            give_id: 77, give_name: "PONYTA",
+            recv_id: 86, recv_name: "SEEL",
+            npc_name: "GARRETT", met_loc: "CINNABAR ISLAND",
+            msg_pt: "Obrigado pela PONYTA! O SEEL adora nadar!",
+            msg_en: "Thanks for PONYTA! SEEL loves to swim!"
+        },
+        {
+            id: "trade_electrode", name_pt: "TROCA (ELECTRODE):", name_en: "TRADE (ELECTRODE):",
+            sprite: spr_npc_boy_2x, x: vx + 424, y: 172, kind: "trade_npc",
+            flag: "trade_electrode_done",
+            give_id: 26, give_name: "RAICHU",
+            recv_id: 101, recv_name: "ELECTRODE",
+            npc_name: "CLIFTON", met_loc: "CINNABAR ISLAND",
+            msg_pt: "Esse RAICHU é eletrizante! Cuide bem do ELECTRODE!",
+            msg_en: "That RAICHU is electrifying! Take care of ELECTRODE!"
         }
     ];
 } else if (is_saffron) {
@@ -515,6 +545,16 @@ if (is_indigo) {
             gift_en: "I'm the Fishing Guru's older brother! I have a GOOD ROD much better than the Old Rod.",
             msg_pt: "Com a GOOD ROD você pesca POKÉMON de água bem mais fortes nas rotas com água!",
             msg_en: "With the GOOD ROD you'll reel in stronger Water POKÉMON on routes with water!"
+        },
+        {
+            id: "trade_lickitung", name_pt: "TROCA (LICKITUNG):", name_en: "TRADE (LICKITUNG):",
+            sprite: spr_npc_boy_2x, x: vx + 96, y: 168, kind: "trade_npc",
+            flag: "trade_lickitung_done",
+            give_id: 55, give_name: "GOLDUCK",
+            recv_id: 108, recv_name: "LICKITUNG",
+            npc_name: "HADEN", met_loc: "FUCHSIA CITY",
+            msg_pt: "Obrigado pelo GOLDUCK! Esse LICKITUNG é super raro!",
+            msg_en: "Thanks for GOLDUCK! That LICKITUNG is super rare!"
         }
     ];
 } else if (is_celadon) {
@@ -637,6 +677,16 @@ if (is_indigo) {
             npc_name: "ELYSSA", met_loc: "VERMILION CITY",
             msg_pt: "Obrigado pelo SPEAROW! Cuide bem do FARFETCH'D!",
             msg_en: "Thanks for the SPEAROW! Take good care of FARFETCH'D!"
+        },
+        {
+            id: "trade_nidorina", name_pt: "TROCA (NIDORINA):", name_en: "TRADE (NIDORINA):",
+            sprite: spr_lass_2x, x: vx + 96, y: 168, kind: "trade_npc",
+            flag: "trade_nidorina_done",
+            give_id: 33, give_name: "NIDORINO",
+            recv_id: 30, recv_name: "NIDORINA",
+            npc_name: "TURNER", met_loc: "VERMILION CITY",
+            msg_pt: "Obrigado pelo NIDORINO! Cuide bem da NIDORINA!",
+            msg_en: "Thanks for NIDORINO! Take good care of NIDORINA!"
         }
     ];
 } else if (is_cerulean) {
@@ -658,6 +708,16 @@ if (is_indigo) {
             sprite: spr_npc_boy_2x, x: vx + 144, y: 234, kind: "flavor",
             msg_pt: "Bem-vindo a Cerulean City! A líder MISTY usa POKÉMON de Água.",
             msg_en: "Welcome to Cerulean City! Leader MISTY uses Water POKÉMON."
+        },
+        {
+            id: "trade_jynx", name_pt: "TROCA (JYNX):", name_en: "TRADE (JYNX):",
+            sprite: spr_old_man_2x, x: vx + 96, y: 168, kind: "trade_npc",
+            flag: "trade_jynx_done",
+            give_id: 61, give_name: "POLIWHIRL",
+            recv_id: 124, recv_name: "JYNX",
+            npc_name: "DONTAE", met_loc: "CERULEAN CITY",
+            msg_pt: "Esse POLIWHIRL é demais! Cuide bem da minha JYNX!",
+            msg_en: "That POLIWHIRL is awesome! Take good care of my JYNX!"
         }
     ];
 } else if (is_pewter) {

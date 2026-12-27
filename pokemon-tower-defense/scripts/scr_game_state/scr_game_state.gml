@@ -314,6 +314,9 @@ function game_state_init() {
         level_cap_enabled: true,
         battle_style: "SHIFT",
         show_battle_texts: true,
+        nuzlocke_enabled: false,
+        nuzlocke_caught_routes: {},
+        nuzlocke_fallen: [],
         badges: 0,
         current_city: "viridian_city",
         starter_id: -1,
@@ -343,6 +346,7 @@ function game_state_init() {
         last_pokecenter: "moms_house"
     };
     game_load_options();
+    game_achievements_load();
 }
 
 function game_get_pokemon_ability(_poke_id) {
@@ -707,6 +711,7 @@ function game_evolve_unit_once(_unit, _next_id) {
     if (variable_global_exists("game")) {
         game_mark_pokedex_seen(_unit.id);
         variable_struct_set(global.game.pokedex_caught, string(_unit.id), true);
+        game_sync_achievements(false);
     }
     return true;
 }
@@ -781,6 +786,8 @@ function game_create_unit_from_pokedex(_poke_id, _level, _met_loc, _force_shiny,
     var _unit = {
         id: _poke_id,
         name: is_undefined(_entry) ? ("pokemon_" + string(_poke_id)) : _entry.name,
+        nickname: "",
+        dead: false,
         types: is_undefined(_entry) ? ["normal"] : _entry.types,
         level: _lvl,
         gender: _gender,
@@ -806,8 +813,100 @@ function game_create_unit_from_pokedex(_poke_id, _level, _met_loc, _force_shiny,
     return _unit;
 }
 
+function game_get_unit_name(_unit) {
+    if (is_undefined(_unit)) { return "POKÉMON"; }
+    if (variable_struct_exists(_unit, "nickname") && is_string(_unit.nickname) && string_length(_unit.nickname) > 0) {
+        return _unit.nickname;
+    }
+    return _unit.name;
+}
+
+function game_is_nuzlocke() {
+    return (variable_global_exists("game") && variable_struct_exists(global.game, "nuzlocke_enabled") && global.game.nuzlocke_enabled);
+}
+
+function game_get_nuzlocke_zone(_area_id) {
+    var _a = string(_area_id);
+    if (string_copy(_a, 1, 6) == "route_") {
+        return string_copy(_a, 1, 8); // route_01, route_02, ..., route_25
+    }
+    if (string_copy(_a, 1, 8) == "vforest_") { return "vforest"; }
+    if (string_copy(_a, 1, 8) == "mt_moon_") { return "mt_moon"; }
+    if (string_copy(_a, 1, 7) == "safari_") { return "safari"; }
+    if (string_copy(_a, 1, 12) == "rock_tunnel_") { return "rock_tunnel"; }
+    if (string_copy(_a, 1, 6) == "tower_") { return "pokemon_tower"; }
+    if (string_copy(_a, 1, 8) == "seafoam_") { return "seafoam"; }
+    if (string_copy(_a, 1, 8) == "mansion_") { return "mansion"; }
+    if (string_copy(_a, 1, 12) == "power_plant_") { return "power_plant"; }
+    if (string_copy(_a, 1, 13) == "victory_road_") { return "victory_road"; }
+    if (string_copy(_a, 1, 12) == "kindle_road_") { return "kindle_road"; }
+    if (string_copy(_a, 1, 9) == "mt_ember_") { return "mt_ember"; }
+    if (string_copy(_a, 1, 13) == "berry_forest_") { return "berry_forest"; }
+    if (string_copy(_a, 1, 13) == "diglett_cave_") { return "diglett_cave"; }
+    if (string_copy(_a, 1, 12) == "underground_") { return _a; }
+    return _a;
+}
+
+function game_nuzlocke_can_catch(_area_id) {
+    if (!game_is_nuzlocke()) { return true; }
+    if (!variable_struct_exists(global.game, "nuzlocke_caught_routes")) {
+        global.game.nuzlocke_caught_routes = {};
+    }
+    var _z = game_get_nuzlocke_zone(_area_id);
+    return !(variable_struct_exists(global.game.nuzlocke_caught_routes, _z) && variable_struct_get(global.game.nuzlocke_caught_routes, _z));
+}
+
+function game_nuzlocke_mark_caught(_area_id) {
+    if (!game_is_nuzlocke()) { return; }
+    if (!variable_struct_exists(global.game, "nuzlocke_caught_routes")) {
+        global.game.nuzlocke_caught_routes = {};
+    }
+    var _z = game_get_nuzlocke_zone(_area_id);
+    variable_struct_set(global.game.nuzlocke_caught_routes, _z, true);
+}
+
+function game_nuzlocke_record_fallen(_unit) {
+    if (is_undefined(_unit) || !variable_global_exists("game")) { return; }
+    if (!variable_struct_exists(global.game, "nuzlocke_fallen")) {
+        global.game.nuzlocke_fallen = [];
+    }
+    array_push(global.game.nuzlocke_fallen, {
+        id: _unit.id,
+        name: game_get_unit_name(_unit),
+        level: _unit.level,
+        is_shiny: (variable_struct_exists(_unit, "is_shiny") && _unit.is_shiny)
+    });
+}
+
+function game_nuzlocke_bury_dead_party() {
+    if (!game_is_nuzlocke() || !variable_global_exists("game")) { return; }
+    var _tm = global.game.team;
+    var _alive_cnt = 0;
+    for (var _a = 0; _a < array_length(_tm); _a++) {
+        if (_tm[_a].hp > 0 && !(variable_struct_exists(_tm[_a], "dead") && _tm[_a].dead)) {
+            _alive_cnt += 1;
+        }
+    }
+    if (_alive_cnt <= 0) {
+        return; // Keep fallen team intact for Nuzlocke Game Over memorial screen!
+    }
+    for (var _i = array_length(_tm) - 1; _i >= 0; _i--) {
+        var _u = _tm[_i];
+        if (_u.hp <= 0 || (variable_struct_exists(_u, "dead") && _u.dead)) {
+            // Return held item safely to Bag so unique items aren't lost permanently
+            if (variable_struct_exists(_u, "item") && _u.item != "NONE") {
+                var _hi = game_held_name_to_id(_u.item);
+                if (_hi != "") { game_add_bag_item("items", _hi, 1); }
+                _u.item = "NONE";
+            }
+            game_nuzlocke_record_fallen(_u);
+            array_delete(_tm, _i, 1);
+        }
+    }
+}
+
 function game_get_level_cap() {
-    if (variable_global_exists("game") && variable_struct_exists(global.game, "level_cap_enabled") && !global.game.level_cap_enabled) {
+    if (!game_is_nuzlocke() && variable_global_exists("game") && variable_struct_exists(global.game, "level_cap_enabled") && !global.game.level_cap_enabled) {
         return 100;
     }
     var _b = (variable_global_exists("game") && variable_struct_exists(global.game, "badges")) ? global.game.badges : 0;
@@ -2241,11 +2340,20 @@ function game_heal_team() {
     if (!variable_global_exists("game")) {
         return;
     }
+    if (game_is_nuzlocke()) {
+        game_nuzlocke_bury_dead_party();
+    }
     var _len = array_length(global.game.team);
     for (var _i = 0; _i < _len; _i++) {
-        global.game.team[_i].hp = global.game.team[_i].max_hp;
-        global.game.team[_i].status = "NONE";
-        var _m = global.game.team[_i].moves;
+        var _u = global.game.team[_i];
+        if (game_is_nuzlocke() && (_u.hp <= 0 || (variable_struct_exists(_u, "dead") && _u.dead))) {
+            _u.hp = 0;
+            _u.dead = true;
+            continue;
+        }
+        _u.hp = _u.max_hp;
+        _u.status = "NONE";
+        var _m = _u.moves;
         for (var _j = 0; _j < array_length(_m); _j++) {
             _m[_j].pp = _m[_j].max_pp;
         }
@@ -2276,6 +2384,18 @@ function game_add_captured_pokemon(_poke_id, _level, _met_loc, _current_hp, _is_
     }
     game_mark_pokedex_seen(_poke_id);
     variable_struct_set(global.game.pokedex_caught, string(_poke_id), true);
+    // Unlock catch / legendary / shiny / Pokedex achievements automatically!
+    game_unlock_achievement("ach_first_catch", false);
+    if (_unit.is_shiny) { game_unlock_achievement("ach_catch_shiny", false); }
+    if (_poke_id == 144) { game_unlock_achievement("ach_catch_articuno", false); }
+    if (_poke_id == 145) { game_unlock_achievement("ach_catch_zapdos", false); }
+    if (_poke_id == 146) { game_unlock_achievement("ach_catch_moltres", false); }
+    if (_poke_id == 150) { game_unlock_achievement("ach_catch_mewtwo", false); }
+    var _dcnt = game_get_pokedex_count();
+    if (_dcnt >= 15)  { game_unlock_achievement("ach_dex_15", false); }
+    if (_dcnt >= 50)  { game_unlock_achievement("ach_dex_50", false); }
+    if (_dcnt >= 100) { game_unlock_achievement("ach_dex_100", false); }
+    if (_dcnt >= 151) { game_unlock_achievement("ach_dex_151", false); }
     if (array_length(global.game.team) < 6) {
         array_push(global.game.team, _unit);
         return "team";
@@ -2394,6 +2514,7 @@ function game_award_badge(_badge_key) {
     for (var _i = 0; _i < array_length(_keys); _i++) {
         if (game_is_item_collected("badge_" + _keys[_i])) {
             _tot += 1;
+            game_unlock_achievement("ach_badge_" + string(_i + 1), false);
         }
     }
     global.game.badges = _tot;
@@ -2556,6 +2677,8 @@ function _save_unit_ini(_sec, _pre, _u) {
     ini_write_real(_sec, _pre + "mlvl", _u.met_level);
     ini_write_string(_sec, _pre + "item", variable_struct_exists(_u, "item") ? _u.item : "NONE");
     ini_write_string(_sec, _pre + "st", variable_struct_exists(_u, "status") ? _u.status : "NONE");
+    ini_write_string(_sec, _pre + "nick", (variable_struct_exists(_u, "nickname") && is_string(_u.nickname)) ? _u.nickname : "");
+    ini_write_real(_sec, _pre + "dead", (variable_struct_exists(_u, "dead") && _u.dead) ? 1 : 0);
     if (array_length(_u.moves) > 0) {
         var _m0 = _u.moves[0];
         ini_write_string(_sec, _pre + "mn", _m0.name);
@@ -2579,6 +2702,8 @@ function _load_unit_ini(_sec, _pre) {
     _u.met_level = floor(ini_read_real(_sec, _pre + "mlvl", _lvl));
     _u.item = ini_read_string(_sec, _pre + "item", "NONE");
     _u.status = ini_read_string(_sec, _pre + "st", "NONE");
+    _u.nickname = ini_read_string(_sec, _pre + "nick", "");
+    _u.dead = (floor(ini_read_real(_sec, _pre + "dead", 0)) == 1);
     var _mn = ini_read_string(_sec, _pre + "mn", "");
     if (_mn != "") {
         var _mpp = floor(ini_read_real(_sec, _pre + "mpp", 25));
@@ -2621,7 +2746,7 @@ function game_load_options() {
     try {
         ini_open("pokemon_rtd_options.ini");
         var _lang = ini_read_string("options", "language", "");
-        if (_lang == "PT" || _lang == "EN") {
+        if (_lang == "PT" || _lang == "EN" || _lang == "ES") {
             _g.language = _lang;
         }
         var _sfx = ini_read_real("options", "sfx_volume", -1);
@@ -2676,6 +2801,7 @@ function game_save_to_disk() {
     ini_write_real("meta", "level_cap_enabled", (variable_struct_exists(_g, "level_cap_enabled") && !_g.level_cap_enabled) ? 0 : 1);
     ini_write_string("meta", "battle_style", variable_struct_exists(_g, "battle_style") ? _g.battle_style : "SHIFT");
     ini_write_real("meta", "show_battle_texts", (variable_struct_exists(_g, "show_battle_texts") && !_g.show_battle_texts) ? 0 : 1);
+    ini_write_real("meta", "nuzlocke_enabled", (variable_struct_exists(_g, "nuzlocke_enabled") && _g.nuzlocke_enabled) ? 1 : 0);
     ini_write_real("meta", "battle_speed", _g.battle_speed);
 
     // Team
@@ -2740,6 +2866,7 @@ function game_save_to_disk() {
     ini_write_string("flags", "route_trainers_cleared", _save_flags_to_csv(_g.route_trainers_cleared));
     ini_write_string("flags", "collected_items", _save_flags_to_csv(_g.collected_items));
     ini_write_string("flags", "discovered_cities", _save_flags_to_csv(_g.discovered_cities));
+    ini_write_string("flags", "nuzlocke_caught_routes", _save_flags_to_csv(variable_struct_exists(_g, "nuzlocke_caught_routes") ? _g.nuzlocke_caught_routes : {}));
 
         ini_close();
         return true;
@@ -2783,6 +2910,7 @@ function game_load_from_disk() {
     _g.battle_style = ini_read_string("meta", "battle_style", "SHIFT");
     if (_g.battle_style != "SHIFT" && _g.battle_style != "SET") { _g.battle_style = "SHIFT"; }
     _g.show_battle_texts = (floor(ini_read_real("meta", "show_battle_texts", 1)) == 1);
+    _g.nuzlocke_enabled = (floor(ini_read_real("meta", "nuzlocke_enabled", 0)) == 1);
     _g.battle_speed = clamp(floor(ini_read_real("meta", "battle_speed", 1)), 1, 3);
 
     // Team
@@ -2919,12 +3047,181 @@ function game_load_from_disk() {
     _g.route_trainers_cleared = _load_flags_from_csv(ini_read_string("flags", "route_trainers_cleared", ""));
     _g.collected_items = _load_flags_from_csv(ini_read_string("flags", "collected_items", ""));
     _g.discovered_cities = _load_flags_from_csv(ini_read_string("flags", "discovered_cities", "pallet_town"));
+    _g.nuzlocke_caught_routes = _load_flags_from_csv(ini_read_string("flags", "nuzlocke_caught_routes", ""));
 
         ini_close();
         game_sync_badge_flags_from_legacy();
         game_load_options();
+        if (_g.nuzlocke_enabled) {
+            _g.level_cap_enabled = true;
+            _g.battle_style = "SET";
+        }
+        game_achievements_load();
+        game_sync_achievements(true);
         return (array_length(_g.team) > 0);
     } catch (_e) {
         return false;
     }
+}
+
+function game_wipe_save_file() {
+    // Foolproof reset on both Windows & HTML5 (itch.io localStorage)
+    try {
+        ini_open("pokemon_rtd_save.ini");
+        ini_write_real("meta", "version", 0);
+        ini_write_real("team", "count", 0);
+        ini_close();
+    } catch (_e) {}
+    try {
+        if (file_exists("pokemon_rtd_save.ini")) {
+            file_delete("pokemon_rtd_save.ini");
+        }
+    } catch (_e2) {}
+}
+
+function game_reset_save(_start_nuzlocke) {
+    var _nz = (!is_undefined(_start_nuzlocke) && _start_nuzlocke);
+    game_save_options();
+    game_achievements_save();
+    game_wipe_save_file();
+    game_state_init();
+    if (_nz) {
+        global.game.nuzlocke_enabled = true;
+        global.game.level_cap_enabled = true;
+        global.game.battle_style = "SET";
+    }
+    global.menu_open = false;
+    room_goto(rm_starter_select);
+}
+
+// =========================================================================
+// PERSISTENT ACHIEVEMENTS SYSTEM (pokemon_rtd_achievements.ini)
+// =========================================================================
+function game_get_achievement_defs() {
+    return [
+        { id: "ach_first_catch",    ball: "poke_ball",   title_pt: "PRIMEIRO PASSO",    title_en: "FIRST CATCH",       desc_pt: "Capture seu 1o Pokémon selvagem.",              desc_en: "Catch your first wild Pokémon." },
+        { id: "ach_badge_1",        ball: "poke_ball",   title_pt: "INSÍGNIA ROCHA",    title_en: "BOULDER BADGE",     desc_pt: "Derrote o Líder Brock (Ginásio 1).",            desc_en: "Defeat Gym Leader Brock (Gym 1)." },
+        { id: "ach_badge_2",        ball: "poke_ball",   title_pt: "INSÍGNIA CASCATA",  title_en: "CASCADE BADGE",     desc_pt: "Derrote a Líder Misty (Ginásio 2).",            desc_en: "Defeat Gym Leader Misty (Gym 2)." },
+        { id: "ach_badge_3",        ball: "poke_ball",   title_pt: "INSÍGNIA TROVÃO",   title_en: "THUNDER BADGE",     desc_pt: "Derrote o Líder Lt. Surge (Ginásio 3).",        desc_en: "Defeat Gym Leader Lt. Surge (Gym 3)." },
+        { id: "ach_badge_4",        ball: "great_ball",  title_pt: "INSÍGNIA ARCO-ÍRIS",title_en: "RAINBOW BADGE",     desc_pt: "Derrote a Líder Erika (Ginásio 4).",            desc_en: "Defeat Gym Leader Erika (Gym 4)." },
+        { id: "ach_badge_5",        ball: "great_ball",  title_pt: "INSÍGNIA ALMA",     title_en: "SOUL BADGE",        desc_pt: "Derrote o Líder Koga (Ginásio 5).",             desc_en: "Defeat Gym Leader Koga (Gym 5)." },
+        { id: "ach_badge_6",        ball: "great_ball",  title_pt: "INSÍGNIA PÂNTANO",  title_en: "MARSH BADGE",       desc_pt: "Derrote a Líder Sabrina (Ginásio 6).",          desc_en: "Defeat Gym Leader Sabrina (Gym 6)." },
+        { id: "ach_badge_7",        ball: "ultra_ball",  title_pt: "INSÍGNIA VULCÃO",   title_en: "VOLCANO BADGE",     desc_pt: "Derrote o Líder Blaine (Ginásio 7).",           desc_en: "Defeat Gym Leader Blaine (Gym 7)." },
+        { id: "ach_badge_8",        ball: "ultra_ball",  title_pt: "INSÍGNIA TERRA",    title_en: "EARTH BADGE",       desc_pt: "Derrote o Líder Giovanni (Ginásio 8).",         desc_en: "Defeat Gym Leader Giovanni (Gym 8)." },
+        { id: "ach_champion",       ball: "ultra_ball",  title_pt: "CAMPEÃO DE KANTO",  title_en: "KANTO CHAMPION",    desc_pt: "Vença a Elite dos 4 e o Campeão Blue.",         desc_en: "Defeat the Elite Four and Champion Blue." },
+        { id: "ach_nuzlocke_win",   ball: "master_ball", title_pt: "LENDA NUZLOCKE",    title_en: "NUZLOCKE LEGEND",   desc_pt: "Zere a Liga Pokémon no modo Nuzlocke!",         desc_en: "Clear the Pokémon League in Nuzlocke mode!" },
+        { id: "ach_hardcore_champ", ball: "master_ball", title_pt: "MESTRE TÁTICO",     title_en: "TACTICAL MASTER",   desc_pt: "Zere a Liga com Level Cap ON e modo SET.",      desc_en: "Clear the League with Level Cap ON & SET mode." },
+        { id: "ach_dex_15",         ball: "poke_ball",   title_pt: "COLECIONADOR",      title_en: "ROOKIE COLLECTOR",  desc_pt: "Registre 15 espécies capturadas na Pokédex.",   desc_en: "Register 15 caught species in the Pokédex." },
+        { id: "ach_dex_50",         ball: "great_ball",  title_pt: "PESQUISADOR",       title_en: "FIELD RESEARCHER",  desc_pt: "Registre 50 espécies capturadas na Pokédex.",   desc_en: "Register 50 caught species in the Pokédex." },
+        { id: "ach_dex_100",        ball: "ultra_ball",  title_pt: "ESPECIALISTA",      title_en: "KANTO SPECIALIST",  desc_pt: "Registre 100 espécies capturadas na Pokédex.",  desc_en: "Register 100 caught species in the Pokédex." },
+        { id: "ach_dex_151",        ball: "master_ball", title_pt: "MESTRE POKÉMON",    title_en: "GOTTA CATCH EM ALL",desc_pt: "Complete a Pokédex (151/151 espécies)!",        desc_en: "Complete the Pokédex (151/151 species)!" },
+        { id: "ach_catch_articuno", ball: "ultra_ball",  title_pt: "SENHOR DO GELO",    title_en: "LORD OF ICE",       desc_pt: "Capture o lendário Articuno (Seafoam).",        desc_en: "Catch legendary Articuno (Seafoam Islands)." },
+        { id: "ach_catch_zapdos",   ball: "ultra_ball",  title_pt: "SENHOR DOS RAIOS",  title_en: "LORD OF THUNDER",   desc_pt: "Capture o lendário Zapdos (Usina Elétrica).",   desc_en: "Catch legendary Zapdos (Power Plant)." },
+        { id: "ach_catch_moltres",  ball: "ultra_ball",  title_pt: "SENHOR DO FOGO",    title_en: "LORD OF FIRE",      desc_pt: "Capture o lendário Moltres (Mt. Ember).",       desc_en: "Catch legendary Moltres (Mt. Ember)." },
+        { id: "ach_catch_mewtwo",   ball: "master_ball", title_pt: "MENTE SUPREMA",     title_en: "GENETIC LEGEND",    desc_pt: "Capture o lendário Mewtwo (Cerulean Cave).",    desc_en: "Catch legendary Mewtwo (Cerulean Cave)." },
+        { id: "ach_catch_shiny",    ball: "ultra_ball",  title_pt: "BRILHO RARO",       title_en: "SHINY HUNTER",      desc_pt: "Capture seu primeiro Pokémon Shiny!",           desc_en: "Catch your very first Shiny Pokémon!" },
+        { id: "ach_trade",          ball: "poke_ball",   title_pt: "TROCA DE AMIGOS",   title_en: "LINK TRADER",       desc_pt: "Realize uma troca com um NPC.",                 desc_en: "Complete an in-game trade with an NPC." },
+        { id: "ach_fossil",         ball: "great_ball",  title_pt: "PALEONTÓLOGO",      title_en: "FOSSIL REVIVER",    desc_pt: "Reviva um Fóssil no Laboratório de Cinnabar.",  desc_en: "Revive an Old Fossil at Cinnabar Lab." },
+        { id: "ach_sevii_hero",     ball: "great_ball",  title_pt: "HERÓI DE SEVII",    title_en: "SEVII HERO",        desc_pt: "Resgate a Lostelle na Berry Forest (Ilha 3).",  desc_en: "Rescue Lostelle in Berry Forest (Three Island)." }
+    ];
+}
+
+function game_achievements_load() {
+    if (!variable_global_exists("achievements")) {
+        global.achievements = {};
+    }
+    if (!variable_global_exists("ach_toast_queue")) {
+        global.ach_toast_queue = [];
+        global.ach_toast_cur = undefined;
+        global.ach_toast_timer = 0;
+    }
+    try {
+        ini_open("pokemon_rtd_achievements.ini");
+        var _csv = ini_read_string("ach", "unlocked", "");
+        ini_close();
+        var _loaded = _load_flags_from_csv(_csv);
+        var _names = variable_struct_get_names(_loaded);
+        for (var _i = 0; _i < array_length(_names); _i++) {
+            variable_struct_set(global.achievements, _names[_i], true);
+        }
+    } catch (_e) {}
+}
+
+function game_achievements_save() {
+    if (!variable_global_exists("achievements")) { return false; }
+    try {
+        ini_open("pokemon_rtd_achievements.ini");
+        ini_write_string("ach", "unlocked", _save_flags_to_csv(global.achievements));
+        ini_close();
+        return true;
+    } catch (_e) {
+        return false;
+    }
+}
+
+function game_is_achievement_unlocked(_ach_id) {
+    if (!variable_global_exists("achievements")) { game_achievements_load(); }
+    return variable_struct_exists(global.achievements, _ach_id) && variable_struct_get(global.achievements, _ach_id);
+}
+
+function game_count_achievements() {
+    var _defs = game_get_achievement_defs();
+    var _cnt = 0;
+    for (var _i = 0; _i < array_length(_defs); _i++) {
+        if (game_is_achievement_unlocked(_defs[_i].id)) { _cnt += 1; }
+    }
+    return _cnt;
+}
+
+function game_unlock_achievement(_ach_id, _silent) {
+    if (!variable_global_exists("achievements")) { game_achievements_load(); }
+    if (game_is_achievement_unlocked(_ach_id)) { return false; }
+    variable_struct_set(global.achievements, _ach_id, true);
+    game_achievements_save();
+    if (is_undefined(_silent) || !_silent) {
+        var _defs = game_get_achievement_defs();
+        for (var _i = 0; _i < array_length(_defs); _i++) {
+            if (_defs[_i].id == _ach_id) {
+                if (!variable_global_exists("ach_toast_queue")) {
+                    global.ach_toast_queue = [];
+                    global.ach_toast_cur = undefined;
+                    global.ach_toast_timer = 0;
+                }
+                array_push(global.ach_toast_queue, _defs[_i]);
+                break;
+            }
+        }
+    }
+    return true;
+}
+
+function game_sync_achievements(_silent) {
+    if (!variable_global_exists("game")) { return; }
+    var _s = (!is_undefined(_silent) && _silent);
+    var _bkeys = ["boulder", "cascade", "thunder", "rainbow", "soul", "marsh", "volcano", "earth"];
+    for (var _bi = 0; _bi < array_length(_bkeys); _bi++) {
+        if (game_has_badge(_bkeys[_bi])) {
+            game_unlock_achievement("ach_badge_" + string(_bi + 1), _s);
+        }
+    }
+    if (game_is_item_collected("hall_of_fame")) { game_unlock_achievement("ach_champion", _s); }
+    if (game_is_item_collected("cinnabar_fossil_done")) { game_unlock_achievement("ach_fossil", _s); }
+    if (game_is_item_collected("lostelle_rescued")) { game_unlock_achievement("ach_sevii_hero", _s); }
+    if (game_is_item_collected("trade_farfetchd_done") || game_is_item_collected("trade_nidoran_done")
+        || game_is_item_collected("trade_mrmime_done") || game_is_item_collected("trade_jynx_done")
+        || game_is_item_collected("trade_lickitung_done") || game_is_item_collected("trade_nidorina_done")
+        || game_is_item_collected("trade_tangela_done") || game_is_item_collected("trade_seel_done")
+        || game_is_item_collected("trade_electrode_done")) {
+        game_unlock_achievement("ach_trade", _s);
+    }
+    var _dc = game_get_pokedex_count();
+    if (_dc >= 2)   { game_unlock_achievement("ach_first_catch", _s); }
+    if (_dc >= 15)  { game_unlock_achievement("ach_dex_15", _s); }
+    if (_dc >= 50)  { game_unlock_achievement("ach_dex_50", _s); }
+    if (_dc >= 100) { game_unlock_achievement("ach_dex_100", _s); }
+    if (_dc >= 151) { game_unlock_achievement("ach_dex_151", _s); }
+    if (game_is_pokedex_caught(144)) { game_unlock_achievement("ach_catch_articuno", _s); }
+    if (game_is_pokedex_caught(145)) { game_unlock_achievement("ach_catch_zapdos", _s); }
+    if (game_is_pokedex_caught(146)) { game_unlock_achievement("ach_catch_moltres", _s); }
+    if (game_is_pokedex_caught(150)) { game_unlock_achievement("ach_catch_mewtwo", _s); }
 }

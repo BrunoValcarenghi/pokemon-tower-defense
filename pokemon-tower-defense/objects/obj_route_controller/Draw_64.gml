@@ -339,17 +339,37 @@ if (is_safari_zone) {
         draw_sprite_ext(spr_item_safari_ball, 0, vx + 230, 12, 0.85, 0.85, 0, c_white, 1);
     }
     ui_draw_text_shadow(vx + 244, 6, "x" + string(_sb_cnt), (_sb_cnt > 5) ? make_color_rgb(176, 240, 144) : make_color_rgb(248, 128, 112), make_color_rgb(16, 18, 28));
-    ui_draw_text_shadow(vx + 286, 6, ui_tr("SAFARI BALL", "SAFARI BALL"), make_color_rgb(236, 224, 152), make_color_rgb(16, 18, 28));
+    ui_draw_text_shadow(vx + 282, 6, ui_tr("SAFARI", "SAFARI"), make_color_rgb(236, 224, 152), make_color_rgb(16, 18, 28));
+    if (game_is_nuzlocke()) {
+        var _nz_sok = game_nuzlocke_can_catch(area_id);
+        draw_set_color(make_color_rgb(96, 30, 124));
+        draw_rectangle(vx + 356, 3, vx + 402, 20, false);
+        draw_set_color(_nz_sok ? make_color_rgb(112, 236, 124) : make_color_rgb(244, 108, 108));
+        draw_rectangle(vx + 356, 3, vx + 402, 20, true);
+        draw_set_halign(fa_center);
+        ui_draw_text_shadow(vx + 379, 6, _nz_sok ? "NUZ 1" : "NUZ 0", _nz_sok ? make_color_rgb(168, 248, 176) : make_color_rgb(252, 152, 152), make_color_rgb(28, 10, 38));
+        draw_set_halign(fa_left);
+    }
 } else {
     var _pb_hud = game_get_active_pokeball();
     var _pb_spr = ui_get_item_sprite(_pb_hud.id);
     if (sprite_exists(_pb_spr)) {
-        draw_sprite_ext(_pb_spr, 0, vx + 230, 12, 0.85, 0.85, 0, c_white, 1);
+        draw_sprite_ext(_pb_spr, 0, vx + 226, 12, 0.85, 0.85, 0, c_white, 1);
     }
-    ui_draw_text_shadow(vx + 244, 6, "x" + string(_pb_hud.qty), make_color_rgb(248, 204, 196), make_color_rgb(16, 18, 28));
-    ui_draw_text_shadow(vx + 292, 6, "$" + string(global.game.money), make_color_rgb(248, 214, 84), make_color_rgb(16, 18, 28));
+    ui_draw_text_shadow(vx + 240, 6, "x" + string(_pb_hud.qty), make_color_rgb(248, 204, 196), make_color_rgb(16, 18, 28));
+    ui_draw_text_shadow(vx + 278, 6, "$" + string(global.game.money), make_color_rgb(248, 214, 84), make_color_rgb(16, 18, 28));
     if (global.game.repel_active) {
-        ui_draw_text_shadow(vx + 346, 6, "REPEL", make_color_rgb(120, 232, 168), make_color_rgb(16, 18, 28));
+        ui_draw_text_shadow(vx + 324, 6, "RPL", make_color_rgb(120, 232, 168), make_color_rgb(16, 18, 28));
+    }
+    if (game_is_nuzlocke() && !is_elite_four) {
+        var _nz_ok = game_nuzlocke_can_catch(area_id);
+        draw_set_color(make_color_rgb(96, 30, 124));
+        draw_rectangle(vx + 356, 3, vx + 402, 20, false);
+        draw_set_color(_nz_ok ? make_color_rgb(112, 236, 124) : make_color_rgb(244, 108, 108));
+        draw_rectangle(vx + 356, 3, vx + 402, 20, true);
+        draw_set_halign(fa_center);
+        ui_draw_text_shadow(vx + 379, 6, _nz_ok ? "NUZ 1" : "NUZ 0", _nz_ok ? make_color_rgb(168, 248, 176) : make_color_rgb(252, 152, 152), make_color_rgb(28, 10, 38));
+        draw_set_halign(fa_left);
     }
 }
 
@@ -1693,7 +1713,7 @@ if (route_state == "HALL_OF_FAME") {
             ui_draw_shiny_sparkles(_hcx, _hcy - 10, anim_time + (_hi * 11), 24);
         }
         ui_use_gba_font();
-        ui_draw_text_shadow(_hcx, _hcy + 26, string_upper(_hm.name) + " Lv" + string(_hm.level), make_color_rgb(48, 52, 66));
+        ui_draw_text_shadow(_hcx, _hcy + 26, string_upper(game_get_unit_name(_hm)) + " Lv" + string(_hm.level), make_color_rgb(48, 52, 66));
     }
 
     ui_use_gba_font();
@@ -1706,6 +1726,77 @@ if (route_state == "HALL_OF_FAME") {
     ui_use_gba_font_2x();
     if (hof_timer >= 45) {
         ui_draw_text_shadow_2x(vcx, 314, ui_tr("[Z / Clique] Voltar ao Planalto Índigo", "[Z / Click] Return to Indigo Plateau"), make_color_rgb(56, 112, 196));
+    }
+    draw_set_halign(fa_left);
+}
+
+if (route_state == "NUZLOCKE_GAME_OVER") {
+    // Somber Hall-of-Fame-style Memorial Screen for a fallen Nuzlocke run!
+    draw_set_color(make_color_rgb(14, 10, 18));
+    draw_rectangle(vx, 0, 640, 360, false);
+    draw_set_color(make_color_rgb(24, 14, 28));
+    for (var _ngy = 0; _ngy < 360; _ngy += 8) {
+        draw_rectangle(vx, _ngy, 640, _ngy + 3, false);
+    }
+
+    // Outer crimson & gold memorial frame
+    draw_set_color(make_color_rgb(176, 44, 52));
+    draw_rectangle(vx + 12, 12, vx + 468, 348, false);
+    draw_set_color(make_color_rgb(30, 22, 36));
+    draw_rectangle(vx + 16, 16, vx + 464, 344, false);
+    draw_set_color(make_color_rgb(232, 184, 72));
+    draw_rectangle(vx + 18, 18, vx + 462, 342, true);
+
+    ui_use_gba_font_2x();
+    draw_set_halign(fa_center);
+    ui_draw_text_shadow_2x(vcx, 24, ui_tr("FIM DE JOGO - NUZLOCKE", "NUZLOCKE - GAME OVER"), make_color_rgb(244, 92, 92), make_color_rgb(16, 6, 10));
+
+    ui_use_gba_font();
+    ui_draw_text_shadow(
+        vcx, 54,
+        ui_tr("Toda a equipe caiu em " + nuzlocke_go_area + ". Descansem em paz!", "Your entire team fell at " + nuzlocke_go_area + ". Rest in peace!"),
+        make_color_rgb(220, 206, 224), make_color_rgb(12, 8, 16)
+    );
+
+    // 3x2 Memorial Grid of the fallen party (same showcase format as Hall of Fame!)
+    var _ns_len = min(6, array_length(nuzlocke_go_snapshot));
+    for (var _ni = 0; _ni < _ns_len; _ni++) {
+        var _nm = nuzlocke_go_snapshot[_ni];
+        var _ncol = _ni mod 3;
+        var _nrow = floor(_ni / 3);
+        var _ncx = vx + 96 + (_ncol * 144);
+        var _ncy = 122 + (_nrow * 98);
+
+        draw_set_color(make_color_rgb(44, 34, 52));
+        draw_rectangle(_ncx - 62, _ncy - 42, _ncx + 62, _ncy + 44, false);
+        draw_set_color(make_color_rgb(168, 62, 72));
+        draw_rectangle(_ncx - 62, _ncy - 42, _ncx + 62, _ncy + 44, true);
+
+        var _nspr = game_get_summary_front_sprite(_nm.id, _nm.is_shiny);
+        if (sprite_exists(_nspr)) {
+            draw_sprite_ext(_nspr, 0, _ncx, _ncy - 8, 0.88, 0.88, 0, make_color_rgb(164, 152, 176), 0.92);
+        }
+        ui_use_gba_font();
+        ui_draw_text_shadow(_ncx, _ncy + 20, string_upper(_nm.name) + " Lv" + string(_nm.level), make_color_rgb(236, 226, 240), make_color_rgb(12, 8, 16));
+        ui_draw_text_shadow(_ncx, _ncy + 32, "R.I.P.", make_color_rgb(236, 88, 92), make_color_rgb(12, 8, 16));
+    }
+
+    // Run Memorial Stats + Save Wipe notice
+    ui_use_gba_font();
+    ui_draw_text_shadow(
+        vcx, 276,
+        ui_tr("INSÍGNIAS: " + string(nuzlocke_go_badges) + "/8   |   POKÉDEX: " + string(nuzlocke_go_dex) + "/151   |   CAÍDOS: " + string(nuzlocke_go_fallen_total), "BADGES: " + string(nuzlocke_go_badges) + "/8   |   POKÉDEX: " + string(nuzlocke_go_dex) + "/151   |   FALLEN: " + string(nuzlocke_go_fallen_total)),
+        make_color_rgb(248, 212, 104), make_color_rgb(12, 8, 16)
+    );
+    ui_draw_text_shadow(
+        vcx, 294,
+        ui_tr("Save resetado automaticamente. Suas Conquistas foram mantidas!", "Save automatically wiped. Your Achievements remain saved!"),
+        make_color_rgb(184, 176, 196), make_color_rgb(12, 8, 16)
+    );
+
+    if (nuzlocke_go_timer >= 50) {
+        ui_use_gba_font_2x();
+        ui_draw_text_shadow_2x(vcx, 314, ui_tr("[Z / Clique] Novo Jogo", "[Z / Click] New Game"), make_color_rgb(252, 224, 96), make_color_rgb(16, 8, 16));
     }
     draw_set_halign(fa_left);
 }
