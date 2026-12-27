@@ -674,13 +674,13 @@ if (menu_state == "BAG") {
     var _click_next = _in.mouse_click && ui_point_in_rect(_mx, _my, vx + 132, 118, vx + 158, 166);
 
     if (_in.left || _click_prev) {
-        bag_pocket = (bag_pocket + 3) mod 4;
+        bag_pocket = (bag_pocket + 4) mod 5;
         bag_sel = 0;
         status_timer = 0;
         sfx_play(snd_cursor);
         exit;
     } else if (_in.right || _click_next) {
-        bag_pocket = (bag_pocket + 1) mod 4;
+        bag_pocket = (bag_pocket + 1) mod 5;
         bag_sel = 0;
         status_timer = 0;
         sfx_play(snd_cursor);
@@ -752,13 +752,9 @@ if (menu_state == "BAG") {
                 status_timer = 90;
             }
         } else if (bag_pocket == 1) {
-            if (_item.id == "hm02_fly") {
-                open_fly_map();
-            } else {
-                sfx_play(snd_cursor);
-                status_msg = ui_tr("Item chave ativo automaticamente.", "Key item active automatically.");
-                status_timer = 100;
-            }
+            sfx_play(snd_cursor);
+            status_msg = ui_tr("Item chave ativo automaticamente.", "Key item active automatically.");
+            status_timer = 100;
         } else if (bag_pocket == 2) {
             if (bag_sel == 0) {
                 sfx_play(snd_cursor);
@@ -771,7 +767,7 @@ if (menu_state == "BAG") {
                 status_msg = ui_tr(_item.name + " definida como prioridade!", _item.name + " set as priority!");
                 status_timer = 110;
             }
-        } else {
+        } else if (bag_pocket == 3) {
             // Pocket 3: TMs!
             if (_item.qty > 0) {
                 bag_pending_item = _item;
@@ -779,6 +775,15 @@ if (menu_state == "BAG") {
                 status_timer = 0;
                 sfx_play(snd_select);
                 menu_state = "BAG_TARGET";
+            }
+        } else {
+            // Pocket 4: HMs!
+            if (_item.id == "hm02_fly") {
+                open_fly_map();
+            } else {
+                sfx_play(snd_cursor);
+                status_msg = ui_tr("HM ativo automaticamente nas rotas!", "HM active automatically on routes!");
+                status_timer = 100;
             }
         }
     }
@@ -877,6 +882,22 @@ if (menu_state == "BAG_TARGET") {
                 evo_toggle_cd = 14;
                 sfx_play_cry(_tp.id);
                 menu_state = "BAG_EVOLUTION";
+            }
+        } else if (variable_struct_exists(bag_pending_item, "is_full_restore") && bag_pending_item.is_full_restore) {
+            var _fr_st = variable_struct_exists(_tp, "status") ? _tp.status : "NONE";
+            if (_tp.hp > 0 && (_tp.hp < _tp.max_hp || _fr_st != "NONE")) {
+                _tp.hp = _tp.max_hp;
+                _tp.status = "NONE";
+                bag_pending_item.qty -= 1;
+                sfx_play(snd_heal);
+                status_msg = ui_tr(string_upper(_tp.name) + " restaurado 100%!", string_upper(_tp.name) + " fully restored!");
+                status_timer = 110;
+                bag_pending_item = undefined;
+                menu_state = "BAG";
+            } else {
+                sfx_play(snd_cancel);
+                status_msg = ui_tr("Sem efeito em " + string_upper(_tp.name) + "!", "No effect on " + string_upper(_tp.name) + "!");
+                status_timer = 90;
             }
         } else if (variable_struct_exists(bag_pending_item, "cure_status") && bag_pending_item.cure_status != "") {
             var _cur_st = variable_struct_exists(_tp, "status") ? _tp.status : "NONE";

@@ -24,9 +24,13 @@ is_rock_tunnel = (city_id == "rock_tunnel_center");
 is_lavender = (city_id == "lavender_town");
 is_celadon = (city_id == "celadon_city");
 is_fuchsia = (city_id == "fuchsia_city");
-city_short = is_fuchsia ? "FUCHSIA" : (is_celadon ? "CELADON" : (is_lavender ? "LAVENDER" : (is_rock_tunnel ? "ROCK TUNNEL" : (is_vermilion ? "VERMILION" : (is_cerulean ? "CERULEAN" : (is_mt_moon ? "MT. MOON" : (is_pewter ? "PEWTER" : "VIRIDIAN")))))));
-city_header_pt = is_fuchsia ? "FUCHSIA CITY - CENTRO POKÉMON" : (is_celadon ? "CELADON CITY - CENTRO POKÉMON" : (is_lavender ? "LAVENDER TOWN - CENTRO POKÉMON" : (is_rock_tunnel ? "ROCK TUNNEL - CENTRO POKÉMON" : (is_vermilion ? "VERMILION CITY - CENTRO POKÉMON" : (is_cerulean ? "CERULEAN CITY - CENTRO POKÉMON" : (is_mt_moon ? "MT. MOON - CENTRO POKÉMON" : (is_pewter ? "PEWTER CITY - CENTRO POKÉMON" : "VIRIDIAN CITY - CENTRO POKÉMON")))))));
-city_header_en = is_fuchsia ? "FUCHSIA CITY - POKÉMON CENTER" : (is_celadon ? "CELADON CITY - POKÉMON CENTER" : (is_lavender ? "LAVENDER TOWN - POKÉMON CENTER" : (is_rock_tunnel ? "ROCK TUNNEL - POKÉMON CENTER" : (is_vermilion ? "VERMILION CITY - POKÉMON CENTER" : (is_cerulean ? "CERULEAN CITY - POKÉMON CENTER" : (is_mt_moon ? "MT. MOON - POKÉMON CENTER" : (is_pewter ? "PEWTER CITY - POKÉMON CENTER" : "VIRIDIAN CITY - POKÉMON CENTER")))))));
+is_saffron = (city_id == "saffron_city");
+is_cinnabar = (city_id == "cinnabar_city");
+is_one_island = (city_id == "one_island");
+is_indigo = (city_id == "indigo_plateau");
+city_short = is_indigo ? "INDIGO PLATEAU" : (is_one_island ? "ONE ISLAND" : (is_cinnabar ? "CINNABAR" : (is_saffron ? "SAFFRON" : (is_fuchsia ? "FUCHSIA" : (is_celadon ? "CELADON" : (is_lavender ? "LAVENDER" : (is_rock_tunnel ? "ROCK TUNNEL" : (is_vermilion ? "VERMILION" : (is_cerulean ? "CERULEAN" : (is_mt_moon ? "MT. MOON" : (is_pewter ? "PEWTER" : "VIRIDIAN")))))))))));
+city_header_pt = is_indigo ? "PLANALTO ÍNDIGO - LIGA POKÉMON" : (is_one_island ? "ILHA UM (SEVII) - CENTRO POKÉMON" : (is_cinnabar ? "CINNABAR ISLAND - CENTRO POKÉMON" : (is_saffron ? "SAFFRON CITY - CENTRO POKÉMON" : (is_fuchsia ? "FUCHSIA CITY - CENTRO POKÉMON" : (is_celadon ? "CELADON CITY - CENTRO POKÉMON" : (is_lavender ? "LAVENDER TOWN - CENTRO POKÉMON" : (is_rock_tunnel ? "ROCK TUNNEL - CENTRO POKÉMON" : (is_vermilion ? "VERMILION CITY - CENTRO POKÉMON" : (is_cerulean ? "CERULEAN CITY - CENTRO POKÉMON" : (is_mt_moon ? "MT. MOON - CENTRO POKÉMON" : (is_pewter ? "PEWTER CITY - CENTRO POKÉMON" : "VIRIDIAN CITY - CENTRO POKÉMON")))))))))));
+city_header_en = is_indigo ? "INDIGO PLATEAU - POKÉMON LEAGUE" : (is_one_island ? "ONE ISLAND (SEVII) - POKÉMON CENTER" : (is_cinnabar ? "CINNABAR ISLAND - POKÉMON CENTER" : (is_saffron ? "SAFFRON CITY - POKÉMON CENTER" : (is_fuchsia ? "FUCHSIA CITY - POKÉMON CENTER" : (is_celadon ? "CELADON CITY - POKÉMON CENTER" : (is_lavender ? "LAVENDER TOWN - POKÉMON CENTER" : (is_rock_tunnel ? "ROCK TUNNEL - POKÉMON CENTER" : (is_vermilion ? "VERMILION CITY - POKÉMON CENTER" : (is_cerulean ? "CERULEAN CITY - POKÉMON CENTER" : (is_mt_moon ? "MT. MOON - POKÉMON CENTER" : (is_pewter ? "PEWTER CITY - POKÉMON CENTER" : "VIRIDIAN CITY - POKÉMON CENTER")))))))))));
 
 global.game.last_pokecenter = city_id;
 game_heal_team();
@@ -48,6 +52,7 @@ gift_confirm_sel = 0;
 gift_npc_ref = undefined;
 hitmon_sel = 0;
 hitmon_npc_ref = undefined;
+fossil_sel = 0;
 dialog_pages = [];
 dialog_page_idx = 0;
 dialog_after_mode = "TALK";
@@ -83,23 +88,31 @@ pc_release_confirm = false;
 pc_release_sel = 1; // default NO for safety!
 
 dialog_speaker = ui_tr("JOY:", "JOY:");
-dialog_text = is_fuchsia
-    ? ui_tr("Equipe curada em Fuchsia!", "Team healed in Fuchsia!")
-    : (is_celadon
-        ? ui_tr("Equipe curada em Celadon!", "Team healed in Celadon!")
-        : (is_lavender
-            ? ui_tr("Equipe curada em Lavender!", "Team healed in Lavender!")
-            : (is_rock_tunnel
-                ? ui_tr("Equipe curada antes do Rock Tunnel!", "Team healed before Rock Tunnel!")
-                : (is_vermilion
-                    ? ui_tr("Equipe curada em Vermilion!", "Team healed in Vermilion!")
-                    : (is_cerulean
-                        ? ui_tr("Equipe curada em Cerulean!", "Team healed in Cerulean!")
-                        : (is_mt_moon
-                            ? ui_tr("Equipe curada antes do Mt. Moon!", "Team healed before Mt. Moon!")
-                            : (is_pewter
-                                ? ui_tr("Equipe curada em Pewter!", "Team healed in Pewter!")
-                                : ui_tr("Equipe curada em Viridian!", "Team healed in Viridian!"))))))));
+dialog_text = is_indigo
+    ? ui_tr("Bem-vindo ao Planalto Índigo! Equipe curada!", "Welcome to Indigo Plateau! Team healed!")
+    : (is_one_island
+        ? ui_tr("Bem-vindo às Ilhas Sevii! Equipe curada na Ilha Um!", "Welcome to Sevii Islands! Team healed on One Island!")
+    : (is_cinnabar
+        ? ui_tr("Equipe curada em Cinnabar!", "Team healed in Cinnabar!")
+    : (is_saffron
+        ? ui_tr("Equipe curada em Saffron!", "Team healed in Saffron!")
+        : (is_fuchsia
+            ? ui_tr("Equipe curada em Fuchsia!", "Team healed in Fuchsia!")
+            : (is_celadon
+                ? ui_tr("Equipe curada em Celadon!", "Team healed in Celadon!")
+                : (is_lavender
+                    ? ui_tr("Equipe curada em Lavender!", "Team healed in Lavender!")
+                    : (is_rock_tunnel
+                        ? ui_tr("Equipe curada antes do Rock Tunnel!", "Team healed before Rock Tunnel!")
+                        : (is_vermilion
+                            ? ui_tr("Equipe curada em Vermilion!", "Team healed in Vermilion!")
+                            : (is_cerulean
+                                ? ui_tr("Equipe curada em Cerulean!", "Team healed in Cerulean!")
+                                : (is_mt_moon
+                                    ? ui_tr("Equipe curada antes do Mt. Moon!", "Team healed before Mt. Moon!")
+                                    : (is_pewter
+                                        ? ui_tr("Equipe curada em Pewter!", "Team healed in Pewter!")
+                                        : ui_tr("Equipe curada em Viridian!", "Team healed in Viridian!"))))))))))));
 status_msg = "";
 status_timer = 0;
 
@@ -111,11 +124,45 @@ hub_options = [
     { label_pt: "MENU",      label_en: "MENU",      action: "MENU" }
 ];
 
-if (is_fuchsia) {
+if (is_indigo) {
+    path_options = [
+        { label_pt: "ELITE DOS 4",              label_en: "ELITE FOUR",             action: "indigo_league_enter" },
+        { label_pt: "ROTA 23 (VOLTAR)",         label_en: "ROUTE 23 (BACK)",        action: "route_23_indigo_back" },
+        { label_pt: "VOLTAR",                   label_en: "BACK",                   action: "BACK" }
+    ];
+} else if (is_one_island) {
+    path_options = [
+        { label_pt: "KINDLE ROAD",       label_en: "KINDLE ROAD",      action: "kindle_road_enter" },
+        { label_pt: "ILHA 2",            label_en: "TWO ISLAND",       action: "cape_brink_enter" },
+        { label_pt: "ILHA 3",            label_en: "THREE ISLAND",     action: "three_island_enter" },
+        { label_pt: "CINNABAR (BARCO)",  label_en: "CINNABAR (BOAT)",  action: "return_cinnabar_boat" },
+        { label_pt: "VOLTAR",            label_en: "BACK",             action: "BACK" }
+    ];
+} else if (is_cinnabar) {
+    path_options = [
+        { label_pt: "MANSÃO POKÉMON",      label_en: "POKÉMON MANSION",      action: "mansion_enter" },
+        { label_pt: "GINÁSIO CINNABAR",    label_en: "CINNABAR GYM",         action: "cinnabar_gym_enter" },
+        { label_pt: "ILHAS SEVII",         label_en: "SEVII ISLANDS",        action: "sevii_boat_enter" },
+        { label_pt: "ROTA 20 (VOLTAR)",    label_en: "ROUTE 20 (BACK)",      action: "route_20_back" },
+        { label_pt: "ROTA 21 (VOLTAR)",    label_en: "ROUTE 21 (BACK)",      action: "route_21_back" },
+        { label_pt: "VOLTAR",              label_en: "BACK",                 action: "BACK" }
+    ];
+} else if (is_saffron) {
+    path_options = [
+        { label_pt: "SILPH CO.",        label_en: "SILPH CO.",        action: "silph_co_enter" },
+        { label_pt: "DOJO DE LUTA",     label_en: "FIGHTING DOJO",    action: "fighting_dojo_enter" },
+        { label_pt: "GINÁSIO SAFFRON",  label_en: "SAFFRON GYM",      action: "saffron_gym_enter" },
+        { label_pt: "VOLTAR",           label_en: "BACK",             action: "BACK" },
+        { label_pt: "ROTA 5 (NORTE)",   label_en: "ROUTE 5 (NORTH)",  action: "route_05_from_saffron" },
+        { label_pt: "ROTA 6 (SUL)",     label_en: "ROUTE 6 (SOUTH)",  action: "route_06_from_saffron" },
+        { label_pt: "ROTA 7 (OESTE)",   label_en: "ROUTE 7 (WEST)",   action: "route_07_from_saffron" },
+        { label_pt: "ROTA 8 (LESTE)",   label_en: "ROUTE 8 (EAST)",   action: "route_08_from_saffron" }
+    ];
+} else if (is_fuchsia) {
     path_options = [
         { label_pt: "GINÁSIO FUCHSIA",      label_en: "FUCHSIA GYM",        action: "fuchsia_gym" },
         { label_pt: "ZONA SAFARI",          label_en: "SAFARI ZONE",        action: "safari_zone_enter" },
-        { label_pt: "ROTA 19 (BREVE)",      label_en: "ROUTE 19 (SOON)",    action: "route_19_soon" },
+        { label_pt: "ROTA 19 (SURF)",       label_en: "ROUTE 19 (SURF)",    action: "route_19_enter" },
         { label_pt: "ROTA 15 (VOLTAR)",     label_en: "ROUTE 15 (BACK)",    action: "route_15_back" },
         { label_pt: "ROTA 18 (VOLTAR)",     label_en: "ROUTE 18 (BACK)",    action: "route_18_back" },
         { label_pt: "VOLTAR",               label_en: "BACK",               action: "BACK" }
@@ -139,7 +186,7 @@ if (is_fuchsia) {
 } else if (is_rock_tunnel) {
     path_options = [
         { label_pt: "ROCK TUNNEL",           label_en: "ROCK TUNNEL",          action: "rock_tunnel_enter" },
-        { label_pt: "USINA ELÉTRICA (SURF)", label_en: "POWER PLANT (SURF)",   action: "power_plant_enter" },
+        { label_pt: "USINA ELÉTRICA",        label_en: "POWER PLANT",          action: "power_plant_enter" },
         { label_pt: "ROTA 9 (VOLTAR)",       label_en: "ROUTE 9 (BACK)",       action: "route_09_back" },
         { label_pt: "VOLTAR",                label_en: "BACK",                 action: "BACK" }
     ];
@@ -176,14 +223,47 @@ if (is_fuchsia) {
     ];
 } else {
     path_options = [
-        { label_pt: "VIRIDIAN FOREST", label_en: "VIRIDIAN FOREST", action: "viridian_forest" },
-        { label_pt: "ESTRADA VITÓRIA", label_en: "VICTORY ROAD",    action: "victory_road" },
-        { label_pt: "ROTA 1",          label_en: "ROUTE 1",         action: "moms_house" },
-        { label_pt: "VOLTAR",          label_en: "BACK",            action: "BACK" }
+        { label_pt: "VIRIDIAN FOREST",  label_en: "VIRIDIAN FOREST", action: "viridian_forest" },
+        { label_pt: "GINÁSIO VIRIDIAN", label_en: "VIRIDIAN GYM",    action: "viridian_gym_enter" },
+        { label_pt: "ESTRADA VITÓRIA",  label_en: "VICTORY ROAD",    action: "victory_road" },
+        { label_pt: "ROTA 1",           label_en: "ROUTE 1",         action: "moms_house" },
+        { label_pt: "VOLTAR",           label_en: "BACK",            action: "BACK" }
     ];
 }
 
-if (is_fuchsia) {
+if (is_indigo) {
+    // Official FireRed Indigo Plateau Poké Mart: Ultra Ball, Great Ball, Full Restore, Hyper Potion, Revive, Full Heal, Repel
+    mart_items = [
+        { id: "full_restore",  pocket: "items",     name: "FULL RESTORE",  price: 3000, desc_pt: "Restaura 100% HP e status.",  desc_en: "Restores full HP & status." },
+        { id: "hyper_potion",  pocket: "items",     name: "HYPER POTION",  price: 1200, desc_pt: "Restaura 200 HP.",            desc_en: "Restores 200 HP." },
+        { id: "revive",        pocket: "items",     name: "REVIVE",        price: 1500, desc_pt: "Revive com 50% HP.",          desc_en: "Revives with 50% HP." },
+        { id: "full_heal",     pocket: "items",     name: "FULL HEAL",     price: 600,  desc_pt: "Cura qualquer status.",       desc_en: "Cures all status conditions." },
+        { id: "ultra_ball",    pocket: "pokeballs", name: "ULTRA BALL",    price: 1200, desc_pt: "Taxa de captura 2x.",         desc_en: "2x catch rate." },
+        { id: "great_ball",    pocket: "pokeballs", name: "GREAT BALL",    price: 600,  desc_pt: "Taxa de captura 1.5x.",       desc_en: "1.5x catch rate." },
+        { id: "repel",         pocket: "items",     name: "REPEL",         price: 350,  desc_pt: "Evita selvagens.",            desc_en: "Repels wild POKÉMON." }
+    ];
+} else if (is_cinnabar || is_one_island) {
+    // Official FireRed Cinnabar / Sevii Poké Mart: Ultra Ball, Great Ball, Hyper Potion, Revive, Full Heal, Repel
+    mart_items = [
+        { id: "ultra_ball",    pocket: "pokeballs", name: "ULTRA BALL",    price: 1200, desc_pt: "Taxa de captura 2x.",         desc_en: "2x catch rate." },
+        { id: "great_ball",    pocket: "pokeballs", name: "GREAT BALL",    price: 600,  desc_pt: "Taxa de captura 1.5x.",       desc_en: "1.5x catch rate." },
+        { id: "hyper_potion",  pocket: "items",     name: "HYPER POTION",  price: 1200, desc_pt: "Restaura 200 HP.",            desc_en: "Restores 200 HP." },
+        { id: "revive",        pocket: "items",     name: "REVIVE",        price: 1500, desc_pt: "Revive com 50% HP.",          desc_en: "Revives with 50% HP." },
+        { id: "full_heal",     pocket: "items",     name: "FULL HEAL",     price: 600,  desc_pt: "Cura qualquer status.",       desc_en: "Cures all status conditions." },
+        { id: "repel",         pocket: "items",     name: "REPEL",         price: 350,  desc_pt: "Evita selvagens.",            desc_en: "Repels wild POKÉMON." }
+    ];
+} else if (is_saffron) {
+    // Official FireRed Saffron City Poké Mart: Great Ball, Hyper Potion, Revive, Full Heal, Super Potion, Repel
+    mart_items = [
+        { id: "great_ball",    pocket: "pokeballs", name: "GREAT BALL",    price: 600,  desc_pt: "Taxa de captura 1.5x.",       desc_en: "1.5x catch rate." },
+        { id: "ultra_ball",    pocket: "pokeballs", name: "ULTRA BALL",    price: 1200, desc_pt: "Taxa de captura 2x.",         desc_en: "2x catch rate." },
+        { id: "hyper_potion",  pocket: "items",     name: "HYPER POTION",  price: 1200, desc_pt: "Restaura 200 HP.",            desc_en: "Restores 200 HP." },
+        { id: "super_potion",  pocket: "items",     name: "SUPER POTION",  price: 700,  desc_pt: "Restaura 50 HP.",             desc_en: "Restores 50 HP." },
+        { id: "revive",        pocket: "items",     name: "REVIVE",        price: 1500, desc_pt: "Revive com 50% HP.",          desc_en: "Revives with 50% HP." },
+        { id: "full_heal",     pocket: "items",     name: "FULL HEAL",     price: 600,  desc_pt: "Cura qualquer status.",       desc_en: "Cures all status conditions." },
+        { id: "repel",         pocket: "items",     name: "REPEL",         price: 350,  desc_pt: "Evita selvagens.",            desc_en: "Repels wild POKÉMON." }
+    ];
+} else if (is_fuchsia) {
     // Official FireRed Fuchsia City Poké Mart: Ultra Ball, Great Ball, Super/Hyper Potion, Revive, Full Heal, Repel
     mart_items = [
         { id: "ultra_ball",    pocket: "pokeballs", name: "ULTRA BALL",    price: 1200, desc_pt: "Taxa de captura 2x.",         desc_en: "2x catch rate." },
@@ -295,7 +375,119 @@ if (is_fuchsia) {
 
 red_pos = { x: vx + 240, y: 188 };
 
-if (is_fuchsia) {
+if (is_indigo) {
+    var _hof_ok = game_is_item_collected("hall_of_fame");
+    npcs = [
+        {
+            id: "nurse", name_pt: "JOY:", name_en: "JOY:",
+            sprite: spr_npc_nurse_2x, x: vx + 240, y: 106, kind: "heal",
+            msg_pt: "Seus POKÉMON estão prontos para a Liga Pokémon!", msg_en: "Your POKÉMON are ready for the Pokémon League!"
+        },
+        {
+            id: "indigo_guide", name_pt: "GUIA LIGA:", name_en: "LEAGUE GUIDE:",
+            sprite: spr_old_man_2x, x: vx + 368, y: 172, kind: "talk",
+            msg_pt: _hof_ok
+                ? "Saudações, Campeão de Kanto! O Level Cap agora está liberado até Lv.100! Você pode desafiar a Elite dos 4 novamente quando quiser!"
+                : "Bem-vindo à Liga Pokémon! São 5 batalhas seguidas: Lorelei, Bruno, Agatha, Lance e o Campeão! Se cair em qualquer sala, volta desde a Lorelei. Compre FULL RESTORE!",
+            msg_en: _hof_ok
+                ? "Hail, Kanto Champion! Level Cap is now unlocked up to Lv.100! You can challenge the Elite Four again anytime!"
+                : "Welcome to the Pokémon League! 5 consecutive battles: Lorelei, Bruno, Agatha, Lance & the Champion! If you lose anywhere, you restart from Lorelei. Stock up on FULL RESTOREs!"
+        }
+    ];
+} else if (is_one_island) {
+    var _lostelle_ok = game_is_item_collected("lostelle_rescued");
+    var _moltres_ok  = game_is_item_collected("boss_moltres_gone");
+    npcs = [
+        {
+            id: "nurse", name_pt: "JOY:", name_en: "JOY:",
+            sprite: spr_npc_nurse_2x, x: vx + 240, y: 106, kind: "heal",
+            msg_pt: "Seus POKÉMON foram curados na Ilha Um!", msg_en: "Your POKÉMON are healed on One Island!"
+        },
+        {
+            id: "one_island_celio", name_pt: "CELIO:", name_en: "CELIO:",
+            sprite: spr_celio_2x, x: vx + 136, y: 234, kind: "talk",
+            msg_pt: _moltres_ok
+                ? "Incrível! Você expulsou os Rockets do Mt. Ember e enfrentou o lendário MOLTRES! Na Ilha 2 (Cape Brink) há uma tutora de golpes supremos!"
+                : "Bem-vindo às Ilhas Sevii! Na Kindle Road há o Ember Spa (cura grátis), mas a Equipe Rocket foi vista na base do Mt. Ember, onde vive o lendário MOLTRES!",
+            msg_en: _moltres_ok
+                ? "Incredible! You drove Team Rocket off Mt. Ember and faced the legendary MOLTRES! Visit Two Island's Cape Brink for the ultimate move tutor!"
+                : "Welcome to Sevii Islands! North via Kindle Road is Ember Spa (free heal), and Team Rocket was spotted at Mt. Ember's base where MOLTRES roosts!"
+        },
+        {
+            id: "one_island_bill", name_pt: "BILL:", name_en: "BILL:",
+            sprite: spr_bill_2x, x: vx + 368, y: 172, kind: "talk",
+            msg_pt: _lostelle_ok
+                ? "Você expulsou os Motoqueiros da Ilha 3 e resgatou a Lostelle na Berry Forest! Quando quiser voltar a Kanto, pegue o barco para Cinnabar!"
+                : "Problemas na Ilha 3! Uma gangue de Motoqueiros invadiu a cidade bloqueando a Bond Bridge, e a pequena Lostelle se perdeu na Berry Forest!",
+            msg_en: _lostelle_ok
+                ? "You drove the Biker Gang out of Three Island and rescued Lostelle in Berry Forest! Whenever you're ready, take the boat back to Cinnabar!"
+                : "Trouble on Three Island! A Biker Gang took over the town blocking Bond Bridge, and little Lostelle got lost in Berry Forest!"
+        }
+    ];
+} else if (is_cinnabar) {
+    var _blaine_ok = game_has_badge("volcano");
+    var _skey_ok   = game_has_key_item("secret_key");
+    npcs = [
+        {
+            id: "nurse", name_pt: "JOY:", name_en: "JOY:",
+            sprite: spr_npc_nurse_2x, x: vx + 240, y: 106, kind: "heal",
+            msg_pt: "Seus POKÉMON foram curados!", msg_en: "Your POKÉMON are fully healed!"
+        },
+        {
+            id: "cinnabar_fossil_sci", name_pt: "LAB. FÓSSEIS:", name_en: "FOSSIL LAB:",
+            sprite: spr_scientist_2x, x: vx + 136, y: 234, kind: "revive_fossil",
+            msg_pt: "Seu fóssil já foi revivido! Dizem que os outros fósseis aparecem no pós-game após a Liga!",
+            msg_en: "Your fossil has been revived! Rumor says the other fossils appear in post-game areas after the League!"
+        },
+        {
+            id: "cinnabar_bill", name_pt: "BILL:", name_en: "BILL:",
+            sprite: spr_bill_2x, x: vx + 368, y: 172, kind: "talk",
+            msg_pt: _blaine_ok
+                ? "Parabéns pela Insígnia Vulcão! Meu barco às Ilhas Sevii está pronto em AVANÇAR! E o 8º Ginásio em Viridian também te espera!"
+                : (_skey_ok
+                    ? "Você achou a SECRET KEY! Agora o Ginásio do Blaine está destrancado. Boa sorte!"
+                    : "A porta do Ginásio do Blaine está trancada! Procure a SECRET KEY dentro da Mansão Pokémon!"),
+            msg_en: _blaine_ok
+                ? "Congrats on the Volcano Badge! My boat to Sevii Islands is ready under ADVANCE! Viridian's 8th Gym also awaits!"
+                : (_skey_ok
+                    ? "You found the SECRET KEY! Blaine's Gym is unlocked now. Good luck!"
+                    : "Blaine's Gym door is locked! Search the abandoned Pokémon Mansion for the SECRET KEY!")
+        }
+    ];
+} else if (is_saffron) {
+    var _silph_ok = game_is_item_collected("silph_co_cleared");
+    var _fuji_ok  = game_is_item_collected("fuji_pokeflute_got") || game_has_key_item("pokeflute");
+    npcs = [
+        {
+            id: "nurse", name_pt: "JOY:", name_en: "JOY:",
+            sprite: spr_npc_nurse_2x, x: vx + 240, y: 106, kind: "heal",
+            msg_pt: "Seus POKÉMON foram curados!", msg_en: "Your POKÉMON are fully healed!"
+        },
+        {
+            id: "saffron_copycat", name_pt: "IMITADORA:", name_en: "COPYCAT:",
+            sprite: spr_lass_2x, x: vx + 136, y: 234, kind: "talk",
+            msg_pt: _silph_ok
+                ? "Você expulsou a Equipe Rocket da Silph Co.! Agora o Ginásio da Sabrina está aberto!"
+                : (_fuji_ok
+                    ? "O guarda da Silph Co. saiu! Entre lá para derrotar a Equipe Rocket e abrir o Ginásio!"
+                    : "Um Rocket dorme na porta da Silph Co.! Dizem que só sai após salvar o Sr. Fuji em Lavender!"),
+            msg_en: _silph_ok
+                ? "You drove Team Rocket out of Silph Co.! Sabrina's Saffron Gym is finally open!"
+                : (_fuji_ok
+                    ? "The Rocket guarding Silph Co. left! Go drive Team Rocket out to open the Gym!"
+                    : "A Rocket blocks Silph Co.! Rumor says he only leaves after you rescue Mr. Fuji in Lavender!")
+        },
+        {
+            id: "saffron_mr_psychic", name_pt: "SR. PSÍQUICO:", name_en: "MR. PSYCHIC:",
+            sprite: spr_old_man_2x, x: vx + 368, y: 172, kind: "gift_item",
+            flag: "saffron_mr_psychic_hp", pocket: "items", item_id: "hyper_potion", qty: 2,
+            gift_pt: "Sinto sua aura... você vai encarar a Silph Co. e a Sabrina! Leve HYPER POTION x2!",
+            gift_en: "I sense your aura... you will face Silph Co. and Sabrina! Take HYPER POTION x2!",
+            msg_pt: "A Sabrina domina o tipo Psíquico! Ataques Fantasma e Inseto ajudam muito contra ela.",
+            msg_en: "Sabrina masters Psychic types! Ghost and Bug moves work great against her."
+        }
+    ];
+} else if (is_fuchsia) {
     npcs = [
         {
             id: "nurse", name_pt: "JOY:", name_en: "JOY:",
@@ -724,6 +916,18 @@ talk_to_npc = function(_npc) {
         } else {
             sfx_play(snd_cursor);
             set_dialog(_spk, ui_tr(_npc.garbled_pt, _npc.garbled_en), "TALK");
+        }
+    } else if (_npc.kind == "revive_fossil") {
+        if (game_is_item_collected("cinnabar_fossil_done")) {
+            sfx_play(snd_cursor);
+            set_dialog(_spk, ui_tr(_npc.msg_pt, _npc.msg_en), "TALK");
+        } else if (!game_has_key_item("old_fossil")) {
+            sfx_play(snd_cursor);
+            set_dialog(_spk, ui_tr("Traga o FÓSSIL ANTIGO do fundo do Mt. Moon (B2F) para eu reviver aqui!", "Bring the OLD FOSSIL from deep inside Mt. Moon (B2F) and I'll revive it!"), "TALK");
+        } else {
+            sfx_play(snd_cursor);
+            fossil_sel = 0;
+            set_dialog(_spk, ui_tr("Você trouxe o FÓSSIL ANTIGO! Quer reviver agora? Pode vir Omanyte, Kabuto ou Aerodactyl!", "You brought the OLD FOSSIL! Revive it now? It may be Omanyte, Kabuto, or Aerodactyl!"), "FOSSIL_CHOICE");
         }
     } else if (_npc.kind == "choose_hitmon") {
         if (game_is_item_collected(_npc.flag)) {

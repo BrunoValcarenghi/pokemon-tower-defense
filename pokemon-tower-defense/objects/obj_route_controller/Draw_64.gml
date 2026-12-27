@@ -23,7 +23,11 @@ for (var _gp = 0; _gp < array_length(grass_patches); _gp++) {
     }
 }
 
-// 2. Clickable Ground Item Poké Balls
+// 2. Clickable Ground Item Poké Balls (plus Fighting Dojo's twin Hitmon Poké Balls!)
+if (area_id == "fighting_dojo" && !game_is_item_collected("saffron_dojo_hitmon") && sprite_exists(spr_item_ball_1x)) {
+    draw_sprite(spr_item_ball_1x, 0, vx + 224, 108);
+    draw_sprite(spr_item_ball_1x, 0, vx + 256, 108);
+}
 var _mx = global.ui_input.mouse_x_gui;
 var _my = global.ui_input.mouse_y_gui;
 for (var _gi = 0; _gi < array_length(ground_items); _gi++) {
@@ -267,11 +271,13 @@ for (var _u = 0; _u < array_length(team_units); _u++) {
     draw_rectangle(_ubx, _uby, _ubx + (_ubw * _urat), _uby + 3, false);
 }
 
-// 5. Capture Poké Balls (original FireRed overworld Poké Ball / Safari Ball sprite!)
+// 5. Capture Poké Balls (original FireRed overworld Poké Ball / Safari Ball / Master Ball sprite!)
 for (var _ci = 0; _ci < array_length(capture_balls); _ci++) {
     var _cb = capture_balls[_ci];
     if (variable_struct_exists(_cb, "ball_id") && _cb.ball_id == "safari_ball" && sprite_exists(spr_item_safari_ball)) {
         draw_sprite_ext(spr_item_safari_ball, 0, _cb.x, _cb.y, 0.72, 0.72, _cb.angle, c_white, 1);
+    } else if (variable_struct_exists(_cb, "ball_id") && _cb.ball_id == "master_ball" && sprite_exists(spr_item_master_ball)) {
+        draw_sprite_ext(spr_item_master_ball, 0, _cb.x, _cb.y, 0.72, 0.72, _cb.angle, c_white, 1);
     } else if (sprite_exists(spr_item_ball_1x)) {
         draw_sprite_ext(spr_item_ball_1x, 0, _cb.x, _cb.y, 1, 1, _cb.angle, c_white, 1);
     }
@@ -521,27 +527,36 @@ if (route_state == "GYM_VICTORY") {
     ui_draw_panel(vcx - 210, 56, vcx + 210, 304);
     ui_use_gba_font_2x();
     draw_set_halign(fa_center);
-    var _is_misty = (area_id == "cerulean_gym");
-    var _is_surge = (area_id == "vermilion_gym");
-    var _is_erika = (area_id == "celadon_gym");
-    var _is_koga  = (area_id == "fuchsia_gym");
+    var _is_misty    = (area_id == "cerulean_gym");
+    var _is_surge    = (area_id == "vermilion_gym");
+    var _is_erika    = (area_id == "celadon_gym");
+    var _is_koga     = (area_id == "fuchsia_gym");
+    var _is_sabrina  = (area_id == "saffron_gym");
+    var _is_blaine   = (area_id == "cinnabar_gym");
+    var _is_giovanni = (area_id == "viridian_gym");
     ui_draw_text_shadow_2x(vcx, 72, ui_tr("VITÓRIA NO GINÁSIO!", "GYM VICTORY!"), make_color_rgb(208, 148, 36));
     ui_draw_text_ext_shadow_2x(
         vcx, 106,
-        _is_koga
-            ? ui_tr("KOGA: Hmph! Você provou seu\nvalor contra minhas técnicas ninja!", "KOGA: Hmph! You have proven\nyour worth against my ninja arts!")
-            : (_is_erika
-                ? ui_tr("ERIKA: Oh! Eu admito a derrota.\nVocê é realmente muito forte!", "ERIKA: Oh! I concede defeat.\nYou are remarkably strong!")
-                : (_is_surge
-                    ? ui_tr("LT. SURGE: Uau, garoto!\nVocê resistiu ao meu choque!", "LT. SURGE: Whoa, kid!\nYou weathered my shock!")
-                    : (_is_misty
-                        ? ui_tr("MISTY: Uau! Você superou\nmeus POKÉMON de Água!", "MISTY: Wow! You beat\nmy Water POKÉMON!")
-                        : ui_tr("BROCK: Você superou minha\ndefesa de pedra!", "BROCK: You broke through\nmy rock-hard defense!")))),
+        _is_giovanni
+            ? ui_tr("GIOVANNI: Ha! Uma batalha digna!\nA Equipe Rocket acaba hoje. Leve!", "GIOVANNI: Ha! A worthy battle!\nTeam Rocket disbands today. Take it!")
+            : (_is_blaine
+                ? ui_tr("BLAINE: Uau! Você apagou até\nas chamas do meu Arcanine!", "BLAINE: Whoa! You burned right\nthrough my Arcanine's flames!")
+                : (_is_sabrina
+                    ? ui_tr("SABRINA: Eu previ sua chegada...\nSeu poder psíquico superou o meu!", "SABRINA: I foresaw your arrival...\nYour psychic bond surpassed mine!")
+                    : (_is_koga
+                        ? ui_tr("KOGA: Hmph! Você provou seu\nvalor contra minhas técnicas ninja!", "KOGA: Hmph! You have proven\nyour worth against my ninja arts!")
+                        : (_is_erika
+                            ? ui_tr("ERIKA: Oh! Eu admito a derrota.\nVocê é realmente muito forte!", "ERIKA: Oh! I concede defeat.\nYou are remarkably strong!")
+                            : (_is_surge
+                                ? ui_tr("LT. SURGE: Uau, garoto!\nVocê resistiu ao meu choque!", "LT. SURGE: Whoa, kid!\nYou weathered my shock!")
+                                : (_is_misty
+                                    ? ui_tr("MISTY: Uau! Você superou\nmeus POKÉMON de Água!", "MISTY: Wow! You beat\nmy Water POKÉMON!")
+                                    : ui_tr("BROCK: Você superou minha\ndefesa de pedra!", "BROCK: You broke through\nmy rock-hard defense!"))))))),
         24, 380, make_color_rgb(56, 60, 72)
     );
 
-    var _badge_spr = _is_koga ? spr_badge_soul : (_is_erika ? spr_badge_rainbow : (_is_surge ? spr_badge_thunder : (_is_misty ? spr_badge_cascade : spr_badge_boulder)));
-    var _tm_spr = _is_koga ? spr_item_tm_poison : (_is_erika ? spr_item_tm_grass : (_is_surge ? spr_item_tm_electric : (_is_misty ? spr_item_tm_water : spr_item_tm_rock)));
+    var _badge_spr = _is_giovanni ? spr_badge_earth : (_is_blaine ? spr_badge_volcano : (_is_sabrina ? spr_badge_marsh : (_is_koga ? spr_badge_soul : (_is_erika ? spr_badge_rainbow : (_is_surge ? spr_badge_thunder : (_is_misty ? spr_badge_cascade : spr_badge_boulder))))));
+    var _tm_spr = _is_giovanni ? spr_item_tm_ground : (_is_blaine ? spr_item_tm_fire : (_is_sabrina ? spr_item_tm_psychic : (_is_koga ? spr_item_tm_poison : (_is_erika ? spr_item_tm_grass : (_is_surge ? spr_item_tm_electric : (_is_misty ? spr_item_tm_water : spr_item_tm_rock))))));
     if (sprite_exists(_badge_spr)) {
         draw_sprite(_badge_spr, 0, vcx - 96, 184);
     }
@@ -551,18 +566,220 @@ if (route_state == "GYM_VICTORY") {
 
     ui_draw_text_ext_shadow_2x(
         vcx, 212,
-        _is_koga
-            ? ui_tr("Ganhou INSÍGNIA ALMA\ne TM06 TOXIC!", "Earned SOUL BADGE\nand TM06 TOXIC!")
-            : (_is_erika
-                ? ui_tr("Ganhou INSÍGNIA ARCO-ÍRIS\ne TM19 GIGA DRAIN!", "Earned RAINBOW BADGE\nand TM19 GIGA DRAIN!")
-                : (_is_surge
-                    ? ui_tr("Ganhou INSÍGNIA TROVÃO\ne TM34 SHOCK WAVE!", "Earned THUNDER BADGE\nand TM34 SHOCK WAVE!")
-                    : (_is_misty
-                        ? ui_tr("Ganhou INSÍGNIA CASCATA\ne TM03 WATER PULSE!", "Earned CASCADE BADGE\nand TM03 WATER PULSE!")
-                        : ui_tr("Ganhou INSÍGNIA ROCHA\ne TM39 ROCK TOMB!", "Earned BOULDER BADGE\nand TM39 ROCK TOMB!")))),
+        _is_giovanni
+            ? ui_tr("Ganhou INSÍGNIA TERRA\ne TM26 EARTHQUAKE!", "Earned EARTH BADGE\nand TM26 EARTHQUAKE!")
+            : (_is_blaine
+                ? ui_tr("Ganhou INSÍGNIA VULCÃO\ne TM38 FIRE BLAST!", "Earned VOLCANO BADGE\nand TM38 FIRE BLAST!")
+                : (_is_sabrina
+                    ? ui_tr("Ganhou INSÍGNIA PÂNTANO\ne TM29 PSYCHIC!", "Earned MARSH BADGE\nand TM29 PSYCHIC!")
+                    : (_is_koga
+                        ? ui_tr("Ganhou INSÍGNIA ALMA\ne TM06 TOXIC!", "Earned SOUL BADGE\nand TM06 TOXIC!")
+                        : (_is_erika
+                            ? ui_tr("Ganhou INSÍGNIA ARCO-ÍRIS\ne TM19 GIGA DRAIN!", "Earned RAINBOW BADGE\nand TM19 GIGA DRAIN!")
+                            : (_is_surge
+                                ? ui_tr("Ganhou INSÍGNIA TROVÃO\ne TM34 SHOCK WAVE!", "Earned THUNDER BADGE\nand TM34 SHOCK WAVE!")
+                                : (_is_misty
+                                    ? ui_tr("Ganhou INSÍGNIA CASCATA\ne TM03 WATER PULSE!", "Earned CASCADE BADGE\nand TM03 WATER PULSE!")
+                                    : ui_tr("Ganhou INSÍGNIA ROCHA\ne TM39 ROCK TOMB!", "Earned BOULDER BADGE\nand TM39 ROCK TOMB!"))))))),
         24, 380, make_color_rgb(56, 136, 64)
     );
     ui_draw_text_shadow_2x(vcx, 268, ui_tr("[Z / Clique] Continuar", "[Z / Click] Continue"), make_color_rgb(76, 124, 196));
+    draw_set_halign(fa_left);
+}
+
+if (route_state == "DOJO_HITMON_EVENT") {
+    draw_set_alpha(0.68);
+    draw_set_color(c_black);
+    draw_rectangle(vx, 0, 640, 360, false);
+    draw_set_alpha(1);
+
+    ui_draw_panel(vcx - 216, 40, vcx + 216, 314);
+    ui_use_gba_font_2x();
+    draw_set_halign(fa_center);
+    ui_draw_text_shadow_2x(vcx, 54, ui_tr("CAMPEÃO DO DOJO!", "FIGHTING DOJO PRIZE!"), make_color_rgb(208, 132, 36));
+    ui_draw_text_ext_shadow_2x(
+        vcx, 86,
+        ui_tr("MESTRE KOICHI: Você nos derrotou!\nEscolha UM campeão Lutador (Lv25):", "MASTER KOICHI: You defeated us!\nChoose ONE Fighting champion (Lv25):"),
+        22, 396, make_color_rgb(56, 60, 72)
+    );
+
+    var _spr_hlee  = game_get_summary_front_sprite(106, false);
+    var _spr_hchan = game_get_summary_front_sprite(107, false);
+    if (sprite_exists(_spr_hlee))  { draw_sprite_ext(_spr_hlee,  0, vcx - 104, 178, 1.15, 1.15, 0, c_white, 1); }
+    if (sprite_exists(_spr_hchan)) { draw_sprite_ext(_spr_hchan, 0, vcx + 104, 178, 1.15, 1.15, 0, c_white, 1); }
+
+    var _dh_lbls = ["HITMONLEE", "HITMONCHAN"];
+    for (var _dhi = 0; _dhi < 2; _dhi++) {
+        var _dx1 = (_dhi == 0) ? (vcx - 196) : (vcx + 12);
+        var _dx2 = (_dhi == 0) ? (vcx - 12)  : (vcx + 196);
+        var _dhs = (dojo_hitmon_sel == _dhi);
+        draw_set_color(_dhs ? make_color_rgb(56, 152, 76) : make_color_rgb(220, 224, 232));
+        draw_rectangle(_dx1, 224, _dx2, 260, false);
+        draw_set_color(_dhs ? make_color_rgb(252, 224, 96) : make_color_rgb(104, 112, 132));
+        draw_rectangle(_dx1, 224, _dx2, 260, true);
+        ui_draw_text_shadow_2x((_dx1 + _dx2) * 0.5, 231, _dh_lbls[_dhi], _dhs ? c_white : make_color_rgb(64, 68, 80), _dhs ? make_color_rgb(24, 28, 36) : make_color_rgb(200, 204, 212));
+    }
+    var _dh_lat = (dojo_hitmon_sel == 2);
+    draw_set_color(_dh_lat ? make_color_rgb(176, 68, 64) : make_color_rgb(220, 224, 232));
+    draw_rectangle(vcx - 96, 268, vcx + 96, 298, false);
+    draw_set_color(_dh_lat ? make_color_rgb(252, 224, 96) : make_color_rgb(104, 112, 132));
+    draw_rectangle(vcx - 96, 268, vcx + 96, 298, true);
+    ui_draw_text_shadow_2x(vcx, 272, ui_tr("DEPOIS", "LATER"), _dh_lat ? c_white : make_color_rgb(64, 68, 80), _dh_lat ? make_color_rgb(24, 28, 36) : make_color_rgb(200, 204, 212));
+    draw_set_halign(fa_left);
+}
+
+if (route_state == "SILPH_LAPRAS_EVENT") {
+    draw_set_alpha(0.68);
+    draw_set_color(c_black);
+    draw_rectangle(vx, 0, 640, 360, false);
+    draw_set_alpha(1);
+
+    ui_draw_panel(vcx - 216, 48, vcx + 216, 304);
+    ui_use_gba_font_2x();
+    draw_set_halign(fa_center);
+    ui_draw_text_shadow_2x(vcx, 62, ui_tr("FUNCIONÁRIO SILPH (7F)", "SILPH EMPLOYEE (7F)"), make_color_rgb(56, 128, 196));
+    ui_draw_text_ext_shadow_2x(
+        vcx, 94,
+        ui_tr("Obrigado por vencer o Rival!\nPor favor, proteja este LAPRAS\nraro (Lv25) da Equipe Rocket!", "Thanks for beating that Rival!\nPlease take this rare LAPRAS\n(Lv25) away from Team Rocket!"),
+        22, 396, make_color_rgb(56, 60, 72)
+    );
+    var _spr_lap = game_get_summary_front_sprite(131, false);
+    if (sprite_exists(_spr_lap)) {
+        draw_sprite_ext(_spr_lap, 0, vcx, 204, 1.15, 1.15, 0, c_white, 1);
+    }
+
+    var _sl_lbls = [ui_tr("ACEITAR", "ACCEPT"), ui_tr("RECUSAR", "DECLINE")];
+    for (var _sli = 0; _sli < 2; _sli++) {
+        var _slx1 = (_sli == 0) ? (vcx - 172) : (vcx + 12);
+        var _slx2 = (_sli == 0) ? (vcx - 12)  : (vcx + 172);
+        var _sl_s = (silph_lapras_sel == _sli);
+        var _sl_c = (_sli == 0) ? make_color_rgb(56, 152, 76) : make_color_rgb(176, 68, 64);
+        draw_set_color(_sl_s ? _sl_c : make_color_rgb(220, 224, 232));
+        draw_rectangle(_slx1, 246, _slx2, 282, false);
+        draw_set_color(_sl_s ? make_color_rgb(252, 224, 96) : make_color_rgb(104, 112, 132));
+        draw_rectangle(_slx1, 246, _slx2, 282, true);
+        ui_draw_text_shadow_2x((_slx1 + _slx2) * 0.5, 253, _sl_lbls[_sli], _sl_s ? c_white : make_color_rgb(64, 68, 80), _sl_s ? make_color_rgb(24, 28, 36) : make_color_rgb(200, 204, 212));
+    }
+    draw_set_halign(fa_left);
+}
+
+if (route_state == "SILPH_MASTERBALL_EVENT") {
+    draw_set_alpha(0.68);
+    draw_set_color(c_black);
+    draw_rectangle(vx, 0, 640, 360, false);
+    draw_set_alpha(1);
+
+    ui_draw_panel(vcx - 216, 48, vcx + 216, 312);
+    ui_use_gba_font_2x();
+    draw_set_halign(fa_center);
+    ui_draw_text_shadow_2x(vcx, 64, ui_tr("PRESIDENTE DA SILPH CO.", "SILPH CO. PRESIDENT"), make_color_rgb(168, 72, 196));
+    if (master_ball_just_got) {
+        ui_draw_text_ext_shadow_2x(
+            vcx, 96,
+            ui_tr("Você salvou a Silph Co.!\nAceite nosso protótipo secreto:\na MASTER BALL (100% captura)!", "You saved Silph Co.!\nAccept our secret prototype:\nthe MASTER BALL (100% catch)!"),
+            22, 396, make_color_rgb(56, 60, 72)
+        );
+    } else {
+        ui_draw_text_ext_shadow_2x(
+            vcx, 96,
+            ui_tr("A Equipe Rocket fugiu de Saffron!\nO Ginásio da Sabrina está aberto\ne pronto para seu desafio!", "Team Rocket fled Saffron City!\nSabrina's Saffron Gym is now\nopen for your challenge!"),
+            22, 396, make_color_rgb(56, 60, 72)
+        );
+    }
+    if (sprite_exists(spr_item_master_ball)) {
+        draw_sprite_ext(spr_item_master_ball, 0, vcx, 196, 2.0, 2.0, 0, c_white, 1);
+    }
+    ui_draw_text_shadow_2x(
+        vcx, 226,
+        master_ball_just_got
+            ? ui_tr("Recebeu MASTER BALL! Ginásio aberto!", "Received MASTER BALL! Gym open!")
+            : ui_tr("Ginásio de Saffron desbloqueado!", "Saffron Gym unlocked!"),
+        make_color_rgb(56, 136, 64)
+    );
+    ui_draw_text_shadow_2x(vcx, 268, ui_tr("[Z / Clique] Voltar p/ Saffron", "[Z / Click] Return to Saffron"), make_color_rgb(76, 124, 196));
+    draw_set_halign(fa_left);
+}
+
+if (route_state == "CAPE_BRINK_TUTOR_EVENT") {
+    draw_set_alpha(0.68);
+    draw_set_color(c_black);
+    draw_rectangle(vx, 0, 640, 360, false);
+    draw_set_alpha(1);
+
+    ui_draw_panel(vcx - 216, 48, vcx + 216, 308);
+    ui_use_gba_font_2x();
+    draw_set_halign(fa_center);
+    ui_draw_text_shadow_2x(vcx, 62, ui_tr("TUTORA DE CAPE BRINK", "CAPE BRINK MOVE TUTOR"), make_color_rgb(176, 84, 48));
+    if (!is_undefined(cape_tutor_unit) && !is_undefined(cape_tutor_move)) {
+        ui_draw_text_ext_shadow_2x(
+            vcx, 96,
+            ui_tr("Sinto um laço supremo com seu\n" + string_upper(cape_tutor_unit.name) + "! Quer ensinar o golpe\nsupremo " + cape_tutor_move.name + " (Poder 150)?", "I sense an ultimate bond with\n" + string_upper(cape_tutor_unit.name) + "! Teach the ultimate\nmove " + cape_tutor_move.name + " (Power 150)?"),
+            22, 396, make_color_rgb(56, 60, 72)
+        );
+        var _ct_spr = game_get_summary_front_sprite(cape_tutor_unit.id, variable_struct_exists(cape_tutor_unit, "is_shiny") && cape_tutor_unit.is_shiny);
+        if (sprite_exists(_ct_spr)) {
+            draw_sprite_ext(_ct_spr, 0, vcx, 204, 1.1, 1.1, 0, c_white, 1);
+        }
+        var _ct_lbls = [ui_tr("ENSINAR", "TEACH"), ui_tr("DEPOIS", "LATER")];
+        for (var _cti2 = 0; _cti2 < 2; _cti2++) {
+            var _cx1 = (_cti2 == 0) ? (vcx - 172) : (vcx + 12);
+            var _cx2 = (_cti2 == 0) ? (vcx - 12)  : (vcx + 172);
+            var _cts = (cape_tutor_sel == _cti2);
+            var _ctc = (_cti2 == 0) ? make_color_rgb(56, 152, 76) : make_color_rgb(176, 68, 64);
+            draw_set_color(_cts ? _ctc : make_color_rgb(220, 224, 232));
+            draw_rectangle(_cx1, 246, _cx2, 282, false);
+            draw_set_color(_cts ? make_color_rgb(252, 224, 96) : make_color_rgb(104, 112, 132));
+            draw_rectangle(_cx1, 246, _cx2, 282, true);
+            ui_draw_text_shadow_2x((_cx1 + _cx2) * 0.5, 253, _ct_lbls[_cti2], _cts ? c_white : make_color_rgb(64, 68, 80), _cts ? make_color_rgb(24, 28, 36) : make_color_rgb(200, 204, 212));
+        }
+    } else {
+        ui_draw_text_ext_shadow_2x(
+            vcx, 108,
+            ui_tr("Eu ensino os golpes supremos\nFRENZY PLANT, BLAST BURN e\nHYDRO CANNON para Venusaur,\nCharizard ou Blastoise!", "I teach the ultimate moves\nFRENZY PLANT, BLAST BURN, and\nHYDRO CANNON to Venusaur,\nCharizard, or Blastoise!"),
+            24, 396, make_color_rgb(56, 60, 72)
+        );
+        ui_draw_text_shadow_2x(vcx, 260, ui_tr("[Z / Clique] Voltar p/ Ilha Um", "[Z / Click] Return to One Island"), make_color_rgb(76, 124, 196));
+    }
+    draw_set_halign(fa_left);
+}
+
+if (route_state == "LOSTELLE_RESCUE_EVENT") {
+    draw_set_alpha(0.68);
+    draw_set_color(c_black);
+    draw_rectangle(vx, 0, 640, 360, false);
+    draw_set_alpha(1);
+
+    ui_draw_panel(vcx - 216, 48, vcx + 216, 312);
+    ui_use_gba_font_2x();
+    draw_set_halign(fa_center);
+    ui_draw_text_shadow_2x(vcx, 64, ui_tr("RESGATE DA LOSTELLE", "LOSTELLE RESCUED"), make_color_rgb(64, 152, 92));
+    if (lostelle_just_saved) {
+        ui_draw_text_ext_shadow_2x(
+            vcx, 96,
+            ui_tr("LOSTELLE: Obrigada por espantar\naquele HYPNO assustador!\nMeu pai mandou este presente!", "LOSTELLE: Thank you for scaring\naway that scary HYPNO!\nMy dad sent this gift for you!"),
+            22, 396, make_color_rgb(56, 60, 72)
+        );
+    } else {
+        ui_draw_text_ext_shadow_2x(
+            vcx, 96,
+            ui_tr("LOSTELLE: A Berry Forest voltou\na ficar segura! Obrigada por\nme ajudar nas Ilhas Sevii!", "LOSTELLE: Berry Forest is safe\nagain! Thank you for helping\nme on the Sevii Islands!"),
+            22, 396, make_color_rgb(56, 60, 72)
+        );
+    }
+    if (sprite_exists(spr_item_moon_stone)) {
+        draw_sprite_ext(spr_item_moon_stone, 0, vcx - 48, 196, 2.0, 2.0, 0, c_white, 1);
+    }
+    if (sprite_exists(spr_item_ultra_ball)) {
+        draw_sprite_ext(spr_item_ultra_ball, 0, vcx + 48, 196, 2.0, 2.0, 0, c_white, 1);
+    }
+    ui_draw_text_shadow_2x(
+        vcx, 226,
+        lostelle_just_saved
+            ? ui_tr("Recebeu MOON STONE + ULTRA BALL x3!", "Got MOON STONE + ULTRA BALL x3!")
+            : ui_tr("Lostelle está em segurança!", "Lostelle is safe and sound!"),
+        make_color_rgb(56, 136, 64)
+    );
+    ui_draw_text_shadow_2x(vcx, 268, ui_tr("[Z / Clique] Voltar p/ Ilha Um", "[Z / Click] Return to One Island"), make_color_rgb(76, 124, 196));
     draw_set_halign(fa_left);
 }
 
@@ -1322,6 +1539,61 @@ if (route_state == "TRADE_ANIM" && !is_undefined(trade_cfg)) {
     draw_set_color(c_white);
 }
 
+if (route_state == "MASTER_BALL_CONFIRM") {
+    draw_set_alpha(0.65);
+    draw_set_color(c_black);
+    draw_rectangle(vx, 0, 640, 360, false);
+    draw_set_alpha(1);
+
+    ui_draw_panel(vcx - 216, 68, vcx + 216, 268);
+    ui_use_gba_font_2x();
+    draw_set_halign(fa_center);
+    ui_draw_text_shadow_2x(
+        vcx, 82,
+        ui_tr("USAR MASTER BALL?", "USE MASTER BALL?"),
+        make_color_rgb(124, 56, 176)
+    );
+
+    if (sprite_exists(spr_item_master_ball)) {
+        draw_sprite_ext(spr_item_master_ball, 0, vcx, 128, 1.5, 1.5, 0, c_white, 1);
+    }
+
+    var _mb_tname = "POKÉMON";
+    if (!is_undefined(master_ball_target_ref)) {
+        if (master_ball_target_is_boss) {
+            var _bm0 = master_ball_target_ref.party[master_ball_target_ref.cur_idx];
+            _mb_tname = string_upper(_bm0.name) + " Lv" + string(_bm0.level);
+        } else {
+            _mb_tname = string_upper(master_ball_target_ref.name) + " Lv" + string(master_ball_target_ref.level);
+        }
+    }
+
+    ui_draw_text_ext_shadow_2x(
+        vcx, 148,
+        ui_tr("Tem certeza que deseja jogar\na MASTER BALL em " + _mb_tname + "?", "Are you sure you want to throw\nthe MASTER BALL at " + _mb_tname + "?"),
+        24, 396, make_color_rgb(56, 60, 72)
+    );
+
+    var _mb_lbls = [ui_tr("SIM", "YES"), ui_tr("NÃO", "NO")];
+    var _mb_x1 = [vcx - 148, vcx + 12];
+    var _mb_x2 = [vcx - 12,  vcx + 148];
+    var _mb_cols = [make_color_rgb(124, 68, 184), make_color_rgb(196, 72, 64)];
+    for (var _mbi = 0; _mbi < 2; _mbi++) {
+        var _mb_act = (_mbi == master_ball_confirm_sel);
+        draw_set_color(_mb_act ? make_color_rgb(48, 52, 68) : make_color_rgb(156, 162, 178));
+        draw_rectangle(_mb_x1[_mbi], 212, _mb_x2[_mbi], 248, false);
+        draw_set_color(_mb_act ? _mb_cols[_mbi] : make_color_rgb(234, 232, 222));
+        draw_rectangle(_mb_x1[_mbi] + 2, 214, _mb_x2[_mbi] - 2, 246, false);
+        var _mbcx = (_mb_x1[_mbi] + _mb_x2[_mbi]) * 0.5;
+        if (_mb_act) {
+            ui_draw_text_shadow_2x(_mbcx, 220, "> " + _mb_lbls[_mbi], c_white, make_color_rgb(38, 42, 54));
+        } else {
+            ui_draw_text_shadow_2x(_mbcx, 220, _mb_lbls[_mbi], make_color_rgb(72, 78, 94));
+        }
+    }
+    draw_set_halign(fa_left);
+}
+
 if (route_state == "RETURN_CONFIRM") {
     draw_set_alpha(0.65);
     draw_set_color(c_black);
@@ -1333,14 +1605,18 @@ if (route_state == "RETURN_CONFIRM") {
     draw_set_halign(fa_center);
     ui_draw_text_shadow_2x(
         vcx, 90,
-        is_safari_zone ? ui_tr("SAIR DA ZONA SAFARI?", "LEAVE SAFARI ZONE?") : ui_tr("VOLTAR AO CENTRO?", "RETURN TO CENTER?"),
+        is_elite_four
+            ? ui_tr("DESISTIR DA LIGA?", "FORFEIT LEAGUE?")
+            : (is_safari_zone ? ui_tr("SAIR DA ZONA SAFARI?", "LEAVE SAFARI ZONE?") : ui_tr("VOLTAR AO CENTRO?", "RETURN TO CENTER?")),
         make_color_rgb(196, 68, 60)
     );
     ui_draw_text_ext_shadow_2x(
         vcx, 126,
-        is_safari_zone
-            ? ui_tr("Deseja encerrar o Safari e voltar\nao Centro Pokémon de Fuchsia?", "End Safari run and return\nto Fuchsia Pokémon Center?")
-            : ui_tr("Deseja sair desta rota e voltar\nao último Centro Pokémon?", "Leave this route and return\nto your last Pokémon Center?"),
+        is_elite_four
+            ? ui_tr("Deseja sair da Liga Pokémon?\nTerá que enfrentar desde a Lorelei!", "Leave the Pokémon League?\nYou must restart from Lorelei!")
+            : (is_safari_zone
+                ? ui_tr("Deseja encerrar o Safari e voltar\nao Centro Pokémon de Fuchsia?", "End Safari run and return\nto Fuchsia Pokémon Center?")
+                : ui_tr("Deseja sair desta rota e voltar\nao último Centro Pokémon?", "Leave this route and return\nto your last Pokémon Center?")),
         24, 392, make_color_rgb(56, 60, 72)
     );
 
@@ -1364,24 +1640,98 @@ if (route_state == "RETURN_CONFIRM") {
     draw_set_halign(fa_left);
 }
 
+if (route_state == "HALL_OF_FAME") {
+    if (sprite_exists(spr_bg_hall_of_fame_43)) {
+        draw_sprite(spr_bg_hall_of_fame_43, 0, vx, 0);
+    } else {
+        draw_set_color(c_black);
+        draw_rectangle(vx, 0, 640, 360, false);
+    }
+    draw_set_alpha(0.58);
+    draw_set_color(c_black);
+    draw_rectangle(vx, 0, 640, 360, false);
+    draw_set_alpha(1);
+
+    ui_draw_panel(vx + 12, 12, vx + 468, 348);
+    ui_use_gba_font_2x();
+    draw_set_halign(fa_center);
+    ui_draw_text_shadow_2x(vcx, 22, ui_tr("HALL DA FAMA - CAMPEÃO DE KANTO!", "HALL OF FAME - KANTO CHAMPION!"), make_color_rgb(212, 148, 28));
+
+    ui_use_gba_font();
+    ui_draw_text_shadow(
+        vcx, 52,
+        hof_first_clear
+            ? ui_tr("PROF. OAK: Parabéns! Você conquistou a Liga Pokémon! (Level Cap: Lv.100!)", "PROF. OAK: Congrats! You conquered the Pokémon League! (Level Cap: Lv.100!)")
+            : ui_tr("PROF. OAK: Parabéns mais uma vez, Campeão da Liga Pokémon!", "PROF. OAK: Congratulations once again, Pokémon League Champion!"),
+        make_color_rgb(56, 64, 80)
+    );
+
+    if (sprite_exists(spr_prof_oak_2x)) {
+        draw_sprite_ext(spr_prof_oak_2x, 0, vx + 48, 126, 0.9, 0.9, 0, c_white, 1);
+    }
+
+    // Showcase the Champion's entire team (up to 6 Pokémon in 3x2 grid)
+    var _tm_h = global.game.team;
+    var _htlen = min(6, array_length(_tm_h));
+    for (var _hi = 0; _hi < _htlen; _hi++) {
+        var _hm = _tm_h[_hi];
+        var _hcol = _hi mod 3;
+        var _hrow = floor(_hi / 3);
+        var _hcx = vx + 128 + (_hcol * 124);
+        var _hcy = 128 + (_hrow * 104);
+
+        draw_set_color(make_color_rgb(236, 234, 222));
+        draw_rectangle(_hcx - 54, _hcy - 44, _hcx + 54, _hcy + 46, false);
+        draw_set_color(make_color_rgb(196, 162, 68));
+        draw_rectangle(_hcx - 54, _hcy - 44, _hcx + 54, _hcy + 46, true);
+
+        var _hspr = game_get_summary_front_sprite(_hm.id, variable_struct_exists(_hm, "is_shiny") && _hm.is_shiny);
+        if (sprite_exists(_hspr)) {
+            draw_sprite_ext(_hspr, 0, _hcx, _hcy - 8, 0.92, 0.92, 0, c_white, 1);
+        }
+        if (variable_struct_exists(_hm, "is_shiny") && _hm.is_shiny) {
+            ui_draw_shiny_sparkles(_hcx, _hcy - 10, anim_time + (_hi * 11), 24);
+        }
+        ui_use_gba_font();
+        ui_draw_text_shadow(_hcx, _hcy + 26, string_upper(_hm.name) + " Lv" + string(_hm.level), make_color_rgb(48, 52, 66));
+    }
+
+    ui_use_gba_font();
+    var _hcaught = game_get_pokedex_count();
+    ui_draw_text_shadow(
+        vcx, 294,
+        ui_tr("POKÉDEX: " + string(_hcaught) + "/151   |   EQUIPE REGISTRADA NO HALL DA FAMA!", "POKÉDEX: " + string(_hcaught) + "/151   |   TEAM INDUCTED INTO HALL OF FAME!"),
+        make_color_rgb(48, 124, 68)
+    );
+    ui_use_gba_font_2x();
+    if (hof_timer >= 45) {
+        ui_draw_text_shadow_2x(vcx, 314, ui_tr("[Z / Clique] Voltar ao Planalto Índigo", "[Z / Click] Return to Indigo Plateau"), make_color_rgb(56, 112, 196));
+    }
+    draw_set_halign(fa_left);
+}
+
 if (route_state == "DEFEAT") {
     draw_set_alpha(0.62);
     draw_set_color(c_black);
     draw_rectangle(vx, 0, 640, 360, false);
     draw_set_alpha(1);
 
-    ui_draw_panel(vcx - 168, 92, vcx + 168, 258);
+    ui_draw_panel(vcx - 196, 86, vcx + 196, 268);
     ui_use_gba_font_2x();
     draw_set_halign(fa_center);
-    ui_draw_text_shadow_2x(vcx, 108, ui_tr("DERROTA!", "DEFEAT!"), make_color_rgb(196, 64, 58));
-    ui_draw_text_ext_shadow_2x(
-        vcx, 140,
-        (defeat_penalty > 0)
+    ui_draw_text_shadow_2x(vcx, 102, ui_tr("DERROTA!", "DEFEAT!"), make_color_rgb(196, 64, 58));
+    var _def_txt = "";
+    if (is_elite_four) {
+        _def_txt = (defeat_penalty > 0)
+            ? ui_tr("Perdeu $" + string(defeat_penalty) + "! Desafio reiniciado:\nvolte ao Planalto Índigo e recomece\ndesde a Lorelei!", "Lost $" + string(defeat_penalty) + "! League reset:\nreturn to Indigo Plateau and\nrestart from Lorelei!")
+            : ui_tr("Desafio da Liga reiniciado!\nVolte ao Planalto Índigo e\nrecomece desde a Lorelei!", "League challenge reset!\nReturn to Indigo Plateau and\nrestart from Lorelei!");
+    } else {
+        _def_txt = (defeat_penalty > 0)
             ? ui_tr("Perdeu $" + string(defeat_penalty) + "!\nVoltando ao Centro...", "Lost $" + string(defeat_penalty) + "!\nReturning to Center...")
-            : ui_tr("Voltando ao último\nCentro Pokémon...", "Returning to last\nPoké Center..."),
-        24, 300, make_color_rgb(56, 60, 72)
-    );
-    ui_draw_text_shadow_2x(vcx, 214, ui_tr("[Z] Continuar", "[Z] Continue"), make_color_rgb(66, 152, 82));
+            : ui_tr("Voltando ao último\nCentro Pokémon...", "Returning to last\nPoké Center...");
+    }
+    ui_draw_text_ext_shadow_2x(vcx, 134, _def_txt, 22, 368, make_color_rgb(56, 60, 72));
+    ui_draw_text_shadow_2x(vcx, 224, ui_tr("[Z] Continuar", "[Z] Continue"), make_color_rgb(66, 152, 82));
     draw_set_halign(fa_left);
 }
 

@@ -731,21 +731,29 @@ if (menu_state == "TRAINER_CARD") {
 
     // Draw earned Gym Badges centered inside the 8 Trainer Card slots!
     // Slot centers: x = vx + 80 + (slot * 48), y = 271
-    var _b_cnt = variable_struct_exists(global.game, "badges") ? global.game.badges : 0;
-    if (_b_cnt >= 1 && sprite_exists(spr_badge_boulder)) {
+    if (game_has_badge("boulder") && sprite_exists(spr_badge_boulder)) {
         draw_sprite(spr_badge_boulder, 0, vx + 80, 271);
     }
-    if (_b_cnt >= 2 && sprite_exists(spr_badge_cascade)) {
+    if (game_has_badge("cascade") && sprite_exists(spr_badge_cascade)) {
         draw_sprite(spr_badge_cascade, 0, vx + 128, 271);
     }
-    if (_b_cnt >= 3 && sprite_exists(spr_badge_thunder)) {
+    if (game_has_badge("thunder") && sprite_exists(spr_badge_thunder)) {
         draw_sprite(spr_badge_thunder, 0, vx + 176, 271);
     }
-    if (_b_cnt >= 4 && sprite_exists(spr_badge_rainbow)) {
+    if (game_has_badge("rainbow") && sprite_exists(spr_badge_rainbow)) {
         draw_sprite(spr_badge_rainbow, 0, vx + 224, 271);
     }
-    if (_b_cnt >= 5 && sprite_exists(spr_badge_soul)) {
+    if (game_has_badge("soul") && sprite_exists(spr_badge_soul)) {
         draw_sprite(spr_badge_soul, 0, vx + 272, 271);
+    }
+    if (game_has_badge("marsh") && sprite_exists(spr_badge_marsh)) {
+        draw_sprite(spr_badge_marsh, 0, vx + 320, 271);
+    }
+    if (game_has_badge("volcano") && sprite_exists(spr_badge_volcano)) {
+        draw_sprite(spr_badge_volcano, 0, vx + 368, 271);
+    }
+    if (game_has_badge("earth") && sprite_exists(spr_badge_earth)) {
+        draw_sprite(spr_badge_earth, 0, vx + 416, 271);
     }
 
     draw_set_color(c_white);
@@ -777,7 +785,7 @@ if (menu_state == "BAG") {
     ui_draw_text_shadow_2x(vx + 86, 10, get_bag_pocket_title(bag_pocket), c_white, make_color_rgb(120, 96, 56));
     draw_set_halign(fa_left);
 
-    // Authentic FireRed Male Backpack sprite (frame 1=ITEMS, 2=KEY ITEMS, 3=POKÉ BALLS, 0=TMs)
+    // Authentic FireRed Male Backpack sprite (frame 1=ITEMS, 2=KEY ITEMS, 3=POKÉ BALLS, 0=TMs/HMs)
     if (sprite_exists(spr_fr_bag_male)) {
         var _bfr = (bag_pocket < 3) ? (bag_pocket + 1) : 0;
         draw_sprite_ext(spr_fr_bag_male, _bfr, vx + 80, 144, 2.0, 2.0, 0, c_white, 1);

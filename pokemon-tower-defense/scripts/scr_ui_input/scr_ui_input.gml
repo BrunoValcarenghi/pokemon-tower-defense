@@ -275,9 +275,11 @@ function ui_get_item_sprite(_item_id) {
         case "safari_ball": return spr_item_safari_ball;
         case "great_ball": return spr_item_great_ball;
         case "ultra_ball": return spr_item_ultra_ball;
+        case "master_ball": return spr_item_master_ball;
         case "potion": return spr_item_potion;
         case "super_potion": return spr_item_super_potion;
-        case "hyper_potion": return spr_item_hyper_potion;
+        case "hyper_potion":
+        case "full_restore": return spr_item_hyper_potion;
         case "revive": return spr_item_revive;
         case "repel": return spr_item_repel;
         case "antidote": return spr_item_antidote;
@@ -310,6 +312,9 @@ function ui_get_item_sprite(_item_id) {
         case "pokeflute": return spr_item_pokeflute;
         case "silph_scope": return spr_item_silph_scope;
         case "lift_key": return spr_item_lift_key;
+        case "card_key": return spr_item_card_key;
+        case "secret_key": return spr_item_secret_key;
+        case "old_fossil": return spr_item_fossil;
         case "tea": return spr_item_tea;
         case "tm_rock": return spr_item_tm_rock;
         case "tm_water": return spr_item_tm_water;
@@ -317,10 +322,13 @@ function ui_get_item_sprite(_item_id) {
         case "tm_tbolt": return spr_item_tm_electric;
         case "tm_grass": return spr_item_tm_grass;
         case "tm_ice": return spr_item_tm_ice;
-        case "tm_flame": return spr_item_tm_fire;
+        case "tm_flame":
+        case "tm_fire_blast": return spr_item_tm_fire;
         case "tm_ghost": return spr_item_tm_ghost;
         case "tm_steel": return spr_item_tm_steel;
         case "tm_poison": return spr_item_tm_poison;
+        case "tm_psychic": return spr_item_tm_psychic;
+        case "tm_earthquake": return spr_item_tm_ground;
         default: return spr_item_poke_ball;
     }
 }

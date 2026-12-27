@@ -123,14 +123,17 @@ if (route_state == "PLAYING") {
 
     if (!_clicked_item) {
         if (_in.mouse_click && !is_undefined(_hovered_boss)) {
-            throw_pokeball_at_boss(_hovered_boss);
+            throw_pokeball_at_boss(_hovered_boss, false);
         } else if (_in.mouse_click && _hovered_wild != -1) {
-            throw_pokeball_at(wild_units[_hovered_wild]);
+            throw_pokeball_at(wild_units[_hovered_wild], false);
         } else if (_in.confirm_key && !is_undefined(_any_active_boss) && _wlen == 0) {
-            throw_pokeball_at_boss(_any_active_boss);
+            throw_pokeball_at_boss(_any_active_boss, false);
         } else if (_in.confirm_key && selected_wild_idx >= 0 && selected_wild_idx < _wlen) {
-            throw_pokeball_at(wild_units[selected_wild_idx]);
+            throw_pokeball_at(wild_units[selected_wild_idx], false);
         }
+    }
+    if (route_state != "PLAYING") {
+        exit;
     }
 
     repeat (game_speed) {
@@ -149,11 +152,35 @@ if (route_state == "PLAYING") {
             if (_use_water) {
                 if (is_safari_zone) {
                     _roll = game_roll_safari_water();
+                } else if (wild_table == "seafoam_deep" || wild_table == "seafoam_upper") {
+                    _roll = game_roll_seafoam_water();
+                } else if (wild_table == "sea_surf" || wild_table == "r21_grass") {
+                    _roll = game_roll_sea_surf_wild();
                 } else if (wild_table == "r12" || wild_table == "r17") {
                     _roll = game_roll_route12_water();
                 } else {
                     _roll = (wild_table == "r24") ? game_roll_cerulean_water() : game_roll_route22_water();
                 }
+            } else if (wild_table == "sea_surf") {
+                _roll = game_roll_sea_surf_wild();
+            } else if (wild_table == "r21_grass") {
+                _roll = game_roll_route21_grass_wild();
+            } else if (wild_table == "seafoam_upper") {
+                _roll = game_roll_seafoam_upper_wild();
+            } else if (wild_table == "seafoam_deep") {
+                _roll = game_roll_seafoam_deep_wild();
+            } else if (wild_table == "mansion") {
+                _roll = game_roll_mansion_wild();
+            } else if (wild_table == "r23") {
+                _roll = game_roll_route23_wild();
+            } else if (wild_table == "victory_road") {
+                _roll = game_roll_victory_road_wild();
+            } else if (wild_table == "kindle_road") {
+                _roll = game_roll_kindle_road_wild();
+            } else if (wild_table == "mt_ember") {
+                _roll = game_roll_mt_ember_wild();
+            } else if (wild_table == "berry_forest") {
+                _roll = game_roll_berry_forest_wild();
             } else if (wild_table == "safari_center") {
                 _roll = game_roll_safari_center_wild();
             } else if (wild_table == "safari_east") {
@@ -430,12 +457,18 @@ if (route_state == "PLAYING") {
                     }
                 }
 
+                var _prev_ux = _unit.x;
+                var _prev_uy = _unit.y;
                 var _pos = sample_path(_unit.dist);
                 var _eff_lane = _has_active_trainer ? 0 : _unit.lane_offset;
                 var _perp_x = -_pos.dir_y * _eff_lane;
                 var _perp_y = _pos.dir_x * _eff_lane;
                 _unit.x = _pos.x + _perp_x;
                 _unit.y = _pos.y + _perp_y;
+                if (_u == _lead_unit_idx && point_distance(_prev_ux, _prev_uy, _unit.x, _unit.y) > 48) {
+                    sfx_play(snd_cursor);
+                    spawn_float(_unit.x, _unit.y - 18, "WARP!", make_color_rgb(136, 224, 255));
+                }
                 if (abs(_pos.dir_x) > 0.2) {
                     _unit.facing = (_pos.dir_x >= 0) ? 1 : -1;
                 }
@@ -1048,7 +1081,7 @@ if (route_state == "PLAYING") {
                 break;
             }
             if (area_id == "pewter_gym") {
-                global.game.badges = max(global.game.badges, 1);
+                game_award_badge("boulder");
                 if (!game_is_item_collected("tm39_rock_tomb")) {
                     game_mark_item_collected("tm39_rock_tomb");
                     game_add_tm("tm_rock", "TM39 ROCK TOMB", "ROCK TOMB", "rock", 50, 15, "Ensina ROCK TOMB.", "Teaches ROCK TOMB.");
@@ -1059,7 +1092,7 @@ if (route_state == "PLAYING") {
                 break;
             }
             if (area_id == "cerulean_gym") {
-                global.game.badges = max(global.game.badges, 2);
+                game_award_badge("cascade");
                 if (!game_is_item_collected("tm03_water_pulse")) {
                     game_mark_item_collected("tm03_water_pulse");
                     game_add_tm("tm_water", "TM03 WATER PULSE", "WATER PULSE", "water", 60, 20, "Ensina WATER PULSE.", "Teaches WATER PULSE.");
@@ -1070,7 +1103,7 @@ if (route_state == "PLAYING") {
                 break;
             }
             if (area_id == "vermilion_gym") {
-                global.game.badges = max(global.game.badges, 3);
+                game_award_badge("thunder");
                 if (!game_is_item_collected("tm34_shock_wave")) {
                     game_mark_item_collected("tm34_shock_wave");
                     game_add_tm("tm_electric", "TM34 SHOCK WAVE", "SHOCK WAVE", "electric", 60, 20, "Ensina SHOCK WAVE.", "Teaches SHOCK WAVE.");
@@ -1081,7 +1114,7 @@ if (route_state == "PLAYING") {
                 break;
             }
             if (area_id == "celadon_gym") {
-                global.game.badges = max(global.game.badges, 4);
+                game_award_badge("rainbow");
                 if (!game_is_item_collected("tm19_giga_drain")) {
                     game_mark_item_collected("tm19_giga_drain");
                     game_add_tm("tm_grass", "TM19 GIGA DRAIN", "GIGA DRAIN", "grass", 75, 10, "Ensina GIGA DRAIN.", "Teaches GIGA DRAIN.");
@@ -1092,7 +1125,7 @@ if (route_state == "PLAYING") {
                 break;
             }
             if (area_id == "fuchsia_gym") {
-                global.game.badges = max(global.game.badges, 5);
+                game_award_badge("soul");
                 if (!game_is_item_collected("tm06_toxic")) {
                     game_mark_item_collected("tm06_toxic");
                     game_add_tm("tm_poison", "TM06 TOXIC", "TOXIC", "poison", 75, 10, "Ensina TOXIC.", "Teaches TOXIC.");
@@ -1100,6 +1133,109 @@ if (route_state == "PLAYING") {
                 sfx_play(snd_level_up);
                 game_save_to_disk();
                 route_state = "GYM_VICTORY";
+                break;
+            }
+            if (area_id == "saffron_gym") {
+                game_award_badge("marsh");
+                if (!game_is_item_collected("tm29_psychic")) {
+                    game_mark_item_collected("tm29_psychic");
+                    game_add_tm("tm_psychic", "TM29 PSYCHIC", "PSYCHIC", "psychic", 90, 10, "Ensina PSYCHIC.", "Teaches PSYCHIC.");
+                }
+                sfx_play(snd_level_up);
+                game_save_to_disk();
+                route_state = "GYM_VICTORY";
+                break;
+            }
+            if (area_id == "cinnabar_gym") {
+                game_award_badge("volcano");
+                if (!game_is_item_collected("tm38_fire_blast")) {
+                    game_mark_item_collected("tm38_fire_blast");
+                    game_add_tm("tm_fire_blast", "TM38 FIRE BLAST", "FIRE BLAST", "fire", 120, 5, "Ensina FIRE BLAST.", "Teaches FIRE BLAST.");
+                }
+                sfx_play(snd_level_up);
+                game_save_to_disk();
+                route_state = "GYM_VICTORY";
+                break;
+            }
+            if (area_id == "viridian_gym") {
+                game_award_badge("earth");
+                if (!game_is_item_collected("tm26_earthquake")) {
+                    game_mark_item_collected("tm26_earthquake");
+                    game_add_tm("tm_earthquake", "TM26 EARTHQUAKE", "EARTHQUAKE", "ground", 100, 10, "Ensina EARTHQUAKE.", "Teaches EARTHQUAKE.");
+                }
+                sfx_play(snd_level_up);
+                game_save_to_disk();
+                route_state = "GYM_VICTORY";
+                break;
+            }
+            if (area_id == "fighting_dojo" && !game_is_item_collected("saffron_dojo_hitmon")) {
+                dojo_hitmon_sel = 0;
+                sfx_play(snd_level_up);
+                game_complete_area(area_id);
+                game_save_to_disk();
+                route_state = "DOJO_HITMON_EVENT";
+                break;
+            }
+            if (area_id == "silph_co_3" && !is_reverse && !game_is_item_collected("silph_lapras_got")) {
+                silph_lapras_sel = 0;
+                sfx_play(snd_cursor);
+                game_complete_area(area_id);
+                game_save_to_disk();
+                route_state = "SILPH_LAPRAS_EVENT";
+                break;
+            }
+            if (area_id == "silph_co_5" && !is_reverse) {
+                master_ball_just_got = false;
+                game_mark_item_collected("silph_co_cleared");
+                if (!game_is_item_collected("silph_master_ball_got")) {
+                    game_mark_item_collected("silph_master_ball_got");
+                    game_add_bag_item("pokeballs", "master_ball", 1);
+                    master_ball_just_got = true;
+                }
+                game_complete_area(area_id);
+                sfx_play(snd_item_get);
+                game_save_to_disk();
+                route_state = "SILPH_MASTERBALL_EVENT";
+                break;
+            }
+            if (area_id == "two_island_cape" && !is_reverse) {
+                cape_tutor_sel = 0;
+                cape_tutor_unit = undefined;
+                cape_tutor_move = undefined;
+                var _ct_tm = global.game.team;
+                for (var _cti = 0; _cti < array_length(_ct_tm); _cti++) {
+                    var _cu = _ct_tm[_cti];
+                    if (_cu.id == 3 && _cu.moves[0].name != "FRENZY PLANT") {
+                        cape_tutor_unit = _cu;
+                        cape_tutor_move = { name: "FRENZY PLANT", type: "grass", power: 150, pp: 5, max_pp: 5 };
+                        break;
+                    } else if (_cu.id == 6 && _cu.moves[0].name != "BLAST BURN") {
+                        cape_tutor_unit = _cu;
+                        cape_tutor_move = { name: "BLAST BURN", type: "fire", power: 150, pp: 5, max_pp: 5 };
+                        break;
+                    } else if (_cu.id == 9 && _cu.moves[0].name != "HYDRO CANNON") {
+                        cape_tutor_unit = _cu;
+                        cape_tutor_move = { name: "HYDRO CANNON", type: "water", power: 150, pp: 5, max_pp: 5 };
+                        break;
+                    }
+                }
+                game_complete_area(area_id);
+                sfx_play(snd_select);
+                route_state = "CAPE_BRINK_TUTOR_EVENT";
+                break;
+            }
+            if (area_id == "berry_forest_2" && !is_reverse) {
+                lostelle_just_saved = false;
+                if (!game_is_item_collected("lostelle_rescued")) {
+                    game_mark_item_collected("lostelle_rescued");
+                    game_add_bag_item("items", "moon_stone", 1);
+                    game_add_bag_item("pokeballs", "ultra_ball", 3);
+                    lostelle_just_saved = true;
+                }
+                game_complete_area(area_id);
+                sfx_play(snd_item_get);
+                game_save_to_disk();
+                route_state = "LOSTELLE_RESCUE_EVENT";
                 break;
             }
             if (area_id == "ss_anne_rival") {
@@ -1239,6 +1375,24 @@ if (route_state == "PLAYING") {
                 route_state = "SAFARI_SURF_EVENT";
                 break;
             }
+            if (area_id == "e4_champion") {
+                hof_first_clear = !game_is_item_collected("hall_of_fame");
+                game_mark_item_collected("hall_of_fame");
+                game_complete_area(area_id);
+                game_reset_elite_four();
+                game_heal_team();
+                game_save_to_disk();
+                evo_queue = game_collect_pending_evolutions();
+                if (array_length(evo_queue) > 0) {
+                    evo_exit_city = "HALL_OF_FAME_SCREEN";
+                    start_next_evolution();
+                } else {
+                    hof_timer = 0;
+                    sfx_play(snd_level_up);
+                    route_state = "HALL_OF_FAME";
+                }
+                break;
+            }
             if (is_safari_zone) {
                 game_complete_area(area_id);
                 build_exit_options();
@@ -1265,12 +1419,48 @@ if (route_state == "PLAYING") {
             if (!is_undefined(last_trainer_ref) && !last_trainer_ref.defeated && last_trainer_ref.reward > 0) {
                 defeat_penalty = min(global.game.money, round(last_trainer_ref.reward * 0.5));
                 global.game.money = max(0, global.game.money - defeat_penalty);
-                game_save_to_disk();
             }
+            if (is_elite_four) {
+                game_reset_elite_four();
+            }
+            game_save_to_disk();
             sfx_play(snd_cancel);
             route_state = "DEFEAT";
             modal_choice = 0;
             break;
+        }
+    }
+} else if (route_state == "MASTER_BALL_CONFIRM") {
+    if (_in.left || _in.right || _in.up || _in.down) {
+        master_ball_confirm_sel = 1 - master_ball_confirm_sel;
+        sfx_play(snd_cursor);
+    }
+
+    var _hmb = -1;
+    if (ui_point_in_rect(_mx, _my, vcx - 148, 212, vcx - 12, 248)) { _hmb = 0; }
+    else if (ui_point_in_rect(_mx, _my, vcx + 12, 212, vcx + 148, 248)) { _hmb = 1; }
+    if (_hmb != -1 && (_in.mouse_moved || _in.mouse_click)) {
+        if (master_ball_confirm_sel != _hmb) { sfx_play(snd_cursor); }
+        master_ball_confirm_sel = _hmb;
+    }
+
+    if (keyboard_check_pressed(vk_escape) || _in.cancel_key || _in.mouse_right_click) {
+        sfx_play(snd_cancel);
+        master_ball_target_ref = undefined;
+        route_state = "PLAYING";
+    } else if (_in.confirm_key || (_in.mouse_click && _hmb != -1)) {
+        var _mb_ref = master_ball_target_ref;
+        var _mb_is_boss = master_ball_target_is_boss;
+        master_ball_target_ref = undefined;
+        route_state = "PLAYING";
+        if (master_ball_confirm_sel == 0 && !is_undefined(_mb_ref)) {
+            if (_mb_is_boss) {
+                throw_pokeball_at_boss(_mb_ref, true);
+            } else {
+                throw_pokeball_at(_mb_ref, true);
+            }
+        } else {
+            sfx_play(snd_cancel);
         }
     }
 } else if (route_state == "RETURN_CONFIRM") {
@@ -1293,7 +1483,12 @@ if (route_state == "PLAYING") {
     } else if (_in.confirm_key || (_in.mouse_click && _hrc != -1)) {
         if (return_confirm_sel == 0) {
             sfx_play(snd_select);
-            if (is_safari_zone) {
+            if (is_elite_four) {
+                game_reset_elite_four();
+                game_heal_team();
+                game_save_to_disk();
+                game_enter_area("indigo_plateau");
+            } else if (is_safari_zone) {
                 game_heal_team();
                 game_enter_area("fuchsia_city");
             } else {
@@ -1374,7 +1569,7 @@ if (route_state == "PLAYING") {
         modal_choice = _hopt;
     }
 
-    if (_in.cancel_key || _in.mouse_right_click) {
+    if ((_in.cancel_key || _in.mouse_right_click) && !is_elite_four) {
         sfx_play(snd_cancel);
         if (is_safari_zone) {
             game_heal_team();
@@ -1389,6 +1584,11 @@ if (route_state == "PLAYING") {
             if (instance_exists(obj_pause_menu)) {
                 obj_pause_menu.open_menu();
             }
+        } else if (_act == "e4_forfeit") {
+            game_reset_elite_four();
+            game_heal_team();
+            game_save_to_disk();
+            game_enter_area("indigo_plateau");
         } else if (_act == "nearest_heal") {
             game_return_to_nearest_heal();
         } else if (_act == "viridian_done") {
@@ -1422,6 +1622,50 @@ if (route_state == "PLAYING") {
             game_heal_team();
             game_unlock_city("fuchsia_city");
             game_enter_area("fuchsia_city");
+        } else if (_act == "saffron_done") {
+            game_heal_team();
+            game_unlock_city("saffron_city");
+            game_enter_area("saffron_city");
+        } else if (_act == "cinnabar_done") {
+            game_heal_team();
+            game_unlock_city("cinnabar_city");
+            game_enter_area("cinnabar_city");
+        } else if (_act == "indigo_done") {
+            game_heal_team();
+            game_unlock_city("indigo_plateau");
+            game_enter_area("indigo_plateau");
+        } else if (_act == "one_island_done") {
+            game_heal_team();
+            game_unlock_city("one_island");
+            game_enter_area("one_island");
+        } else if (_act == "seafoam_b3f_check") {
+            if (!game_has_hm("hm04_strength")) {
+                sfx_play(snd_cancel);
+                alert_msg = ui_tr("PRECISA DO HM04 STRENGTH!", "NEED HM04 STRENGTH IN BAG!");
+                alert_timer = 160;
+            } else {
+                sfx_play(snd_select);
+                global.game.route_reverse = false;
+                game_enter_area("seafoam_b3f");
+            }
+        } else if (_act == "seafoam_west_enter_check") {
+            if (!game_has_hm("hm04_strength")) {
+                sfx_play(snd_cancel);
+                alert_msg = ui_tr("PRECISA DO HM04 STRENGTH!", "NEED HM04 STRENGTH IN BAG!");
+                alert_timer = 160;
+            } else {
+                sfx_play(snd_select);
+                global.game.route_reverse = true;
+                game_enter_area("seafoam_b4f");
+            }
+        } else if (_act == "seafoam_exit_west") {
+            sfx_play(snd_select);
+            global.game.route_reverse = false;
+            game_enter_area("route_20_p3");
+        } else if (_act == "seafoam_b2f_back") {
+            sfx_play(snd_select);
+            global.game.route_reverse = true;
+            game_enter_area("seafoam_b2f");
         } else if (_act == "route_11_from_12") {
             sfx_play(snd_select);
             global.game.route_reverse = true;
@@ -1478,6 +1722,30 @@ if (route_state == "PLAYING") {
             alert_msg = ui_tr("EQUIPE CURADA NA ZONA PURA!", "TEAM HEALED IN PURIFIED ZONE!");
             alert_timer = 150;
             alert_is_good = true;
+        } else if (_act == "silph_9f_heal") {
+            game_heal_team();
+            game_save_to_disk();
+            sfx_play(snd_heal);
+            alert_msg = ui_tr("EQUIPE CURADA NA SILPH 9F!", "TEAM HEALED AT SILPH 9F!");
+            alert_timer = 150;
+            alert_is_good = true;
+        } else if (_act == "ember_spa_heal") {
+            game_heal_team();
+            game_save_to_disk();
+            sfx_play(snd_heal);
+            alert_msg = ui_tr("EQUIPE CURADA NAS TERMAS!", "TEAM HEALED AT EMBER SPA!");
+            alert_timer = 150;
+            alert_is_good = true;
+        } else if (_act == "silph_co_3_check") {
+            if (!game_has_key_item("card_key")) {
+                sfx_play(snd_cancel);
+                alert_msg = ui_tr("PEGUE A CARD KEY NA POKÉBOLA!", "GRAB CARD KEY FROM POKÉ BALL!");
+                alert_timer = 160;
+            } else {
+                sfx_play(snd_select);
+                global.game.route_reverse = false;
+                game_enter_area("silph_co_3");
+            }
         } else if (_act == "power_plant_check") {
             if (!game_has_hm("hm03_surf")) {
                 sfx_play(snd_cancel);
@@ -1494,9 +1762,10 @@ if (route_state == "PLAYING") {
                 alert_msg = ui_tr("GUARDA: SAFFRON FECHADA!", "GUARD: SAFFRON CLOSED!");
                 alert_timer = 160;
             } else {
-                sfx_play(snd_cursor);
-                alert_msg = ui_tr("SAFFRON EM BREVE!", "SAFFRON COMING SOON!");
-                alert_timer = 150;
+                sfx_play(snd_select);
+                game_heal_team();
+                game_unlock_city("saffron_city");
+                game_enter_area("saffron_city");
             }
         } else if (_act == "trade_nidoran") {
             if (game_is_item_collected("trade_nidoran_done")) {
@@ -1585,13 +1854,159 @@ if (route_state == "PLAYING") {
 } else if (route_state == "GYM_VICTORY") {
     if (_in.confirm_key || _in.cancel_key || _in.mouse_click || _in.mouse_right_click) {
         sfx_play(snd_select);
-        var _gym_city = (area_id == "fuchsia_gym") ? "fuchsia_city" : ((area_id == "celadon_gym") ? "celadon_city" : ((area_id == "vermilion_gym") ? "vermilion_city" : ((area_id == "cerulean_gym") ? "cerulean_city" : "pewter_city")));
+        var _gym_city = (area_id == "viridian_gym") ? "viridian_city" : ((area_id == "cinnabar_gym") ? "cinnabar_city" : ((area_id == "saffron_gym") ? "saffron_city" : ((area_id == "fuchsia_gym") ? "fuchsia_city" : ((area_id == "celadon_gym") ? "celadon_city" : ((area_id == "vermilion_gym") ? "vermilion_city" : ((area_id == "cerulean_gym") ? "cerulean_city" : "pewter_city"))))));
         evo_queue = game_collect_pending_evolutions();
         if (array_length(evo_queue) > 0) {
             evo_exit_city = _gym_city;
             start_next_evolution();
         } else {
             game_enter_area(_gym_city);
+        }
+    }
+} else if (route_state == "DOJO_HITMON_EVENT") {
+    if (_in.left || _in.up) {
+        dojo_hitmon_sel = (dojo_hitmon_sel + 2) mod 3;
+        sfx_play(snd_cursor);
+    } else if (_in.right || _in.down) {
+        dojo_hitmon_sel = (dojo_hitmon_sel + 1) mod 3;
+        sfx_play(snd_cursor);
+    }
+    var _dhh = -1;
+    if (ui_point_in_rect(_mx, _my, vcx - 196, 224, vcx - 12, 260)) { _dhh = 0; }
+    else if (ui_point_in_rect(_mx, _my, vcx + 12, 224, vcx + 196, 260)) { _dhh = 1; }
+    else if (ui_point_in_rect(_mx, _my, vcx - 96, 268, vcx + 96, 298)) { _dhh = 2; }
+    if (_dhh != -1 && (_in.mouse_moved || _in.mouse_click)) {
+        if (dojo_hitmon_sel != _dhh) { sfx_play(snd_cursor); }
+        dojo_hitmon_sel = _dhh;
+    }
+    if (_in.cancel_key || _in.mouse_right_click) {
+        sfx_play(snd_cancel);
+        build_exit_options();
+        route_state = "EXIT_CHOICE";
+        modal_choice = 0;
+    } else if (_in.confirm_key || (_in.mouse_click && _dhh != -1)) {
+        if (dojo_hitmon_sel == 0 || dojo_hitmon_sel == 1) {
+            var _hid = (dojo_hitmon_sel == 0) ? 106 : 107;
+            var _hnm = (dojo_hitmon_sel == 0) ? "HITMONLEE" : "HITMONCHAN";
+            var _sp_odds = variable_global_exists("SHINY_ODDS_SPECIAL") ? global.SHINY_ODDS_SPECIAL : 256;
+            var _hres = game_add_captured_pokemon(_hid, 25, "FIGHTING DOJO", undefined, undefined, _sp_odds);
+            game_mark_item_collected("saffron_dojo_hitmon");
+            game_save_to_disk();
+            sfx_play(snd_item_get);
+            sfx_play_cry(_hid);
+            alert_msg = (_hres == "team")
+                ? ui_tr(_hnm + " Lv25 ENTROU NA EQUIPE!", _hnm + " Lv25 JOINED YOUR TEAM!")
+                : ui_tr(_hnm + " Lv25 ENVIADO AO PC!", _hnm + " Lv25 SENT TO PC BOX!");
+            alert_timer = 160;
+            alert_is_good = true;
+        } else {
+            sfx_play(snd_cancel);
+        }
+        evo_queue = game_collect_pending_evolutions();
+        if (array_length(evo_queue) > 0) {
+            start_next_evolution();
+        } else {
+            build_exit_options();
+            route_state = "EXIT_CHOICE";
+            modal_choice = 0;
+        }
+    }
+} else if (route_state == "SILPH_LAPRAS_EVENT") {
+    if (_in.left || _in.right || _in.up || _in.down) {
+        silph_lapras_sel = 1 - silph_lapras_sel;
+        sfx_play(snd_cursor);
+    }
+    var _slh = -1;
+    if (ui_point_in_rect(_mx, _my, vcx - 172, 246, vcx - 12, 282)) { _slh = 0; }
+    else if (ui_point_in_rect(_mx, _my, vcx + 12, 246, vcx + 172, 282)) { _slh = 1; }
+    if (_slh != -1 && (_in.mouse_moved || _in.mouse_click)) {
+        if (silph_lapras_sel != _slh) { sfx_play(snd_cursor); }
+        silph_lapras_sel = _slh;
+    }
+    if (_in.cancel_key || _in.mouse_right_click) {
+        sfx_play(snd_cancel);
+        build_exit_options();
+        route_state = "EXIT_CHOICE";
+        modal_choice = 0;
+    } else if (_in.confirm_key || (_in.mouse_click && _slh != -1)) {
+        if (silph_lapras_sel == 0) {
+            var _sp_odds2 = variable_global_exists("SHINY_ODDS_SPECIAL") ? global.SHINY_ODDS_SPECIAL : 256;
+            var _lres = game_add_captured_pokemon(131, 25, "SILPH CO. 7F", undefined, undefined, _sp_odds2);
+            game_mark_item_collected("silph_lapras_got");
+            game_save_to_disk();
+            sfx_play(snd_item_get);
+            sfx_play_cry(131);
+            alert_msg = (_lres == "team")
+                ? ui_tr("LAPRAS Lv25 ENTROU NA EQUIPE!", "LAPRAS Lv25 JOINED YOUR TEAM!")
+                : ui_tr("LAPRAS Lv25 ENVIADO AO PC!", "LAPRAS Lv25 SENT TO PC BOX!");
+            alert_timer = 160;
+            alert_is_good = true;
+        } else {
+            sfx_play(snd_cancel);
+        }
+        evo_queue = game_collect_pending_evolutions();
+        if (array_length(evo_queue) > 0) {
+            start_next_evolution();
+        } else {
+            build_exit_options();
+            route_state = "EXIT_CHOICE";
+            modal_choice = 0;
+        }
+    }
+} else if (route_state == "SILPH_MASTERBALL_EVENT") {
+    if (_in.confirm_key || _in.cancel_key || _in.mouse_click || _in.mouse_right_click) {
+        sfx_play(snd_select);
+        evo_queue = game_collect_pending_evolutions();
+        if (array_length(evo_queue) > 0) {
+            evo_exit_city = "saffron_city";
+            start_next_evolution();
+        } else {
+            game_heal_team();
+            game_enter_area("saffron_city");
+        }
+    }
+} else if (route_state == "CAPE_BRINK_TUTOR_EVENT") {
+    if (is_undefined(cape_tutor_unit)) {
+        if (_in.confirm_key || _in.cancel_key || _in.mouse_click || _in.mouse_right_click) {
+            sfx_play(snd_select);
+            game_enter_area("one_island");
+        }
+    } else {
+        if (_in.left || _in.right || _in.up || _in.down) {
+            cape_tutor_sel = 1 - cape_tutor_sel;
+            sfx_play(snd_cursor);
+        }
+        var _hct = -1;
+        if (ui_point_in_rect(_mx, _my, vcx - 172, 246, vcx - 12, 282)) { _hct = 0; }
+        else if (ui_point_in_rect(_mx, _my, vcx + 12, 246, vcx + 172, 282)) { _hct = 1; }
+        if (_hct != -1 && (_in.mouse_moved || _in.mouse_click)) {
+            if (cape_tutor_sel != _hct) { sfx_play(snd_cursor); }
+            cape_tutor_sel = _hct;
+        }
+        if (_in.cancel_key || _in.mouse_right_click) {
+            sfx_play(snd_cancel);
+            game_enter_area("one_island");
+        } else if (_in.confirm_key || (_in.mouse_click && _hct != -1)) {
+            if (cape_tutor_sel == 0) {
+                cape_tutor_unit.moves = [cape_tutor_move];
+                game_save_to_disk();
+                sfx_play(snd_level_up);
+            } else {
+                sfx_play(snd_cancel);
+            }
+            game_enter_area("one_island");
+        }
+    }
+} else if (route_state == "LOSTELLE_RESCUE_EVENT") {
+    if (_in.confirm_key || _in.cancel_key || _in.mouse_click || _in.mouse_right_click) {
+        sfx_play(snd_select);
+        evo_queue = game_collect_pending_evolutions();
+        if (array_length(evo_queue) > 0) {
+            evo_exit_city = "one_island";
+            start_next_evolution();
+        } else {
+            game_heal_team();
+            game_enter_area("one_island");
         }
     }
 } else if (route_state == "CAPTAIN_EVENT") {
@@ -1984,7 +2399,8 @@ if (route_state == "PLAYING") {
                 // Begin authentic FireRed Link Trade Animation!
                 trade_slot_idx = trade_sel;
                 trade_old_unit = _cand;
-                trade_new_unit = game_create_unit_from_pokedex(trade_cfg.recv_id, _cand.level, trade_cfg.met_loc, false);
+                var _tr_odds = variable_global_exists("SHINY_ODDS_SPECIAL") ? global.SHINY_ODDS_SPECIAL : 256;
+                trade_new_unit = game_create_unit_from_pokedex(trade_cfg.recv_id, _cand.level, trade_cfg.met_loc, undefined, _tr_odds);
                 trade_phase = "DEPART";
                 trade_timer = 0;
                 trade_flash = 0.0;
@@ -2042,9 +2458,23 @@ if (route_state == "PLAYING") {
             route_state = "EXIT_CHOICE";
         }
     }
+} else if (route_state == "HALL_OF_FAME") {
+    in_active_battle = false;
+    hof_timer += 1;
+    if (hof_timer >= 45 && (_in.confirm_key || _in.cancel_key || _in.mouse_click)) {
+        sfx_play(snd_select);
+        game_enter_area("indigo_plateau");
+    }
 } else if (route_state == "DEFEAT") {
     if (_in.confirm_key || _in.cancel_key || _in.mouse_click) {
         sfx_play(snd_select);
-        game_return_to_nearest_heal();
+        if (is_elite_four) {
+            game_reset_elite_four();
+            game_heal_team();
+            game_save_to_disk();
+            game_enter_area("indigo_plateau");
+        } else {
+            game_return_to_nearest_heal();
+        }
     }
 }

@@ -43,7 +43,16 @@ if (_in.confirm_key || (_in.mouse_click && _hover_opt != -1)) {
         if (instance_exists(obj_pause_menu)) {
             obj_pause_menu.open_menu();
         }
+    } else if (_act == "route_21_enter") {
+        if (!game_has_hm("hm03_surf")) {
+            sfx_play(snd_cancel);
+            mom_msg = ui_tr("Bloqueado! Precisa do HM03 SURF!", "Blocked! Need HM03 SURF in Bag!");
+        } else {
+            global.game.route_reverse = false;
+            game_enter_area("route_21_p1");
+        }
     } else {
+        global.game.route_reverse = false;
         game_enter_area(_act);
     }
 }

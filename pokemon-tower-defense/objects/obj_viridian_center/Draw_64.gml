@@ -25,7 +25,10 @@ for (var _ni = 0; _ni < array_length(npcs); _ni++) {
     // Floating indicator above NPCs in TALK mode
     if (ui_mode == "TALK") {
         var _bob = sin((anim_time * 0.14) + _ni) * 3;
-        var _has_gift = ((_np.kind == "gift_item" || _np.kind == "gift_key_item" || _np.kind == "gift_pokemon" || _np.kind == "choose_hitmon" || _np.kind == "move_tutor" || _np.kind == "single_tutor") && !game_is_item_collected(_np.flag));
+        var _has_fossil_gift = (_np.kind == "revive_fossil")
+            && !game_is_item_collected("cinnabar_fossil_done")
+            && game_has_key_item("old_fossil");
+        var _has_gift = _has_fossil_gift || ((_np.kind == "gift_item" || _np.kind == "gift_key_item" || _np.kind == "gift_pokemon" || _np.kind == "choose_hitmon" || _np.kind == "move_tutor" || _np.kind == "single_tutor") && !game_is_item_collected(_np.flag));
         ui_use_gba_font_2x();
         draw_set_halign(fa_center);
         if (_is_talk_sel) {
@@ -405,25 +408,33 @@ if (ui_mode == "HUB") {
     exit;
 } else if (ui_mode == "PATHS") {
     var _plen = array_length(path_options);
-    var _py0 = (_plen >= 6) ? 62 : 76;
-    var _pstep = (_plen >= 6) ? 30 : 36;
-    var _ph = (_plen >= 6) ? 26 : 30;
-    ui_draw_panel(vx + 12, 30, vx + 288, _py0 + (_plen * _pstep) + 6);
+    var _two_col = (_plen > 6);
+    var _prows = _two_col ? ceil(_plen / 2) : _plen;
+    var _py0 = _two_col ? 64 : ((_plen >= 6) ? 62 : 76);
+    var _pstep = _two_col ? 38 : ((_plen >= 6) ? 30 : 36);
+    var _ph = _two_col ? 32 : ((_plen >= 6) ? 26 : 30);
+    var _panel_r = _two_col ? (vx + 468) : (vx + 288);
+    ui_draw_panel(vx + 12, 30, _panel_r, _py0 + (_prows * _pstep) + 6);
     ui_draw_text_shadow_2x(vx + 24, 38, ui_tr("CAMINHOS:", "PATHS:"), make_color_rgb(56, 60, 72));
 
     for (var _p = 0; _p < _plen; _p++) {
-        var _py1 = _py0 + (_p * _pstep);
+        var _pcol = _two_col ? floor(_p / _prows) : 0;
+        var _prow = _two_col ? (_p mod _prows) : _p;
+        var _px1 = _two_col ? ((_pcol == 0) ? (vx + 22) : (vx + 244)) : (vx + 22);
+        var _px2 = _two_col ? ((_pcol == 0) ? (vx + 234) : (vx + 456)) : (vx + 276);
+        var _py1 = _py0 + (_prow * _pstep);
         var _pact = (_p == path_sel);
         draw_set_color(_pact ? make_color_rgb(48, 52, 68) : make_color_rgb(156, 162, 178));
-        draw_rectangle(vx + 22, _py1, vx + 276, _py1 + _ph, false);
+        draw_rectangle(_px1, _py1, _px2, _py1 + _ph, false);
         draw_set_color(_pact ? make_color_rgb(72, 136, 208) : make_color_rgb(234, 232, 222));
-        draw_rectangle(vx + 24, _py1 + 2, vx + 274, _py1 + _ph - 2, false);
+        draw_rectangle(_px1 + 2, _py1 + 2, _px2 - 2, _py1 + _ph - 2, false);
 
         var _plbl = ui_tr(path_options[_p].label_pt, path_options[_p].label_en);
+        var _pty = _py1 + (_two_col ? 5 : ((_plen >= 6) ? 2 : 4));
         if (_pact) {
-            ui_draw_text_shadow_2x(vx + 32, _py1 + ((_plen >= 6) ? 2 : 4), "> " + _plbl, c_white, make_color_rgb(38, 42, 54));
+            ui_draw_text_shadow_2x(_px1 + 8, _pty, "> " + _plbl, c_white, make_color_rgb(38, 42, 54));
         } else {
-            ui_draw_text_shadow_2x(vx + 32, _py1 + ((_plen >= 6) ? 2 : 4), _plbl, make_color_rgb(72, 78, 94));
+            ui_draw_text_shadow_2x(_px1 + 8, _pty, _plbl, make_color_rgb(72, 78, 94));
         }
     }
 } else if (ui_mode == "MART") {
@@ -523,6 +534,17 @@ if (ui_mode == "GIFT_CONFIRM") {
             ui_draw_text_shadow_2x(vx + 318, _gy, ">", make_color_rgb(224, 56, 48));
         }
         ui_draw_text_shadow_2x(vx + 336, _gy, _gf_lbls[_gi], make_color_rgb(56, 60, 72));
+    }
+} else if (ui_mode == "FOSSIL_CHOICE") {
+    ui_draw_panel(vx + 306, 156, vx + 474, 240);
+    ui_use_gba_font_2x();
+    var _flbls = [ui_tr("REVIVER", "REVIVE"), ui_tr("DEPOIS", "LATER")];
+    for (var _fi = 0; _fi < 2; _fi++) {
+        var _fy = 170 + (_fi * 32);
+        if (_fi == fossil_sel) {
+            ui_draw_text_shadow_2x(vx + 318, _fy, ">", make_color_rgb(224, 56, 48));
+        }
+        ui_draw_text_shadow_2x(vx + 336, _fy, _flbls[_fi], make_color_rgb(56, 60, 72));
     }
 } else if (ui_mode == "HITMON_CHOICE") {
     ui_draw_panel(vx + 206, 116, vx + 474, 242);

@@ -10,7 +10,7 @@ Pokemon Reverse Tower Defense is an independent fan-made project that reimagines
 
 Instead of placing static towers, your team of Pokemon marches in formation along authentic FireRed routes, attacking wild Pokemon and defending trainers positioned along the way. Wild Pokemon can be weakened and captured directly on the map, while route trainers and Gym Leaders block your path until defeated.
 
-Development is being carried out in stages, progressing city by city through Kanto. Version 0.4 covers the journey from Pallet Town all the way through Lavender Town (Pokemon Tower), Celadon City (Erika, Game Corner, and Rocket Hideout), Routes 12-18 (Cycling Road and Snorlax), Fuchsia City (Koga), and the Safari Zone (123 playable areas, 5 Gym Badges).
+Development is being carried out in stages, progressing city by city through Kanto. Version 0.5 completes the entire main Kanto journey from Pallet Town all the way through Saffron City (Silph Co. and Sabrina), Seafoam Islands (Articuno), Cinnabar Island (Pokemon Mansion, Fossil Lab, and Blaine), the Sevii Islands 1-3 (Biker Gang, Mt. Ember Rockets & Moltres, Cape Brink Tutor, and Berry Forest), Viridian Gym (Giovanni), Victory Road, and the full Pokemon League (Elite Four, Champion Blue, and Hall of Fame) — totaling 175 playable areas, all 8 Gym Badges, and 145 reachable species!
 
 ## Legal Disclaimer
 
@@ -138,6 +138,31 @@ You can also play the game directly in your browser on itch.io.
 - **FireRed + LeafGreen Complete Spawns (Zero Version Exclusives):** Added LeafGreen exclusives (`Sandshrew`, `Bellsprout`, `Vulpix`, `Slowpoke`, `Staryu`, `Pinsir`) across Kanto routes, ponds, Celadon Casino, and Safari Zone (`134 reachable species`).
 - **Startup Language Selector (English Default) and Battle Indicators Option:** Added an upfront language selection screen before the tutorial (defaulting to English) and a persisted `INDICATORS` (`ON / OFF`) toggle in `OPTION` to enable or hide floating damage, heal, and capture popups.
 - **UI and Visual Polish:** Added dark high-contrast backgrounds behind floating battle texts, removed visual clutter circles around Pokemon and Poke Balls, fixed Bag `CANCEL` alignment when scrolling large inventories, fixed Pokemon Tower floor directions and Biker sprites, and polished Slot Machine indicators and coastal tile borders.
+
+## Update - Version 0.5
+
+### Complete Kanto Story, Sevii Islands 1-3, and Pokemon League (175 Playable Areas, 8 Badges)
+
+- **Routes 19, 20, 21, and Seafoam Islands (Articuno):** Ocean surfing routes linking Fuchsia City, Seafoam Islands, Cinnabar Island, and Pallet Town; multi-floor Seafoam Islands cavern (1F to B4F) culminating in a capturable **2x HP Boss Articuno (Lv.50)**.
+- **Saffron City, Fighting Dojo, Silph Co., and Saffron Gym:** All 4 Saffron gates unlocked with Tea; **Fighting Dojo** rewarding **Hitmonlee** or **Hitmonchan (Lv.25)**; 5-floor **Silph Co.** (unlocked after rescuing Mr. Fuji in Pokemon Tower) with **Card Key**, Rival Blue, warp pads, **Lapras (Lv.25)** gift, 9F healing bed, Boss **Giovanni**, and the **Master Ball (100% catch rate)**; and **Saffron Gym** (6-warp-pad puzzle + **Sabrina** awarding **Marsh Badge** and **TM29 Psychic**).
+- **Cinnabar Island, Pokemon Mansion, Fossil Lab, and Cinnabar Gym:** 4-floor **Pokemon Mansion** housing the **Secret Key**, **Mt. Moon Old Fossil** revivable at the **Cinnabar Fossil Lab** into 1 random fossil (`Omanyte`, `Kabuto`, or `Aerodactyl` Lv.30), and **Cinnabar Gym** against **Blaine** awarding the **Volcano Badge** and **TM38 Fire Blast**.
+- **Sevii Islands (Islands 1-3, 12 Maps — Unlocked from Cinnabar after Blaine):**
+  - **One Island Hub:** Pokemon Center with Nurse Joy, Celio, Bill, Poke Mart, and PC.
+  - **Kindle Road, Ember Spa & Mt. Ember (6 Maps):** Multi-part coastal climb, **Ember Spa** free team heal, **2 official Team Rocket Grunts** at Mt. Ember's base, volcanic staircase ascent, and capturable **2x HP Boss Moltres (Lv.50)** at the summit.
+  - **Two Island — Cape Brink:** Waterfall climb to the **Ultimate Move Tutor** teaching `Frenzy Plant`, `Blast Burn`, and `Hydro Cannon` (150 Power) to Venusaur, Charizard, or Blastoise.
+  - **Three Island — Kanto Biker Gang, Bond Bridge & Berry Forest (5 Maps):** Defeat the **4 Kanto Bikers & Cue Ball Paxton** blocking Three Island Town, cross Bond Bridge and deep Berry Forest, defeat/capture **Boss Hypno (Lv.30)**, and rescue **Lostelle** (`Moon Stone` + `Ultra Ball x3`).
+- **Viridian Gym (8th Badge), Route 23 & Victory Road (1F-3F):** Unlocked with 7 Badges; defeat **Giovanni** for the **Earth Badge** and **TM26 Earthquake**, march through **Route 23** and multi-floor **Victory Road** to reach **Indigo Plateau** (added to the **Kanto Fly Map**, with **Full Restore** in the Indigo Poke Mart).
+- **Pokemon League — Elite Four, Champion Blue & Hall of Fame:**
+  - Authentic 5-stage continuous gauntlet against **Lorelei**, **Bruno**, **Agatha**, **Lance**, and **Champion Blue** (dynamic FireRed starter team up to Lv.63 with official Full Restores).
+  - Faithful League rules: `HM02 Fly` disabled inside, no retreating/replaying between chambers (Menu remains available between rooms to heal/reorder), and losing at any point — including on Champion Blue — resets the entire League back to **Lorelei**.
+  - **Hall of Fame** induction screen with Professor Oak showcasing your Champion team and unlocking **Level Cap Lv.100** (8-badge Level Cap stays at **Lv.63** until the League is cleared).
+
+### New Systems, Quality of Life, and Polish
+
+- **Dedicated `HMs` Bag Pocket (5-Pocket Bag):** Separated `ITEMS`, `KEY ITEMS`, `POKE BALLS`, `TMs`, and `HMs` with automatic save migration for existing saves.
+- **Master Ball Confirmation Popup:** Pauses combat and prompts with the target's name and level (defaulting to `NO`) before throwing your Master Ball.
+- **Non-Linear Mid-Game Gym Badges:** Individual badge flags allow challenging Erika, Koga, Sabrina, and Blaine in any order, faithful to FireRed.
+- **Rebalanced Shiny Rates & Boss Arena Rules:** `1/1024` Shiny odds for common wilds, `1/256` for starters, trades, gifts, and Bosses; zero wild encounters in all Boss arenas (`Zapdos`, `Articuno`, `Moltres`, `Marowak`, `Hypno`); `145 reachable Gen-1 species` with full shiny sprite coverage.
 
 ## How Can I Support the Project?
 

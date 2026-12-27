@@ -89,12 +89,21 @@ fly_all_nodes = [
     { id: "rock_tunnel_center", flag: "rock_tunnel_center", name_pt: "ROCK TUNNEL CTR", name_en: "ROCK TUNNEL CTR", x: 360, y: 120 },
     { id: "lavender_town",      flag: "lavender_town",      name_pt: "LAVENDER TOWN",   name_en: "LAVENDER TOWN",   x: 360, y: 168 },
     { id: "celadon_city",       flag: "celadon_city",       name_pt: "CELADON CITY",    name_en: "CELADON CITY",    x: 248, y: 168 },
-    { id: "fuchsia_city",       flag: "fuchsia_city",       name_pt: "FUCHSIA CITY",    name_en: "FUCHSIA CITY",    x: 264, y: 264 }
+    { id: "fuchsia_city",       flag: "fuchsia_city",       name_pt: "FUCHSIA CITY",    name_en: "FUCHSIA CITY",    x: 264, y: 264 },
+    { id: "saffron_city",       flag: "saffron_city",       name_pt: "SAFFRON CITY",    name_en: "SAFFRON CITY",    x: 296, y: 168 },
+    { id: "cinnabar_city",      flag: "cinnabar_city",      name_pt: "CINNABAR ISLAND", name_en: "CINNABAR ISLAND", x: 136, y: 296 },
+    { id: "indigo_plateau",     flag: "indigo_plateau",     name_pt: "INDIGO PLATEAU",  name_en: "INDIGO PLATEAU",  x: 104, y: 120 }
 ];
 fly_unlocked = [];
 fly_sel = 0;
 
 open_fly_map = function() {
+    if (room == rm_route && variable_struct_exists(global.game, "current_area_id") && game_is_elite_four_area(global.game.current_area_id)) {
+        sfx_play(snd_cancel);
+        status_msg = ui_tr("Não pode usar FLY na Liga Pokémon!", "Can't use FLY inside the Pokémon League!");
+        status_timer = 110;
+        return;
+    }
     fly_unlocked = [];
     var _cur_pc = variable_struct_exists(global.game, "last_pokecenter") ? global.game.last_pokecenter : "moms_house";
     var _disc = global.game.discovered_cities;
@@ -120,17 +129,20 @@ open_fly_map = function() {
 };
 
 get_bag_pocket_list = function(_pocket) {
+    game_ensure_bag_hms();
     if (_pocket == 0) { return global.game.bag.items; }
     if (_pocket == 1) { return global.game.bag.key_items; }
     if (_pocket == 2) { return global.game.bag.pokeballs; }
-    return global.game.bag.tms;
+    if (_pocket == 3) { return global.game.bag.tms; }
+    return global.game.bag.hms;
 };
 
 get_bag_pocket_title = function(_pocket) {
     if (_pocket == 0) { return "ITEMS"; }
-    if (_pocket == 1) { return ui_tr("CHAVES / HMs", "KEY / HMs"); }
+    if (_pocket == 1) { return ui_tr("ITENS CHAVE", "KEY ITEMS"); }
     if (_pocket == 2) { return "POKÉ BALLS"; }
-    return "TMs";
+    if (_pocket == 3) { return "TMs"; }
+    return "HMs";
 };
 
 consume_frame_input = function() {

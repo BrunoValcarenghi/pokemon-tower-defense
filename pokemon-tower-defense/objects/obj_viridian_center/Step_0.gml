@@ -76,21 +76,43 @@ if (ui_mode == "HUB") {
 
 if (ui_mode == "PATHS") {
     var _plen = array_length(path_options);
-    if (_in.up || _in.left) {
-        path_sel = (path_sel + _plen - 1) mod _plen;
-        sfx_play(snd_cursor);
-    } else if (_in.down || _in.right) {
-        path_sel = (path_sel + 1) mod _plen;
-        sfx_play(snd_cursor);
+    var _two_col = (_plen > 6);
+    var _prows = _two_col ? ceil(_plen / 2) : _plen;
+    if (_two_col) {
+        if (_in.up) {
+            path_sel = (path_sel + _plen - 1) mod _plen;
+            sfx_play(snd_cursor);
+        } else if (_in.down) {
+            path_sel = (path_sel + 1) mod _plen;
+            sfx_play(snd_cursor);
+        } else if (_in.left || _in.right) {
+            var _alt_p = (path_sel < _prows) ? min(_plen - 1, path_sel + _prows) : (path_sel - _prows);
+            if (_alt_p != path_sel) {
+                path_sel = _alt_p;
+                sfx_play(snd_cursor);
+            }
+        }
+    } else {
+        if (_in.up || _in.left) {
+            path_sel = (path_sel + _plen - 1) mod _plen;
+            sfx_play(snd_cursor);
+        } else if (_in.down || _in.right) {
+            path_sel = (path_sel + 1) mod _plen;
+            sfx_play(snd_cursor);
+        }
     }
 
-    var _py0 = (_plen >= 6) ? 62 : 76;
-    var _pstep = (_plen >= 6) ? 30 : 36;
-    var _ph = (_plen >= 6) ? 26 : 30;
+    var _py0 = _two_col ? 64 : ((_plen >= 6) ? 62 : 76);
+    var _pstep = _two_col ? 38 : ((_plen >= 6) ? 30 : 36);
+    var _ph = _two_col ? 32 : ((_plen >= 6) ? 26 : 30);
     var _phov = -1;
     for (var _p = 0; _p < _plen; _p++) {
-        var _py1 = _py0 + (_p * _pstep);
-        if (ui_point_in_rect(_mx, _my, vx + 22, _py1, vx + 276, _py1 + _ph)) {
+        var _pcol = _two_col ? floor(_p / _prows) : 0;
+        var _prow = _two_col ? (_p mod _prows) : _p;
+        var _px1 = _two_col ? ((_pcol == 0) ? (vx + 22) : (vx + 244)) : (vx + 22);
+        var _px2 = _two_col ? ((_pcol == 0) ? (vx + 234) : (vx + 456)) : (vx + 276);
+        var _py1 = _py0 + (_prow * _pstep);
+        if (ui_point_in_rect(_mx, _my, _px1, _py1, _px2, _py1 + _ph)) {
             _phov = _p;
             break;
         }
@@ -123,9 +145,23 @@ if (ui_mode == "PATHS") {
             sfx_play(snd_select);
             global.game.route_reverse = false;
             game_enter_area("route_02_south");
+        } else if (_pact == "viridian_gym_enter") {
+            var _bc_vg8 = variable_struct_exists(global.game, "badges") ? global.game.badges : 0;
+            if (game_has_badge("earth")) {
+                sfx_play(snd_cursor);
+                dialog_speaker = "VIRIDIAN:";
+                dialog_text = ui_tr("Você já venceu o Ginásio de Viridian!", "You already cleared Viridian Gym!");
+            } else if (_bc_vg8 < 7) {
+                sfx_play(snd_cancel);
+                dialog_speaker = "VIRIDIAN:";
+                dialog_text = ui_tr("Trancado! Conquiste as outras 7 Insígnias primeiro!", "Locked! Earn the other 7 Badges first!");
+            } else {
+                sfx_play(snd_select);
+                global.game.route_reverse = false;
+                game_enter_area("viridian_gym");
+            }
         } else if (_pact == "pewter_gym") {
-            var _bc_gym = variable_struct_exists(global.game, "badges") ? global.game.badges : 0;
-            if (_bc_gym >= 1) {
+            if (game_has_badge("boulder")) {
                 sfx_play(snd_cursor);
                 dialog_speaker = "PEWTER:";
                 dialog_text = ui_tr("Você já venceu o Ginásio de Pewter!", "You already cleared Pewter Gym!");
@@ -135,8 +171,7 @@ if (ui_mode == "PATHS") {
                 game_enter_area("pewter_gym");
             }
         } else if (_pact == "route_03") {
-            var _bc3 = variable_struct_exists(global.game, "badges") ? global.game.badges : 0;
-            if (_bc3 < 1) {
+            if (!game_has_badge("boulder")) {
                 sfx_play(snd_cancel);
                 dialog_speaker = ui_tr("GUARDA:", "GUARD:");
                 dialog_text = ui_tr("Bloqueado! Vença o Ginásio de Pewter primeiro!", "Blocked! Beat Pewter Gym first!");
@@ -150,8 +185,7 @@ if (ui_mode == "PATHS") {
             global.game.route_reverse = true;
             game_enter_area("route_02_north");
         } else if (_pact == "cerulean_gym") {
-            var _bc_cg = variable_struct_exists(global.game, "badges") ? global.game.badges : 0;
-            if (_bc_cg >= 2) {
+            if (game_has_badge("cascade")) {
                 sfx_play(snd_cursor);
                 dialog_speaker = "CERULEAN:";
                 dialog_text = ui_tr("Você já venceu o Ginásio de Cerulean!", "You already cleared Cerulean Gym!");
@@ -165,8 +199,7 @@ if (ui_mode == "PATHS") {
             global.game.route_reverse = false;
             game_enter_area("route_24_rival");
         } else if (_pact == "route_05") {
-            var _bc5 = variable_struct_exists(global.game, "badges") ? global.game.badges : 0;
-            if (_bc5 < 2) {
+            if (!game_has_badge("cascade")) {
                 sfx_play(snd_cancel);
                 dialog_speaker = ui_tr("GUARDA:", "GUARD:");
                 dialog_text = ui_tr("Bloqueado! Vença o Ginásio de Cerulean primeiro!", "Blocked! Beat Cerulean Gym first!");
@@ -198,12 +231,11 @@ if (ui_mode == "PATHS") {
                 game_enter_area("ss_anne_1f");
             }
         } else if (_pact == "vermilion_gym") {
-            var _bc_vg = variable_struct_exists(global.game, "badges") ? global.game.badges : 0;
             if (!game_has_hm("hm01_cut")) {
                 sfx_play(snd_cancel);
                 dialog_speaker = "VERMILION:";
                 dialog_text = ui_tr("Bloqueado! Você precisa do HM01 CUT na mochila!", "Blocked! You need HM01 CUT in your Bag!");
-            } else if (_bc_vg >= 3) {
+            } else if (game_has_badge("thunder")) {
                 sfx_play(snd_cursor);
                 dialog_speaker = "VERMILION:";
                 dialog_text = ui_tr("Você já venceu o Ginásio de Vermilion!", "You already cleared Vermilion Gym!");
@@ -243,12 +275,11 @@ if (ui_mode == "PATHS") {
             global.game.route_reverse = false;
             game_enter_area("route_08_p1");
         } else if (_pact == "celadon_gym") {
-            var _bc_cel = variable_struct_exists(global.game, "badges") ? global.game.badges : 0;
             if (!game_has_hm("hm01_cut")) {
                 sfx_play(snd_cancel);
                 dialog_speaker = "CELADON:";
                 dialog_text = ui_tr("Bloqueado! Você precisa do HM01 CUT na mochila!", "Blocked! You need HM01 CUT in your Bag!");
-            } else if (_bc_cel >= 4) {
+            } else if (game_has_badge("rainbow")) {
                 sfx_play(snd_cursor);
                 dialog_speaker = "CELADON:";
                 dialog_text = ui_tr("Você já venceu o Ginásio de Celadon!", "You already cleared Celadon Gym!");
@@ -278,8 +309,7 @@ if (ui_mode == "PATHS") {
             global.game.route_reverse = false;
             game_enter_area("route_12_p1");
         } else if (_pact == "fuchsia_gym") {
-            var _bc_fuc = variable_struct_exists(global.game, "badges") ? global.game.badges : 0;
-            if (_bc_fuc >= 5) {
+            if (game_has_badge("soul")) {
                 sfx_play(snd_cursor);
                 dialog_speaker = "FUCHSIA:";
                 dialog_text = ui_tr("Você já venceu o Ginásio de Fuchsia!", "You already cleared Fuchsia Gym!");
@@ -294,10 +324,121 @@ if (ui_mode == "PATHS") {
             global.game.repel_active = false;
             global.game.route_reverse = false;
             game_enter_area("safari_1");
-        } else if (_pact == "route_19_soon") {
-            sfx_play(snd_cursor);
-            dialog_speaker = ui_tr("ROTA 19:", "ROUTE 19:");
-            dialog_text = ui_tr("Rota 19 (Surf) em breve!", "Route 19 (Surf) coming soon!");
+        } else if (_pact == "route_19_enter") {
+            if (!game_has_hm("hm03_surf")) {
+                sfx_play(snd_cancel);
+                dialog_speaker = ui_tr("ROTA 19:", "ROUTE 19:");
+                dialog_text = ui_tr("Bloqueado! Precisa do HM03 SURF na mochila!", "Blocked! You need HM03 SURF in your Bag!");
+            } else {
+                sfx_play(snd_select);
+                global.game.route_reverse = false;
+                game_enter_area("route_19_p1");
+            }
+        } else if (_pact == "silph_co_enter") {
+            if (!game_is_item_collected("fuji_pokeflute_got") && !game_has_key_item("pokeflute")) {
+                sfx_play(snd_cancel);
+                dialog_speaker = ui_tr("ROCKET:", "ROCKET:");
+                dialog_text = ui_tr("Bloqueado! Salve o Sr. Fuji na Torre Pokémon!", "Blocked! Rescue Mr. Fuji in Pokémon Tower!");
+            } else {
+                sfx_play(snd_select);
+                global.game.route_reverse = false;
+                game_enter_area("silph_co_1");
+            }
+        } else if (_pact == "fighting_dojo_enter") {
+            sfx_play(snd_select);
+            global.game.route_reverse = false;
+            game_enter_area("fighting_dojo");
+        } else if (_pact == "saffron_gym_enter") {
+            if (!game_is_item_collected("silph_co_cleared")) {
+                sfx_play(snd_cancel);
+                dialog_speaker = ui_tr("ROCKET:", "ROCKET:");
+                dialog_text = ui_tr("Bloqueado! Expulse a Equipe Rocket da Silph Co. primeiro!", "Blocked! Drive Team Rocket out of Silph Co. first!");
+            } else if (game_has_badge("marsh")) {
+                sfx_play(snd_cursor);
+                dialog_speaker = "SAFFRON:";
+                dialog_text = ui_tr("Você já venceu o Ginásio de Saffron!", "You already cleared Saffron Gym!");
+            } else {
+                sfx_play(snd_select);
+                global.game.route_reverse = false;
+                game_enter_area("saffron_gym");
+            }
+        } else if (_pact == "route_05_from_saffron") {
+            sfx_play(snd_select);
+            global.game.route_reverse = true;
+            game_enter_area("route_05_p3");
+        } else if (_pact == "route_06_from_saffron") {
+            sfx_play(snd_select);
+            global.game.route_reverse = false;
+            game_enter_area("route_06");
+        } else if (_pact == "route_07_from_saffron") {
+            sfx_play(snd_select);
+            global.game.route_reverse = false;
+            game_enter_area("route_07");
+        } else if (_pact == "route_08_from_saffron") {
+            sfx_play(snd_select);
+            global.game.route_reverse = true;
+            game_enter_area("route_08_p2");
+        } else if (_pact == "sevii_boat_enter") {
+            if (!game_has_badge("volcano")) {
+                sfx_play(snd_cancel);
+                dialog_speaker = "BILL:";
+                dialog_text = ui_tr("Vença o Blaine primeiro que eu te levo às Ilhas Sevii!", "Beat Blaine first and I'll sail you to Sevii Islands!");
+            } else {
+                sfx_play(snd_select);
+                game_unlock_city("one_island");
+                game_enter_area("one_island");
+            }
+        } else if (_pact == "kindle_road_enter") {
+            sfx_play(snd_select);
+            global.game.route_reverse = false;
+            game_enter_area("kindle_road_p1");
+        } else if (_pact == "cape_brink_enter") {
+            sfx_play(snd_select);
+            global.game.route_reverse = false;
+            game_enter_area("two_island_cape");
+        } else if (_pact == "three_island_enter") {
+            sfx_play(snd_select);
+            global.game.route_reverse = false;
+            game_enter_area("three_island_town");
+        } else if (_pact == "return_cinnabar_boat") {
+            sfx_play(snd_select);
+            game_enter_area("cinnabar_city");
+        } else if (_pact == "indigo_league_enter") {
+            sfx_play(snd_select);
+            game_reset_elite_four();
+            global.game.route_reverse = false;
+            global.game.last_pokecenter = "indigo_plateau";
+            game_enter_area("e4_lorelei");
+        } else if (_pact == "route_23_indigo_back") {
+            sfx_play(snd_select);
+            global.game.route_reverse = true;
+            game_enter_area("route_23_indigo");
+        } else if (_pact == "mansion_enter") {
+            sfx_play(snd_select);
+            global.game.route_reverse = false;
+            game_enter_area("mansion_1f");
+        } else if (_pact == "cinnabar_gym_enter") {
+            if (!game_has_key_item("secret_key")) {
+                sfx_play(snd_cancel);
+                dialog_speaker = ui_tr("CINNABAR:", "CINNABAR:");
+                dialog_text = ui_tr("Trancado! Ache a SECRET KEY na Mansão Pokémon!", "Locked! Find the SECRET KEY in Pokémon Mansion!");
+            } else if (game_has_badge("volcano")) {
+                sfx_play(snd_cursor);
+                dialog_speaker = "CINNABAR:";
+                dialog_text = ui_tr("Você já venceu o Ginásio de Cinnabar!", "You already cleared Cinnabar Gym!");
+            } else {
+                sfx_play(snd_select);
+                global.game.route_reverse = false;
+                game_enter_area("cinnabar_gym");
+            }
+        } else if (_pact == "route_20_back") {
+            sfx_play(snd_select);
+            global.game.route_reverse = true;
+            game_enter_area("route_20_p4");
+        } else if (_pact == "route_21_back") {
+            sfx_play(snd_select);
+            global.game.route_reverse = true;
+            game_enter_area("route_21_p3");
         } else if (_pact == "route_15_back") {
             sfx_play(snd_select);
             global.game.route_reverse = true;
@@ -791,7 +932,7 @@ if (ui_mode == "GIFT_CONFIRM") {
                 sfx_play(snd_item_get);
                 set_dialog(dialog_speaker, ui_tr("Entregou GOLD TEETH! GUARDIÃO: Ah, agora posso falar! Leve o HM04 STRENGTH!", "Handed over GOLD TEETH! WARDEN: Ah, I can speak clearly! Take HM04 STRENGTH!"), "TALK");
             } else if (_gnpc.kind == "gift_pokemon") {
-                var _dest_gp = game_add_captured_pokemon(_gnpc.poke_id, _gnpc.level, _gnpc.met_loc, undefined, false);
+                var _dest_gp = game_add_captured_pokemon(_gnpc.poke_id, _gnpc.level, _gnpc.met_loc, undefined, undefined);
                 game_save_to_disk();
                 sfx_play(snd_item_get);
                 sfx_play_cry(_gnpc.poke_id);
@@ -814,6 +955,61 @@ if (ui_mode == "GIFT_CONFIRM") {
         } else {
             sfx_play(snd_cancel);
             set_dialog(dialog_speaker, ui_tr("Tudo bem! Volte se mudar de ideia.", "No problem! Come back if you change your mind."), "TALK");
+        }
+    }
+    exit;
+}
+
+if (ui_mode == "FOSSIL_CHOICE") {
+    if (_in.up || _in.down || _in.left || _in.right) {
+        fossil_sel = 1 - fossil_sel;
+        sfx_play(snd_cursor);
+    }
+    var _fh = -1;
+    for (var _fi = 0; _fi < 2; _fi++) {
+        var _fy = 170 + (_fi * 32);
+        if (ui_point_in_rect(_mx, _my, vx + 316, _fy, vx + 468, _fy + 28)) {
+            _fh = _fi;
+            break;
+        }
+    }
+    if (_fh != -1 && (_in.mouse_moved || _in.mouse_click)) {
+        if (fossil_sel != _fh) { sfx_play(snd_cursor); }
+        fossil_sel = _fh;
+    }
+    if (_in.cancel_key || _in.mouse_right_click) {
+        sfx_play(snd_cancel);
+        set_dialog(dialog_speaker, ui_tr("Volte quando quiser reviver o seu fóssil!", "Come back anytime to revive your fossil!"), "TALK");
+        exit;
+    }
+    if (_in.confirm_key || (_in.mouse_click && _fh != -1)) {
+        if (fossil_sel == 0) {
+            var _fids   = [138, 140, 142];
+            var _fnames = ["OMANYTE", "KABUTO", "AERODACTYL"];
+            var _pick   = irandom(2);
+            var _fid    = _fids[_pick];
+            var _fnm    = _fnames[_pick];
+            // Consume OLD FOSSIL from key items
+            var _klist_f = global.game.bag.key_items;
+            for (var _kf = array_length(_klist_f) - 1; _kf >= 0; _kf--) {
+                if (_klist_f[_kf].id == "old_fossil") {
+                    array_delete(_klist_f, _kf, 1);
+                    break;
+                }
+            }
+            var _fsp = variable_global_exists("SHINY_ODDS_SPECIAL") ? global.SHINY_ODDS_SPECIAL : 256;
+            var _fdest = game_add_captured_pokemon(_fid, 30, "CINNABAR LAB", undefined, undefined, _fsp);
+            game_mark_item_collected("cinnabar_fossil_done");
+            game_save_to_disk();
+            sfx_play(snd_item_get);
+            sfx_play_cry(_fid);
+            var _fmsg = (_fdest == "team")
+                ? ui_tr("Incrível! Do fóssil nasceu " + _fnm + " Lv.30! Entrou na equipe!", "Amazing! Your fossil revived into " + _fnm + " Lv.30! Joined party!")
+                : ui_tr("Incrível! Do fóssil nasceu " + _fnm + " Lv.30! Enviado ao PC!", "Amazing! Your fossil revived into " + _fnm + " Lv.30! Sent to PC Box!");
+            set_dialog(dialog_speaker, _fmsg, "TALK");
+        } else {
+            sfx_play(snd_cancel);
+            set_dialog(dialog_speaker, ui_tr("Volte quando quiser reviver o seu fóssil!", "Come back anytime to revive your fossil!"), "TALK");
         }
     }
     exit;
@@ -852,7 +1048,7 @@ if (ui_mode == "HITMON_CHOICE") {
             var _hid = (hitmon_sel == 0) ? 106 : 107;
             var _hnm = (hitmon_sel == 0) ? "HITMONLEE" : "HITMONCHAN";
             game_mark_item_collected(hitmon_npc_ref.flag);
-            var _hdest = game_add_captured_pokemon(_hid, 25, "SAFFRON CITY", undefined, false);
+            var _hdest = game_add_captured_pokemon(_hid, 25, "SAFFRON CITY", undefined, undefined);
             game_save_to_disk();
             sfx_play(snd_item_get);
             sfx_play_cry(_hid);
@@ -900,7 +1096,7 @@ if (ui_mode == "BUY_MAGIKARP") {
             if (global.game.money >= _mknpc.price) {
                 global.game.money -= _mknpc.price;
                 game_mark_item_collected(_mknpc.flag);
-                var _dest_mk = game_add_captured_pokemon(129, 5, "MT. MOON CENTER", undefined, false);
+                var _dest_mk = game_add_captured_pokemon(129, 5, "MT. MOON CENTER", undefined, undefined);
                 game_save_to_disk();
                 sfx_play(snd_item_get);
                 var _mk_msg = (_dest_mk == "team")
@@ -1076,7 +1272,8 @@ if (ui_mode == "TRADE_SELECT" && !is_undefined(trade_cfg)) {
                 status_timer = 130;
             } else {
                 trade_slot_idx = trade_sel;
-                trade_new_unit = game_create_unit_from_pokedex(trade_cfg.recv_id, _cand.level, trade_cfg.met_loc, false);
+                var _tr_odds = variable_global_exists("SHINY_ODDS_SPECIAL") ? global.SHINY_ODDS_SPECIAL : 256;
+                trade_new_unit = game_create_unit_from_pokedex(trade_cfg.recv_id, _cand.level, trade_cfg.met_loc, undefined, _tr_odds);
                 trade_phase = "DEPART";
                 trade_timer = 0;
                 trade_flash = 0.0;

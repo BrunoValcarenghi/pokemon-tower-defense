@@ -94,8 +94,8 @@ tut_pages = [
     {
         title_pt: "ITENS, SEGURÁVEIS & HMs",
         title_en: "ITEMS, HELD & HMs",
-        body_pt: "- ITEMS: Poções, Revive, Repel, curas de status, Pedras de Evolução e Itens Seguráveis.\n\n- ITENS SEGURÁVEIS: cada Pokémon segura até 1 item (ex: Miracle Seed, Quick Claw, Leftovers) e cada um só pode ser comprado 1x no Mart. Gerencie em POKÉMON -> ITEM ou pela BAG!\n\n- CHAVES / HMs: HMs (Cut, Flash, Surf) e Vara de Pesca funcionam só de estar na mochila!\n\n- TMs: ensinam novos golpes para espécies compatíveis.",
-        body_en: "- ITEMS: Potions, Revive, Repel, status cures, Evolution Stones, and Held Items.\n\n- HELD ITEMS: each Pokémon holds up to 1 item (Miracle Seed, Quick Claw, Leftovers...) and each is a 1x Mart purchase. Manage via POKÉMON -> ITEM or BAG!\n\n- KEY / HMs: HMs (Cut, Flash, Surf) and Fishing Rods work passively just by being in your Bag!\n\n- TMs: teach new moves to compatible species."
+        body_pt: "- ITEMS: Poções, Full Restore, Revive, Repel, curas de status, Pedras de Evolução e Itens Seguráveis.\n\n- ITENS SEGURÁVEIS: cada Pokémon segura até 1 item (Miracle Seed, Quick Claw, Leftovers...) e cada um é compra única no Mart. Gerencie em POKÉMON -> ITEM ou pela BAG!\n\n- ITENS CHAVE & HMs: a bolsa tem abas separadas para Itens Chave (Varas de Pesca, chaves) e HMs (Cut, Fly, Surf, Strength, Flash), que funcionam passivamente!\n\n- TMs: ensinam novos golpes para espécies compatíveis.",
+        body_en: "- ITEMS: Potions, Full Restore, Revive, Repel, status cures, Evolution Stones, and Held Items.\n\n- HELD ITEMS: each Pokémon holds up to 1 item (Miracle Seed, Quick Claw, Leftovers...) and each is a 1x Mart purchase. Manage via POKÉMON -> ITEM or BAG!\n\n- KEY ITEMS & HMs: separate Bag pockets for Key Items (Fishing Rods, keys) and HMs (Cut, Fly, Surf, Strength, Flash), working passively!\n\n- TMs: teach new moves to compatible species."
     },
     {
         title_pt: "MENUS & CENTRO POKÉMON",

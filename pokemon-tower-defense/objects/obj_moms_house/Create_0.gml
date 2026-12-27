@@ -26,9 +26,11 @@ mom_pos = { x: vx + 304, y: 184 };
 red_pos = { x: vx + 304, y: 216 };
 
 menu_options = [
-    { label_pt: "ROTA 1", label_en: "ROUTE 1", action: "route_01_p1" },
-    { label_pt: "MENU",   label_en: "MENU",    action: "OPEN_MENU" }
+    { label_pt: "ROTA 1",  label_en: "ROUTE 1",  action: "route_01_p1" },
+    { label_pt: "ROTA 21", label_en: "ROUTE 21", action: "route_21_enter" },
+    { label_pt: "MENU",    label_en: "MENU",     action: "OPEN_MENU" }
 ];
+mom_msg = ui_tr("Sua equipe foi curada!", "Your team is fully healed!");
 
 selected_opt = 0;
 menu_rects = [];

@@ -65,7 +65,7 @@ for (var _i = 0; _i < _opt_count; _i++) {
 // Bottom Mom Dialogue Box inside 4:3 viewport (uniform 2x GBA font, concise!)
 ui_draw_panel(vx + 10, 274, 630, 354);
 ui_draw_text_shadow_2x(vx + 22, 286, ui_tr("MÃE:", "MOM:"), make_color_rgb(184, 72, 92));
-ui_draw_text_shadow_2x(vx + 22, 314, ui_tr("Sua equipe foi curada!", "Your team is fully healed!"), make_color_rgb(56, 60, 72));
+ui_draw_text_shadow_2x(vx + 22, 314, mom_msg, make_color_rgb(56, 60, 72));
 
 if (fade_alpha > 0.01) {
     draw_set_alpha(fade_alpha);

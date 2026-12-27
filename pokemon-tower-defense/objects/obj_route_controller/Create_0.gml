@@ -30,6 +30,7 @@ waypoints_dark = undefined;
 is_dark_cave = false;
 is_ghost_tower = false;
 is_safari_zone = false;
+is_elite_four = game_is_elite_four_area(area_id);
 has_silph_scope = game_has_key_item("silph_scope");
 light_x = vcx;
 light_y = 180;
@@ -93,8 +94,14 @@ make_trainer = function(_name, _spr, _x, _y, _reward, _party_defs) {
         _hpots = 1; _fheals = 1; _is_boss_tr = true;
     } else if (string_pos("KOGA", _nu) > 0 || string_pos("SABRINA", _nu) > 0 || string_pos("BLAINE", _nu) > 0 || string_pos("GIOVANNI", _nu) > 0) {
         _hpots = 2; _fheals = 1; _is_boss_tr = true;
+    } else if (string_pos("LORELEI", _nu) > 0 || string_pos("BRUNO", _nu) > 0 || string_pos("AGATHA", _nu) > 0 || string_pos("LANCE", _nu) > 0) {
+        _hpots = 2; _fheals = 2; _is_boss_tr = true; // Official FireRed Elite Four: 2x Full Restore
+    } else if (string_pos("CAMPEÃO", _nu) > 0 || string_pos("CHAMPION", _nu) > 0) {
+        _hpots = 4; _fheals = 4; _is_boss_tr = true; // Official FireRed Champion Blue: 4x Full Restore
     } else if (string_pos("RIVAL", _nu) > 0) {
-        if (_party_defs[0].level >= 18) { _spots = 1; } else { _pots = 1; }
+        if (_party_defs[0].level >= 35) { _hpots = 1; _fheals = 1; }
+        else if (_party_defs[0].level >= 18) { _spots = 1; }
+        else { _pots = 1; }
         _is_boss_tr = true;
     } else if (string_pos("GENTLEMAN", _nu) > 0) {
         _pots = 1;
@@ -143,7 +150,8 @@ make_trainer = function(_name, _spr, _x, _y, _reward, _party_defs) {
 };
 
 make_capturable_boss = function(_name, _poke_id, _level, _x, _y, _flag, _unlock_flag, _uncapturable) {
-    var _u = game_create_unit_from_pokedex(_poke_id, _level, area_title);
+    var _boss_odds = variable_global_exists("SHINY_ODDS_SPECIAL") ? global.SHINY_ODDS_SPECIAL : 256;
+    var _u = game_create_unit_from_pokedex(_poke_id, _level, area_title, undefined, _boss_odds);
     var _mhp = round(_u.max_hp * 2);
     return {
         name: _name,
@@ -286,7 +294,9 @@ if (area_id == "route_01_p1") {
     area_title = "ROTA 23 - PORTÃO";
     bg_sprite = spr_bg_route_23_gate_43;
     wild_table = "none";
-    next_fwd = "viridian_city";
+    next_fwd = "route_23_p1";
+    fwd_label_pt = "ROTA 23 (NORTE)";
+    fwd_label_en = "ROUTE 23 (NORTH)";
     next_rev = "route_22_p2";
     waypoints = [
         { x: vx + 216, y: 274 }, { x: vx + 276, y: 274 }, { x: vx + 276, y: 196 }
@@ -748,6 +758,9 @@ if (area_id == "route_01_p1") {
     array_push(trainer_defs, { name: "SUPER NERD MIGUEL", sprite: spr_super_nerd_1x, x: vx + 216, y: 168, reward: 288, party: [{ id: 88, level: 12 }, { id: 100, level: 12 }, { id: 109, level: 12 }] });
     if (!game_is_item_collected("mtm_22_revive")) {
         array_push(ground_items, { id: "mtm_22_revive", x: vx + 52, y: 184, kind: "super_potion", amount: 1, label: "SUPER POTION", collected: false });
+    }
+    if (!game_is_item_collected("mtm_21_fossil")) {
+        array_push(ground_items, { id: "mtm_21_fossil", x: vx + 180, y: 76, kind: "old_fossil", amount: 1, label: "FÓSSIL ANTIGO", collected: false });
     }
 } else if (area_id == "route_04_east") {
     area_title = "ROTA 4 - CERULEAN";
@@ -1984,7 +1997,7 @@ if (area_id == "route_01_p1") {
 } else if (area_id == "tower_6f") {
     area_title = "TORRE POKÉMON - 6F";
     bg_sprite = spr_bg_tower_6f_43;
-    wild_table = "tower";
+    wild_table = "none";
     is_ghost_tower = true;
     next_fwd = "tower_7f";
     fwd_label_pt = "TORRE - 7F (TOPO)";
@@ -1998,10 +2011,6 @@ if (area_id == "route_01_p1") {
         { x: vx + 232, y: 164 }, { x: vx + 154, y: 164 },
         { x: vx + 154, y: 244 }, { x: vx + 244, y: 244 },
         { x: vx + 244, y: 304 }
-    ];
-    grass_patches = [
-        { x1: vx + 164, y1: 148, x2: vx + 244, y2: 180, rustle: 0 },
-        { x1: vx + 296, y1: 128, x2: vx + 332, y2: 196, rustle: 0 }
     ];
     trainer_defs = [
         { name: "CHANNELER ANGELICA", sprite: spr_channeler_1x, x: vx + 344, y: 148, reward: 704, party: [{ id: 92, level: 22 }, { id: 92, level: 22 }, { id: 92, level: 22 }] },
@@ -3187,6 +3196,1312 @@ if (area_id == "route_01_p1") {
     if (!game_is_item_collected("safari_6_gold_teeth")) {
         array_push(ground_items, { id: "safari_6_gold_teeth", x: vx + 384, y: 224, kind: "gold_teeth", amount: 1, label: "GOLD TEETH", collected: false });
     }
+} else if (area_id == "route_19_p1") {
+    area_title = ui_tr("ROTA 19 - PRAIA", "ROUTE 19 - BEACH");
+    bg_sprite = spr_bg_route_19_p1_43;
+    wild_table = "sea_surf";
+    next_fwd = "route_19_p2";
+    fwd_label_pt = "ROTA 19 (MAR)";
+    fwd_label_en = "ROUTE 19 (SEA)";
+    next_rev = "fuchsia_done";
+    rev_label_pt = "FUCHSIA CITY";
+    rev_label_en = "FUCHSIA CITY";
+    waypoints = [
+        { x: vx + 304, y: 26 },  { x: vx + 304, y: 156 },
+        { x: vx + 224, y: 156 }, { x: vx + 224, y: 238 },
+        { x: vx + 240, y: 278 }, { x: vx + 240, y: 354 }
+    ];
+    waypoints_cleared = [
+        { x: vx + 304, y: 26 },  { x: vx + 304, y: 156 },
+        { x: vx + 224, y: 156 }, { x: vx + 224, y: 244 },
+        { x: vx + 240, y: 354 }
+    ];
+    trainer_defs = [
+        { name: "SWIMMER REECE",   sprite: spr_swimmer_1x,         x: vx + 288, y: 164, reward: 696, party: [{ id: 118, level: 29 }, { id: 116, level: 29 }, { id: 120, level: 29 }] },
+        { name: "SWIMMER RICHARD", sprite: spr_swimmer_1x,         x: vx + 208, y: 156, reward: 720, party: [{ id: 72, level: 30 }, { id: 90, level: 30 }] },
+        { name: "SWIMMER TONY",    sprite: spr_swimmer_m_water_1x, x: vx + 248, y: 280, reward: 720, party: [{ id: 116, level: 30 }, { id: 116, level: 30 }] }
+    ];
+    grass_patches = [
+        { x1: vx + 168, y1: 248, x2: vx + 332, y2: 344, rustle: 0 }
+    ];
+    water_patches = [
+        { x1: vx + 168, y1: 248, x2: vx + 332, y2: 344, rustle: 0 }
+    ];
+} else if (area_id == "route_19_p2") {
+    area_title = ui_tr("ROTA 19 - MAR ABERTO", "ROUTE 19 - OPEN SEA");
+    bg_sprite = spr_bg_route_19_p2_43;
+    wild_table = "sea_surf";
+    next_fwd = "route_19_p3";
+    fwd_label_pt = "ROTA 19 (SUL)";
+    fwd_label_en = "ROUTE 19 (SOUTH)";
+    next_rev = "route_19_p1";
+    rev_label_pt = "ROTA 19 (PRAIA)";
+    rev_label_en = "ROUTE 19 (BEACH)";
+    waypoints = [
+        { x: vx + 240, y: 24 },  { x: vx + 296, y: 76 },
+        { x: vx + 196, y: 144 }, { x: vx + 292, y: 232 },
+        { x: vx + 236, y: 354 }
+    ];
+    waypoints_cleared = [
+        { x: vx + 240, y: 24 }, { x: vx + 240, y: 354 }
+    ];
+    trainer_defs = [
+        { name: "SWIMMER DAVID",   sprite: spr_swimmer_m_water_1x, x: vx + 308, y: 76,  reward: 696, party: [{ id: 118, level: 29 }, { id: 90, level: 29 }, { id: 119, level: 29 }] },
+        { name: "SWIMMER DOUGLAS", sprite: spr_swimmer_m_water_1x, x: vx + 184, y: 144, reward: 648, party: [{ id: 116, level: 27 }, { id: 72, level: 27 }, { id: 118, level: 27 }] },
+        { name: "SWIMMER MATTHEW", sprite: spr_swimmer_m_water_1x, x: vx + 304, y: 232, reward: 720, party: [{ id: 60, level: 30 }, { id: 61, level: 30 }] }
+    ];
+    grass_patches = [
+        { x1: vx + 148, y1: 36,  x2: vx + 340, y2: 112, rustle: 0 },
+        { x1: vx + 216, y1: 168, x2: vx + 340, y2: 264, rustle: 0 }
+    ];
+    water_patches = [
+        { x1: vx + 148, y1: 36,  x2: vx + 340, y2: 112, rustle: 0 }
+    ];
+} else if (area_id == "route_19_p3") {
+    area_title = ui_tr("ROTA 19 - SUL", "ROUTE 19 - SOUTH");
+    bg_sprite = spr_bg_route_19_p3_43;
+    wild_table = "sea_surf";
+    next_fwd = "route_20_p1";
+    fwd_label_pt = "ROTA 20 (LESTE)";
+    fwd_label_en = "ROUTE 20 (EAST)";
+    next_rev = "route_19_p2";
+    rev_label_pt = "ROTA 19 (MAR)";
+    rev_label_en = "ROUTE 19 (SEA)";
+    waypoints = [
+        { x: vx + 236, y: 24 },  { x: vx + 196, y: 76 },
+        { x: vx + 244, y: 168 }, { x: vx + 244, y: 204 },
+        { x: vx + 8,   y: 204 }
+    ];
+    waypoints_cleared = [
+        { x: vx + 236, y: 24 }, { x: vx + 236, y: 204 }, { x: vx + 8, y: 204 }
+    ];
+    trainer_defs = [
+        { name: "SIS & BRO LIA & LUC", sprite: spr_swimmer_f_water_1x, x: vx + 184, y: 76,  reward: 720, party: [{ id: 118, level: 30 }, { id: 119, level: 30 }] },
+        { name: "SWIMMER AXLE",        sprite: spr_swimmer_m_water_1x, x: vx + 232, y: 160, reward: 648, party: [{ id: 72, level: 27 }, { id: 120, level: 27 }, { id: 73, level: 27 }] },
+        { name: "SWIMMER ALICE",       sprite: spr_swimmer_f_water_1x, x: vx + 264, y: 184, reward: 720, party: [{ id: 118, level: 30 }, { id: 119, level: 30 }] },
+        { name: "SWIMMER CONNIE",      sprite: spr_swimmer_f_water_1x, x: vx + 164, y: 204, reward: 696, party: [{ id: 120, level: 29 }, { id: 120, level: 29 }] }
+    ];
+    grass_patches = [
+        { x1: vx + 132, y1: 68,  x2: vx + 344, y2: 148, rustle: 0 },
+        { x1: vx + 44,  y1: 164, x2: vx + 196, y2: 236, rustle: 0 }
+    ];
+    water_patches = [
+        { x1: vx + 132, y1: 68,  x2: vx + 344, y2: 148, rustle: 0 }
+    ];
+} else if (area_id == "route_20_p1") {
+    area_title = ui_tr("ROTA 20 - LESTE", "ROUTE 20 - EAST");
+    bg_sprite = spr_bg_route_20_p1_43;
+    wild_table = "sea_surf";
+    next_fwd = "route_20_p2";
+    fwd_label_pt = "ILHAS SEAFOAM";
+    fwd_label_en = "SEAFOAM ISLANDS";
+    next_rev = "route_19_p3";
+    rev_label_pt = "ROTA 19 (SUL)";
+    rev_label_en = "ROUTE 19 (SOUTH)";
+    waypoints = [
+        { x: vx + 472, y: 176 }, { x: vx + 376, y: 176 },
+        { x: vx + 288, y: 196 }, { x: vx + 112, y: 184 },
+        { x: vx + 8,   y: 176 }
+    ];
+    waypoints_cleared = [
+        { x: vx + 472, y: 176 }, { x: vx + 8, y: 176 }
+    ];
+    trainer_defs = [
+        { name: "SWIMMER BARRY",   sprite: spr_swimmer_m_water_1x, x: vx + 376, y: 172, reward: 744, party: [{ id: 90, level: 31 }, { id: 91, level: 31 }] },
+        { name: "SWIMMER DARRIN",  sprite: spr_swimmer_m_water_1x, x: vx + 288, y: 198, reward: 672, party: [{ id: 116, level: 28 }, { id: 117, level: 28 }] },
+        { name: "SWIMMER SHIRLEY", sprite: spr_swimmer_f_water_1x, x: vx + 112, y: 184, reward: 720, party: [{ id: 117, level: 30 }, { id: 116, level: 30 }, { id: 117, level: 30 }] }
+    ];
+    grass_patches = [
+        { x1: vx + 40, y1: 120, x2: vx + 436, y2: 240, rustle: 0 }
+    ];
+    water_patches = [
+        { x1: vx + 40, y1: 120, x2: vx + 436, y2: 240, rustle: 0 }
+    ];
+} else if (area_id == "route_20_p2") {
+    area_title = ui_tr("ROTA 20 - SEAFOAM (LESTE)", "ROUTE 20 - SEAFOAM (EAST)");
+    bg_sprite = spr_bg_route_20_p2_43;
+    wild_table = "sea_surf";
+    next_fwd = "seafoam_1f";
+    fwd_label_pt = "ENTRAR SEAFOAM 1F";
+    fwd_label_en = "ENTER SEAFOAM 1F";
+    next_rev = "route_20_p1";
+    rev_label_pt = "ROTA 20 (LESTE)";
+    rev_label_en = "ROUTE 20 (EAST)";
+    waypoints = [
+        { x: vx + 472, y: 144 }, { x: vx + 312, y: 144 },
+        { x: vx + 312, y: 84 },  { x: vx + 152, y: 84 },
+        { x: vx + 152, y: 168 }, { x: vx + 56,  y: 168 },
+        { x: vx + 56,  y: 150 }
+    ];
+    trainer_defs = [
+        { name: "CAMPER DUSTIN", sprite: spr_camper_1x, x: vx + 208, y: 84, reward: 744, party: [{ id: 61, level: 31 }, { id: 117, level: 31 }] }
+    ];
+    grass_patches = [
+        { x1: vx + 340, y1: 104, x2: vx + 464, y2: 184, rustle: 0 }
+    ];
+    water_patches = [
+        { x1: vx + 340, y1: 104, x2: vx + 464, y2: 184, rustle: 0 }
+    ];
+} else if (area_id == "seafoam_1f") {
+    area_title = ui_tr("ILHAS SEAFOAM - 1F", "SEAFOAM ISLANDS - 1F");
+    bg_sprite = spr_bg_seafoam_1f_43;
+    wild_table = "seafoam_upper";
+    next_fwd = "seafoam_b1f";
+    fwd_label_pt = "DESCER P/ B1F";
+    fwd_label_en = "GO DOWN TO B1F";
+    next_rev = "route_20_p2";
+    rev_label_pt = "SAIR (ROTA 20 LESTE)";
+    rev_label_en = "EXIT (ROUTE 20 EAST)";
+    waypoints = [
+        { x: vx + 28,  y: 268 }, { x: vx + 32,  y: 212 },
+        { x: vx + 32,  y: 64 },  { x: vx + 304, y: 64 },
+        { x: vx + 304, y: 148 }, { x: vx + 424, y: 148 },
+        { x: vx + 424, y: 58 },  { x: vx + 392, y: 58 }
+    ];
+    grass_patches = [
+        { x1: vx + 80,  y1: 40,  x2: vx + 256, y2: 80,  rustle: 0 },
+        { x1: vx + 136, y1: 148, x2: vx + 248, y2: 264, rustle: 0 },
+        { x1: vx + 312, y1: 152, x2: vx + 432, y2: 204, rustle: 0 }
+    ];
+    if (!game_is_item_collected("seafoam_1f_revive")) {
+        array_push(ground_items, { id: "seafoam_1f_revive", x: vx + 68, y: 124, kind: "revive", amount: 1, label: "REVIVE", collected: false });
+    }
+} else if (area_id == "seafoam_b1f") {
+    area_title = ui_tr("ILHAS SEAFOAM - B1F", "SEAFOAM ISLANDS - B1F");
+    bg_sprite = spr_bg_seafoam_b1f_43;
+    wild_table = "seafoam_upper";
+    next_fwd = "seafoam_b2f";
+    fwd_label_pt = "DESCER P/ B2F";
+    fwd_label_en = "GO DOWN TO B2F";
+    next_rev = "seafoam_1f";
+    rev_label_pt = "SUBIR P/ 1F";
+    rev_label_en = "GO UP TO 1F";
+    waypoints = [
+        { x: vx + 88,  y: 88 },  { x: vx + 48,  y: 88 },
+        { x: vx + 48,  y: 284 }, { x: vx + 144, y: 284 },
+        { x: vx + 144, y: 208 }, { x: vx + 200, y: 208 },
+        { x: vx + 200, y: 144 }
+    ];
+    grass_patches = [
+        { x1: vx + 172, y1: 36,  x2: vx + 236, y2: 120, rustle: 0 },
+        { x1: vx + 120, y1: 164, x2: vx + 316, y2: 236, rustle: 0 },
+        { x1: vx + 28,  y1: 204, x2: vx + 92,  y2: 292, rustle: 0 }
+    ];
+    if (!game_is_item_collected("seafoam_b1f_hyper_potion")) {
+        array_push(ground_items, { id: "seafoam_b1f_hyper_potion", x: vx + 256, y: 288, kind: "hyper_potion", amount: 1, label: "HYPER POTION", collected: false });
+    }
+} else if (area_id == "seafoam_b2f") {
+    area_title = ui_tr("ILHAS SEAFOAM - B2F", "SEAFOAM ISLANDS - B2F");
+    bg_sprite = spr_bg_seafoam_b2f_43;
+    wild_table = "seafoam_upper";
+    next_fwd = "seafoam_exit_west";
+    fwd_label_pt = "SAÍDA OESTE (R.20)";
+    fwd_label_en = "WEST EXIT (R.20)";
+    alt_fwd = "seafoam_b3f_check";
+    alt_fwd_label_pt = "B3F (ARTICUNO)";
+    alt_fwd_label_en = "B3F (ARTICUNO)";
+    next_rev = "seafoam_b1f";
+    rev_label_pt = "SUBIR P/ B1F";
+    rev_label_en = "GO UP TO B1F";
+    alt_rev = "seafoam_b3f_check";
+    alt_rev_label_pt = "B3F (ARTICUNO)";
+    alt_rev_label_en = "B3F (ARTICUNO)";
+    waypoints = [
+        { x: vx + 200, y: 136 }, { x: vx + 200, y: 176 },
+        { x: vx + 288, y: 176 }, { x: vx + 288, y: 264 },
+        { x: vx + 40,  y: 264 }
+    ];
+    grass_patches = [
+        { x1: vx + 44,  y1: 144, x2: vx + 332, y2: 196, rustle: 0 },
+        { x1: vx + 72,  y1: 236, x2: vx + 220, y2: 288, rustle: 0 }
+    ];
+    if (!game_is_item_collected("seafoam_b2f_water_stone")) {
+        array_push(ground_items, { id: "seafoam_b2f_water_stone", x: vx + 216, y: 232, kind: "water_stone", amount: 1, label: "WATER STONE", collected: false });
+    }
+} else if (area_id == "seafoam_b3f") {
+    area_title = ui_tr("ILHAS SEAFOAM - B3F", "SEAFOAM ISLANDS - B3F");
+    bg_sprite = spr_bg_seafoam_b3f_43;
+    wild_table = "seafoam_deep";
+    next_fwd = "seafoam_b4f";
+    fwd_label_pt = "DESCER P/ B4F (ARTICUNO)";
+    fwd_label_en = "GO TO B4F (ARTICUNO)";
+    next_rev = "seafoam_b2f";
+    rev_label_pt = "SUBIR P/ B2F";
+    rev_label_en = "GO UP TO B2F";
+    waypoints = [
+        { x: vx + 72,  y: 208 }, { x: vx + 48,  y: 208 },
+        { x: vx + 48,  y: 64 },  { x: vx + 112, y: 64 },
+        { x: vx + 112, y: 136 }, { x: vx + 136, y: 136 }
+    ];
+    grass_patches = [
+        { x1: vx + 24,  y1: 44,  x2: vx + 136, y2: 96,  rustle: 0 },
+        { x1: vx + 176, y1: 108, x2: vx + 224, y2: 244, rustle: 0 }
+    ];
+    water_patches = [
+        { x1: vx + 248, y1: 168, x2: vx + 380, y2: 204, rustle: 0 }
+    ];
+} else if (area_id == "seafoam_b4f") {
+    area_title = ui_tr("SEAFOAM B4F - ARTICUNO", "SEAFOAM B4F - ARTICUNO");
+    bg_sprite = spr_bg_seafoam_b4f_43;
+    wild_table = "none";
+    next_fwd = "seafoam_exit_west";
+    fwd_label_pt = "SAÍDA OESTE (ROTA 20)";
+    fwd_label_en = "WEST EXIT (ROUTE 20)";
+    next_rev = "seafoam_b3f";
+    rev_label_pt = "SUBIR P/ B3F";
+    rev_label_en = "GO UP TO B3F";
+    if (game_is_item_collected("boss_articuno_gone")) {
+        waypoints = [
+            { x: vx + 184, y: 168 }, { x: vx + 280, y: 168 },
+            { x: vx + 280, y: 72 },  { x: vx + 416, y: 72 },
+            { x: vx + 416, y: 106 }, { x: vx + 456, y: 106 }
+        ];
+    } else {
+        waypoints = [
+            { x: vx + 184, y: 168 }, { x: vx + 144, y: 168 },
+            { x: vx + 144, y: 224 }, { x: vx + 56,  y: 224 },
+            { x: vx + 56,  y: 112 }, { x: vx + 112, y: 112 },
+            { x: vx + 112, y: 64 },  { x: vx + 112, y: 112 },
+            { x: vx + 56,  y: 112 }, { x: vx + 56,  y: 224 },
+            { x: vx + 144, y: 224 }, { x: vx + 144, y: 168 },
+            { x: vx + 280, y: 168 }, { x: vx + 280, y: 72 },
+            { x: vx + 416, y: 72 },  { x: vx + 416, y: 106 },
+            { x: vx + 456, y: 106 }
+        ];
+    }
+    boss_defs = [
+        { name: "ARTICUNO", poke_id: 144, level: 50, x: vx + 88, y: 62, flag: "boss_articuno_gone", unlock_flag: "" }
+    ];
+    if (!game_is_item_collected("seafoam_b4f_ultra_ball")) {
+        array_push(ground_items, { id: "seafoam_b4f_ultra_ball", x: vx + 296, y: 318, kind: "ultra_ball", amount: 1, label: "ULTRA BALL", collected: false });
+    }
+} else if (area_id == "route_20_p3") {
+    area_title = ui_tr("ROTA 20 - SEAFOAM (OESTE)", "ROUTE 20 - SEAFOAM (WEST)");
+    bg_sprite = spr_bg_route_20_p3_43;
+    wild_table = "sea_surf";
+    next_fwd = "route_20_p4";
+    fwd_label_pt = "ROTA 20 (OESTE)";
+    fwd_label_en = "ROUTE 20 (WEST)";
+    next_rev = "seafoam_b2f_back";
+    rev_label_pt = "ATRAVESSAR (B2F)";
+    rev_label_en = "CROSS CAVE (B2F)";
+    alt_rev = "seafoam_west_enter_check";
+    alt_rev_label_pt = "B4F (ARTICUNO)";
+    alt_rev_label_en = "B4F (ARTICUNO)";
+    waypoints = [
+        { x: vx + 456, y: 248 }, { x: vx + 456, y: 274 },
+        { x: vx + 84,  y: 274 }, { x: vx + 84,  y: 222 },
+        { x: vx + 8,   y: 222 }
+    ];
+    waypoints_cleared = [
+        { x: vx + 456, y: 248 }, { x: vx + 456, y: 274 },
+        { x: vx + 84,  y: 274 }, { x: vx + 84,  y: 222 },
+        { x: vx + 8,   y: 222 }
+    ];
+    trainer_defs = [
+        { name: "PICNICKER IRENE", sprite: spr_picnicker_1x,       x: vx + 424, y: 274, reward: 600, party: [{ id: 72, level: 30 }, { id: 116, level: 30 }, { id: 86, level: 30 }] },
+        { name: "SWIMMER TIFFANY", sprite: spr_swimmer_f_water_1x, x: vx + 104, y: 222, reward: 840, party: [{ id: 119, level: 35 }] }
+    ];
+    grass_patches = [
+        { x1: vx + 28, y1: 212, x2: vx + 356, y2: 280, rustle: 0 }
+    ];
+    water_patches = [
+        { x1: vx + 28, y1: 212, x2: vx + 356, y2: 280, rustle: 0 }
+    ];
+} else if (area_id == "route_20_p4") {
+    area_title = ui_tr("ROTA 20 - OESTE", "ROUTE 20 - WEST");
+    bg_sprite = spr_bg_route_20_p4_43;
+    wild_table = "sea_surf";
+    next_fwd = "cinnabar_done";
+    fwd_label_pt = "CINNABAR ISLAND";
+    fwd_label_en = "CINNABAR ISLAND";
+    next_rev = "route_20_p3";
+    rev_label_pt = "ROTA 20 (SEAFOAM)";
+    rev_label_en = "ROUTE 20 (SEAFOAM)";
+    waypoints = [
+        { x: vx + 472, y: 168 }, { x: vx + 408, y: 148 },
+        { x: vx + 280, y: 184 }, { x: vx + 172, y: 212 },
+        { x: vx + 52,  y: 184 }, { x: vx + 8,   y: 184 }
+    ];
+    waypoints_cleared = [
+        { x: vx + 472, y: 168 }, { x: vx + 8, y: 184 }
+    ];
+    trainer_defs = [
+        { name: "SWIMMER NORA",    sprite: spr_swimmer_f_water_1x, x: vx + 416, y: 140, reward: 720, party: [{ id: 90, level: 30 }, { id: 91, level: 30 }] },
+        { name: "SWIMMER DEAN",    sprite: spr_swimmer_m_water_1x, x: vx + 280, y: 184, reward: 840, party: [{ id: 120, level: 35 }] },
+        { name: "PICNICKER MISSY", sprite: spr_picnicker_1x,       x: vx + 176, y: 244, reward: 620, party: [{ id: 118, level: 31 }, { id: 119, level: 31 }] },
+        { name: "SWIMMER MELISSA", sprite: spr_swimmer_f_water_1x, x: vx + 56,  y: 188, reward: 744, party: [{ id: 60, level: 31 }, { id: 119, level: 31 }] }
+    ];
+    grass_patches = [
+        { x1: vx + 36, y1: 124, x2: vx + 224, y2: 204, rustle: 0 },
+        { x1: vx + 240, y1: 168, x2: vx + 392, y2: 248, rustle: 0 }
+    ];
+    water_patches = [
+        { x1: vx + 36, y1: 124, x2: vx + 224, y2: 204, rustle: 0 }
+    ];
+} else if (area_id == "route_21_p1") {
+    area_title = ui_tr("ROTA 21 - NORTE", "ROUTE 21 - NORTH");
+    bg_sprite = spr_bg_route_21_p1_43;
+    wild_table = "r21_grass";
+    next_fwd = "route_21_p2";
+    fwd_label_pt = "ROTA 21 (MAR)";
+    fwd_label_en = "ROUTE 21 (SEA)";
+    next_rev = "moms_house";
+    rev_label_pt = "PALLET TOWN";
+    rev_label_en = "PALLET TOWN";
+    waypoints = [
+        { x: vx + 192, y: 24 },  { x: vx + 192, y: 148 },
+        { x: vx + 248, y: 184 }, { x: vx + 248, y: 354 }
+    ];
+    trainer_defs = [
+        { name: "FISHER RONALD", sprite: spr_fisher_1x, x: vx + 288, y: 328, reward: 1008, party: [{ id: 119, level: 28 }, { id: 118, level: 28 }, { id: 119, level: 28 }] }
+    ];
+    grass_patches = [
+        { x1: vx + 228, y1: 28, x2: vx + 312, y2: 108, rustle: 0 }
+    ];
+    water_patches = [
+        { x1: vx + 168, y1: 152, x2: vx + 296, y2: 288, rustle: 0 }
+    ];
+} else if (area_id == "route_21_p2") {
+    area_title = ui_tr("ROTA 21 - MAR ABERTO", "ROUTE 21 - OPEN SEA");
+    bg_sprite = spr_bg_route_21_p2_43;
+    wild_table = "sea_surf";
+    next_fwd = "route_21_p3";
+    fwd_label_pt = "ROTA 21 (SUL)";
+    fwd_label_en = "ROUTE 21 (SOUTH)";
+    next_rev = "route_21_p1";
+    rev_label_pt = "ROTA 21 (NORTE)";
+    rev_label_en = "ROUTE 21 (NORTH)";
+    waypoints = [
+        { x: vx + 248, y: 24 },  { x: vx + 248, y: 84 },
+        { x: vx + 276, y: 144 }, { x: vx + 248, y: 224 },
+        { x: vx + 248, y: 354 }
+    ];
+    waypoints_cleared = [
+        { x: vx + 248, y: 24 }, { x: vx + 248, y: 354 }
+    ];
+    trainer_defs = [
+        { name: "FISHER WADE",         sprite: spr_fisher_1x,          x: vx + 212, y: 66,  reward: 972, party: [{ id: 129, level: 27 }, { id: 129, level: 27 }, { id: 129, level: 27 }, { id: 129, level: 27 }] },
+        { name: "SIS & BRO LIL & IAN", sprite: spr_swimmer_f_water_1x, x: vx + 288, y: 144, reward: 792, party: [{ id: 117, level: 33 }, { id: 121, level: 33 }] },
+        { name: "SWIMMER SPENCER",     sprite: spr_swimmer_m_water_1x, x: vx + 248, y: 284, reward: 792, party: [{ id: 117, level: 33 }, { id: 73, level: 33 }] }
+    ];
+    grass_patches = [
+        { x1: vx + 216, y1: 88,  x2: vx + 344, y2: 184, rustle: 0 },
+        { x1: vx + 120, y1: 232, x2: vx + 276, y2: 320, rustle: 0 }
+    ];
+    water_patches = [
+        { x1: vx + 216, y1: 88,  x2: vx + 344, y2: 184, rustle: 0 }
+    ];
+} else if (area_id == "route_21_p3") {
+    area_title = ui_tr("ROTA 21 - SUL", "ROUTE 21 - SOUTH");
+    bg_sprite = spr_bg_route_21_p3_43;
+    wild_table = "sea_surf";
+    next_fwd = "cinnabar_done";
+    fwd_label_pt = "CINNABAR ISLAND";
+    fwd_label_en = "CINNABAR ISLAND";
+    next_rev = "route_21_p2";
+    rev_label_pt = "ROTA 21 (MAR)";
+    rev_label_en = "ROUTE 21 (SEA)";
+    waypoints = [
+        { x: vx + 248, y: 24 },  { x: vx + 248, y: 108 },
+        { x: vx + 264, y: 184 }, { x: vx + 256, y: 296 },
+        { x: vx + 256, y: 354 }
+    ];
+    trainer_defs = [
+        { name: "SWIMMER ROLAND", sprite: spr_swimmer_m_water_1x, x: vx + 236, y: 80,  reward: 768,  party: [{ id: 61, level: 32 }, { id: 72, level: 32 }, { id: 117, level: 32 }] },
+        { name: "FISHER CLAUDE",  sprite: spr_fisher_1x,          x: vx + 224, y: 168, reward: 1116, party: [{ id: 90, level: 31 }, { id: 91, level: 31 }] },
+        { name: "SWIMMER JEROME", sprite: spr_swimmer_m_water_1x, x: vx + 276, y: 224, reward: 792,  party: [{ id: 120, level: 33 }, { id: 8, level: 33 }] }
+    ];
+    grass_patches = [
+        { x1: vx + 188, y1: 36,  x2: vx + 344, y2: 120, rustle: 0 },
+        { x1: vx + 244, y1: 188, x2: vx + 332, y2: 268, rustle: 0 }
+    ];
+    water_patches = [
+        { x1: vx + 188, y1: 36,  x2: vx + 344, y2: 120, rustle: 0 }
+    ];
+} else if (area_id == "fighting_dojo") {
+    area_title = ui_tr("DOJO DE LUTA - SAFFRON", "FIGHTING DOJO - SAFFRON");
+    bg_sprite = spr_bg_fighting_dojo_43;
+    wild_table = "none";
+    next_fwd = "saffron_done";
+    fwd_label_pt = "SAFFRON CITY";
+    fwd_label_en = "SAFFRON CITY";
+    next_rev = "saffron_done";
+    rev_label_pt = "SAFFRON CITY";
+    rev_label_en = "SAFFRON CITY";
+    waypoints = [
+        { x: vx + 240, y: 292 }, { x: vx + 240, y: 244 },
+        { x: vx + 240, y: 176 }, { x: vx + 240, y: 118 }
+    ];
+    trainer_defs = [
+        { name: "BLACK BELT HIDEKI",   sprite: spr_black_belt_1x, x: vx + 188, y: 242, reward: 768, party: [{ id: 66, level: 32 }, { id: 67, level: 32 }] },
+        { name: "BLACK BELT HITOSHI",  sprite: spr_black_belt_1x, x: vx + 292, y: 222, reward: 744, party: [{ id: 66, level: 31 }, { id: 56, level: 31 }, { id: 57, level: 31 }] },
+        { name: "BLACK BELT MIKE",     sprite: spr_black_belt_1x, x: vx + 188, y: 198, reward: 744, party: [{ id: 56, level: 31 }, { id: 56, level: 31 }, { id: 57, level: 31 }] },
+        { name: "BLACK BELT AARON",    sprite: spr_black_belt_1x, x: vx + 292, y: 174, reward: 864, party: [{ id: 57, level: 36 }] },
+        { name: "MESTRE KOICHI",       sprite: spr_black_belt_1x, x: vx + 240, y: 142, reward: 888, party: [{ id: 106, level: 37 }, { id: 107, level: 37 }] }
+    ];
+} else if (area_id == "silph_co_1") {
+    area_title = "SILPH CO. - 3F";
+    bg_sprite = spr_bg_silph_co_1_43;
+    wild_table = "none";
+    next_fwd = "silph_co_2";
+    fwd_label_pt = "SILPH CO. (5F)";
+    fwd_label_en = "SILPH CO. (5F)";
+    next_rev = "saffron_done";
+    rev_label_pt = "SAFFRON CITY";
+    rev_label_en = "SAFFRON CITY";
+    waypoints = [
+        { x: vx + 400, y: 96 },  { x: vx + 336, y: 96 },
+        { x: vx + 336, y: 324 }, { x: vx + 16,  y: 324 }
+    ];
+    trainer_defs = [
+        { name: "TEAM ROCKET GRUNT", sprite: spr_rocket_m_1x,  x: vx + 336, y: 168, reward: 896,  party: [{ id: 20, level: 28 }, { id: 97, level: 28 }, { id: 20, level: 28 }] },
+        { name: "SCIENTIST JOSE",    sprite: spr_scientist_1x, x: vx + 224, y: 324, reward: 1392, party: [{ id: 101, level: 29 }, { id: 110, level: 29 }] }
+    ];
+    if (!game_is_item_collected("silph_co_1_hyper_potion")) {
+        array_push(ground_items, { id: "silph_co_1_hyper_potion", x: vx + 112, y: 324, kind: "hyper_potion", amount: 1, label: "HYPER POTION", collected: false });
+    }
+} else if (area_id == "silph_co_2") {
+    area_title = "SILPH CO. - 5F";
+    bg_sprite = spr_bg_silph_co_2_43;
+    wild_table = "none";
+    next_fwd = "silph_co_3_check";
+    fwd_label_pt = "SILPH 7F (CARD KEY)";
+    fwd_label_en = "SILPH 7F (CARD KEY)";
+    next_rev = "silph_co_1";
+    rev_label_pt = "SILPH CO. (3F)";
+    rev_label_en = "SILPH CO. (3F)";
+    waypoints = [
+        { x: vx + 408, y: 92 },  { x: vx + 112, y: 92 },
+        { x: vx + 112, y: 344 }, { x: vx + 456, y: 344 }
+    ];
+    trainer_defs = [
+        { name: "SCIENTIST BEAU",    sprite: spr_scientist_1x, x: vx + 208, y: 92,  reward: 1248, party: [{ id: 82, level: 26 }, { id: 109, level: 26 }, { id: 110, level: 26 }, { id: 81, level: 26 }] },
+        { name: "JUGGLER DALTON",    sprite: spr_rocker_1x,    x: vx + 112, y: 212, reward: 1160, party: [{ id: 64, level: 29 }, { id: 122, level: 29 }] },
+        { name: "TEAM ROCKET GRUNT", sprite: spr_rocket_m_1x,  x: vx + 188, y: 344, reward: 1056, party: [{ id: 24, level: 33 }] }
+    ];
+    if (!game_is_item_collected("silph_5f_card_key")) {
+        array_push(ground_items, { id: "silph_5f_card_key", x: vx + 312, y: 344, kind: "card_key", amount: 1, label: "CARD KEY", collected: false });
+    }
+} else if (area_id == "silph_co_3") {
+    area_title = "SILPH CO. - 7F";
+    bg_sprite = spr_bg_silph_co_3_43;
+    wild_table = "none";
+    next_fwd = "silph_co_4";
+    fwd_label_pt = "SILPH CO. (9F)";
+    fwd_label_en = "SILPH CO. (9F)";
+    next_rev = "silph_co_2";
+    rev_label_pt = "SILPH CO. (5F)";
+    rev_label_en = "SILPH CO. (5F)";
+    waypoints = [
+        { x: vx + 288, y: 96 },  { x: vx + 408, y: 96 },
+        { x: vx + 408, y: 308 },
+        { x: vx + 88,  y: 100, warp: true },
+        { x: vx + 32,  y: 100 }, { x: vx + 32,  y: 162 },
+        { x: vx + 88,  y: 162 }
+    ];
+    guard_npc = { sprite: spr_worker_m_1x, x: vx + 18, y: 152, scale: 1 };
+    var _s7_st = variable_struct_exists(global.game, "starter_id") ? global.game.starter_id : 1;
+    var _r7_party = (_s7_st == 1)
+        ? [{ id: 18, level: 37 }, { id: 102, level: 38 }, { id: 130, level: 35 }, { id: 65, level: 35 }, { id: 6, level: 40 }]
+        : ((_s7_st == 4)
+            ? [{ id: 18, level: 37 }, { id: 58, level: 38 }, { id: 102, level: 35 }, { id: 65, level: 35 }, { id: 9, level: 40 }]
+            : [{ id: 18, level: 37 }, { id: 130, level: 38 }, { id: 58, level: 35 }, { id: 65, level: 35 }, { id: 3, level: 40 }]);
+    trainer_defs = [
+        { name: "TEAM ROCKET GRUNT", sprite: spr_rocket_m_1x, x: vx + 408, y: 128, reward: 928,  party: [{ id: 104, level: 29 }, { id: 41, level: 29 }] },
+        { name: "TEAM ROCKET GRUNT", sprite: spr_rocket_m_1x, x: vx + 408, y: 232, reward: 832,  party: [{ id: 20, level: 26 }, { id: 24, level: 26 }, { id: 109, level: 26 }, { id: 42, level: 26 }] },
+        { name: "RIVAL BLUE",        sprite: spr_blue_1x,     x: vx + 36,  y: 130, reward: 1440, party: _r7_party }
+    ];
+} else if (area_id == "silph_co_4") {
+    area_title = "SILPH CO. - 9F";
+    bg_sprite = spr_bg_silph_co_4_43;
+    wild_table = "none";
+    next_fwd = "silph_co_5";
+    fwd_label_pt = "SILPH CO. (11F)";
+    fwd_label_en = "SILPH CO. (11F)";
+    alt_fwd = "silph_9f_heal";
+    alt_fwd_label_pt = "DESCANSAR (CURAR)";
+    alt_fwd_label_en = "REST (HEAL TEAM)";
+    next_rev = "silph_co_3";
+    rev_label_pt = "SILPH CO. (7F)";
+    rev_label_en = "SILPH CO. (7F)";
+    alt_rev = "silph_9f_heal";
+    alt_rev_label_pt = "DESCANSAR (CURAR)";
+    alt_rev_label_en = "REST (HEAL TEAM)";
+    waypoints = [
+        { x: vx + 248, y: 92 }, { x: vx + 248, y: 294 }, { x: vx + 76, y: 294 }
+    ];
+    guard_npc = { sprite: spr_woman_1x, x: vx + 48, y: 296, scale: 1 };
+    trainer_defs = [
+        { name: "TEAM ROCKET GRUNT", sprite: spr_rocket_m_1x,  x: vx + 248, y: 156, reward: 896,  party: [{ id: 96, level: 28 }, { id: 88, level: 28 }, { id: 66, level: 28 }] },
+        { name: "SCIENTIST ED",      sprite: spr_scientist_1x, x: vx + 248, y: 224, reward: 1344, party: [{ id: 100, level: 28 }, { id: 109, level: 28 }, { id: 82, level: 28 }] },
+        { name: "TEAM ROCKET GRUNT", sprite: spr_rocket_m_1x,  x: vx + 168, y: 294, reward: 896,  party: [{ id: 42, level: 28 }, { id: 96, level: 28 }, { id: 97, level: 28 }] }
+    ];
+} else if (area_id == "silph_co_5") {
+    area_title = "SILPH CO. - 11F";
+    bg_sprite = spr_bg_silph_co_5_43;
+    wild_table = "none";
+    next_fwd = "saffron_done";
+    fwd_label_pt = "SAFFRON CITY";
+    fwd_label_en = "SAFFRON CITY";
+    next_rev = "silph_co_4";
+    rev_label_pt = "SILPH CO. (9F)";
+    rev_label_en = "SILPH CO. (9F)";
+    waypoints = [
+        { x: vx + 144, y: 118 }, { x: vx + 132, y: 118 },
+        { x: vx + 132, y: 336 }, { x: vx + 198, y: 336 },
+        { x: vx + 198, y: 192 }, { x: vx + 252, y: 192 }
+    ];
+    guard_npc = { sprite: spr_old_man_1x, x: vx + 252, y: 180, scale: 1 };
+    trainer_defs = [
+        { name: "TEAM ROCKET GRUNT", sprite: spr_rocket_m_1x, x: vx + 132, y: 240, reward: 1024, party: [{ id: 104, level: 32 }, { id: 96, level: 32 }, { id: 105, level: 32 }] },
+        { name: "BOSS GIOVANNI",     sprite: spr_giovanni_1x, x: vx + 198, y: 214, reward: 4100, party: [{ id: 33, level: 37 }, { id: 115, level: 35 }, { id: 111, level: 37 }, { id: 31, level: 41 }] }
+    ];
+} else if (area_id == "saffron_gym") {
+    area_title = ui_tr("GINÁSIO DE SAFFRON", "SAFFRON GYM");
+    bg_sprite = spr_bg_saffron_gym_43;
+    wild_table = "none";
+    next_fwd = "saffron_done";
+    fwd_label_pt = "SAFFRON CITY";
+    fwd_label_en = "SAFFRON CITY";
+    next_rev = "saffron_done";
+    rev_label_pt = "SAFFRON CITY";
+    rev_label_en = "SAFFRON CITY";
+    waypoints = [
+        { x: vx + 240, y: 352 }, { x: vx + 240, y: 326 }, { x: vx + 304, y: 326 }, { x: vx + 304, y: 304 },
+        { x: vx + 336, y: 352, warp: true }, { x: vx + 400, y: 304 }, { x: vx + 464, y: 304 },
+        { x: vx + 336, y: 224, warp: true }, { x: vx + 400, y: 176 }, { x: vx + 464, y: 176 },
+        { x: vx + 336, y: 96,  warp: true }, { x: vx + 400, y: 78 },  { x: vx + 336, y: 48 },
+        { x: vx + 272, y: 96,  warp: true }, { x: vx + 240, y: 78 },  { x: vx + 208, y: 48 },
+        { x: vx + 144, y: 176, warp: true }, { x: vx + 76,  y: 176 }, { x: vx + 16,  y: 224 },
+        { x: vx + 304, y: 224, warp: true }, { x: vx + 240, y: 224 }, { x: vx + 240, y: 174 }
+    ];
+    trainer_defs = [
+        { name: "PSYCHIC JOHAN",   sprite: spr_psychic_1x,   x: vx + 400, y: 294, reward: 620,  party: [{ id: 64, level: 31 }, { id: 79, level: 31 }, { id: 122, level: 31 }, { id: 64, level: 31 }] },
+        { name: "PSYCHIC TYRON",   sprite: spr_psychic_1x,   x: vx + 400, y: 172, reward: 680,  party: [{ id: 122, level: 34 }, { id: 64, level: 34 }] },
+        { name: "PSYCHIC PRESTON", sprite: spr_psychic_1x,   x: vx + 400, y: 78,  reward: 760,  party: [{ id: 80, level: 38 }] },
+        { name: "CHANNELER TASHA", sprite: spr_channeler_1x, x: vx + 240, y: 78,  reward: 1056, party: [{ id: 92, level: 33 }, { id: 92, level: 33 }, { id: 93, level: 33 }] },
+        { name: "CHANNELER STACY", sprite: spr_channeler_1x, x: vx + 76,  y: 174, reward: 1216, party: [{ id: 93, level: 38 }] },
+        { name: "LÍDER SABRINA",   sprite: spr_sabrina_1x,   x: vx + 240, y: 168, reward: 4300, party: [{ id: 64, level: 38 }, { id: 122, level: 37 }, { id: 49, level: 38 }, { id: 65, level: 43 }] }
+    ];
+} else if (area_id == "mansion_1f") {
+    area_title = ui_tr("MANSÃO POKÉMON - 1F", "POKÉMON MANSION - 1F");
+    bg_sprite = spr_bg_mansion_1f_43;
+    wild_table = "mansion";
+    next_fwd = "mansion_2f";
+    fwd_label_pt = "MANSÃO - 2F";
+    fwd_label_en = "MANSION - 2F";
+    next_rev = "cinnabar_done";
+    rev_label_pt = "CINNABAR ISLAND";
+    rev_label_en = "CINNABAR ISLAND";
+    waypoints = [
+        { x: vx + 136, y: 352 }, { x: vx + 136, y: 276 },
+        { x: vx + 208, y: 276 }, { x: vx + 208, y: 96 },
+        { x: vx + 136, y: 96 },  { x: vx + 136, y: 52 },
+        { x: vx + 176, y: 52 }
+    ];
+    trainer_defs = [
+        { name: "YOUNGSTER JOHNSON", sprite: spr_youngster_1x, x: vx + 208, y: 212, reward: 544,  party: [{ id: 23, level: 33 }, { id: 23, level: 33 }, { id: 20, level: 34 }] },
+        { name: "SCIENTIST TED",     sprite: spr_scientist_1x, x: vx + 136, y: 96,  reward: 1392, party: [{ id: 101, level: 29 }, { id: 110, level: 29 }] }
+    ];
+    grass_patches = [
+        { x1: vx + 104, y1: 112, x2: vx + 168, y2: 248, rustle: 0 },
+        { x1: vx + 16,  y1: 128, x2: vx + 60,  y2: 208, rustle: 0 }
+    ];
+    if (!game_is_item_collected("mansion_1f_hyper_potion")) {
+        array_push(ground_items, { id: "mansion_1f_hyper_potion", x: vx + 52, y: 276, kind: "hyper_potion", amount: 1, label: "HYPER POTION", collected: false });
+    }
+} else if (area_id == "mansion_2f") {
+    area_title = ui_tr("MANSÃO POKÉMON - 2F", "POKÉMON MANSION - 2F");
+    bg_sprite = spr_bg_mansion_2f_43;
+    wild_table = "mansion";
+    next_fwd = "mansion_3f";
+    fwd_label_pt = "MANSÃO - 3F";
+    fwd_label_en = "MANSION - 3F";
+    next_rev = "mansion_1f";
+    rev_label_pt = "MANSÃO - 1F";
+    rev_label_en = "MANSION - 1F";
+    waypoints = [
+        { x: vx + 152, y: 76 },  { x: vx + 152, y: 116 },
+        { x: vx + 120, y: 116 }, { x: vx + 120, y: 212 },
+        { x: vx + 68,  y: 212 }, { x: vx + 120, y: 212 },
+        { x: vx + 120, y: 116 }, { x: vx + 100, y: 116 },
+        { x: vx + 100, y: 76 }
+    ];
+    trainer_defs = [
+        { name: "BURGLAR ARNIE", sprite: spr_burglar_1x, x: vx + 80, y: 212, reward: 3060, party: [{ id: 4, level: 34 }, { id: 5, level: 34 }] }
+    ];
+    grass_patches = [
+        { x1: vx + 44,  y1: 100, x2: vx + 176, y2: 128, rustle: 0 },
+        { x1: vx + 200, y1: 160, x2: vx + 244, y2: 260, rustle: 0 }
+    ];
+    if (!game_is_item_collected("mansion_2f_ultra_ball")) {
+        array_push(ground_items, { id: "mansion_2f_ultra_ball", x: vx + 40, y: 212, kind: "ultra_ball", amount: 1, label: "ULTRA BALL", collected: false });
+    }
+} else if (area_id == "mansion_3f") {
+    area_title = ui_tr("MANSÃO POKÉMON - 3F", "POKÉMON MANSION - 3F");
+    bg_sprite = spr_bg_mansion_3f_43;
+    wild_table = "mansion";
+    next_fwd = "mansion_b1f";
+    fwd_label_pt = "DESCER P/ B1F";
+    fwd_label_en = "DROP TO B1F";
+    next_rev = "mansion_2f";
+    rev_label_pt = "MANSÃO - 2F";
+    rev_label_en = "MANSION - 2F";
+    waypoints = [
+        { x: vx + 64,  y: 68 },  { x: vx + 64,  y: 108 },
+        { x: vx + 264, y: 108 }, { x: vx + 264, y: 132 },
+        { x: vx + 404, y: 132 }, { x: vx + 404, y: 212 },
+        { x: vx + 312, y: 212 }, { x: vx + 312, y: 276 }
+    ];
+    trainer_defs = [
+        { name: "BURGLAR SIMON",     sprite: spr_burglar_1x,   x: vx + 264, y: 132, reward: 3420, party: [{ id: 38, level: 38 }] },
+        { name: "SCIENTIST BRAYDON", sprite: spr_scientist_1x, x: vx + 312, y: 212, reward: 1584, party: [{ id: 81, level: 33 }, { id: 82, level: 33 }, { id: 100, level: 33 }] }
+    ];
+    grass_patches = [
+        { x1: vx + 188, y1: 52,  x2: vx + 248, y2: 104, rustle: 0 },
+        { x1: vx + 356, y1: 152, x2: vx + 428, y2: 188, rustle: 0 }
+    ];
+    if (!game_is_item_collected("mansion_3f_revive")) {
+        array_push(ground_items, { id: "mansion_3f_revive", x: vx + 448, y: 132, kind: "revive", amount: 1, label: "REVIVE", collected: false });
+    }
+} else if (area_id == "mansion_b1f") {
+    area_title = ui_tr("MANSÃO - B1F (CHAVE)", "MANSION - B1F (KEY)");
+    bg_sprite = spr_bg_mansion_b1f_43;
+    wild_table = "mansion";
+    next_fwd = "cinnabar_done";
+    fwd_label_pt = "SAIR P/ CINNABAR";
+    fwd_label_en = "EXIT TO CINNABAR";
+    next_rev = "mansion_3f";
+    rev_label_pt = "MANSÃO - 3F";
+    rev_label_en = "MANSION - 3F";
+    waypoints = [
+        { x: vx + 464, y: 152 }, { x: vx + 168, y: 152 },
+        { x: vx + 112, y: 152 }, { x: vx + 112, y: 128 },
+        { x: vx + 80,  y: 128 }
+    ];
+    trainer_defs = [
+        { name: "SCIENTIST IVAN", sprite: spr_scientist_1x, x: vx + 368, y: 152, reward: 1632, party: [{ id: 81, level: 34 }, { id: 101, level: 34 }] },
+        { name: "BURGLAR LEWIS",  sprite: spr_burglar_1x,   x: vx + 240, y: 152, reward: 3060, party: [{ id: 58, level: 34 }, { id: 77, level: 34 }] }
+    ];
+    grass_patches = [
+        { x1: vx + 200, y1: 120, x2: vx + 340, y2: 164, rustle: 0 },
+        { x1: vx + 24,  y1: 128, x2: vx + 136, y2: 168, rustle: 0 }
+    ];
+    if (!game_is_item_collected("mansion_b1f_secret_key")) {
+        array_push(ground_items, { id: "mansion_b1f_secret_key", x: vx + 80, y: 96, kind: "secret_key", amount: 1, label: "SECRET KEY", collected: false });
+    }
+    if (!game_is_item_collected("mansion_b1f_hyper_potion")) {
+        array_push(ground_items, { id: "mansion_b1f_hyper_potion", x: vx + 132, y: 112, kind: "hyper_potion", amount: 1, label: "HYPER POTION", collected: false });
+    }
+} else if (area_id == "cinnabar_gym") {
+    area_title = ui_tr("GINÁSIO DE CINNABAR", "CINNABAR GYM");
+    bg_sprite = spr_bg_cinnabar_gym_43;
+    wild_table = "none";
+    next_fwd = "cinnabar_done";
+    fwd_label_pt = "CINNABAR ISLAND";
+    fwd_label_en = "CINNABAR ISLAND";
+    next_rev = "cinnabar_done";
+    rev_label_pt = "CINNABAR ISLAND";
+    rev_label_en = "CINNABAR ISLAND";
+    waypoints = [
+        { x: vx + 408, y: 352 }, { x: vx + 408, y: 256 }, { x: vx + 432, y: 256 },
+        { x: vx + 432, y: 52 },  { x: vx + 288, y: 52 },  { x: vx + 288, y: 336 },
+        { x: vx + 96,  y: 336 }, { x: vx + 96,  y: 80 }
+    ];
+    trainer_defs = [
+        { name: "BURGLAR QUINN",    sprite: spr_burglar_1x,    x: vx + 392, y: 184, reward: 3240, party: [{ id: 58, level: 36 }, { id: 37, level: 36 }, { id: 38, level: 36 }] },
+        { name: "SUPER NERD ERIK",  sprite: spr_super_nerd_1x, x: vx + 392, y: 84,  reward: 864,  party: [{ id: 37, level: 36 }, { id: 37, level: 36 }, { id: 38, level: 36 }] },
+        { name: "SUPER NERD AVERY", sprite: spr_super_nerd_1x, x: vx + 264, y: 84,  reward: 816,  party: [{ id: 77, level: 34 }, { id: 4, level: 34 }, { id: 37, level: 34 }, { id: 58, level: 34 }] },
+        { name: "BURGLAR RAMON",    sprite: spr_burglar_1x,    x: vx + 264, y: 184, reward: 3690, party: [{ id: 77, level: 41 }] },
+        { name: "SUPER NERD DEREK", sprite: spr_super_nerd_1x, x: vx + 264, y: 288, reward: 984,  party: [{ id: 78, level: 41 }] },
+        { name: "BURGLAR DUSTY",    sprite: spr_burglar_1x,    x: vx + 72,  y: 288, reward: 3330, party: [{ id: 37, level: 37 }, { id: 58, level: 37 }] },
+        { name: "SUPER NERD ZAC",   sprite: spr_super_nerd_1x, x: vx + 72,  y: 184, reward: 888,  party: [{ id: 58, level: 37 }, { id: 37, level: 37 }] },
+        { name: "LÍDER BLAINE",     sprite: spr_blaine_1x,     x: vx + 88,  y: 74,  reward: 4700, party: [{ id: 58, level: 42 }, { id: 77, level: 40 }, { id: 78, level: 42 }, { id: 59, level: 47 }] }
+    ];
+} else if (area_id == "viridian_gym") {
+    area_title = ui_tr("GINÁSIO DE VIRIDIAN", "VIRIDIAN GYM");
+    bg_sprite = spr_bg_viridian_gym_43;
+    wild_table = "none";
+    next_fwd = "viridian_done";
+    fwd_label_pt = "VIRIDIAN CITY";
+    fwd_label_en = "VIRIDIAN CITY";
+    next_rev = "viridian_done";
+    rev_label_pt = "VIRIDIAN CITY";
+    rev_label_en = "VIRIDIAN CITY";
+    waypoints = [
+        { x: vx + 356, y: 352 }, { x: vx + 356, y: 340 }, { x: vx + 100, y: 340 },
+        { x: vx + 100, y: 168 }, { x: vx + 160, y: 168 }, { x: vx + 160, y: 268 },
+        { x: vx + 312, y: 268 }, { x: vx + 312, y: 200 }, { x: vx + 264, y: 200 },
+        { x: vx + 264, y: 152 }, { x: vx + 336, y: 152 }, { x: vx + 336, y: 98 },
+        { x: vx + 244, y: 98 },  { x: vx + 244, y: 48 },  { x: vx + 196, y: 48 },
+        { x: vx + 196, y: 100 }, { x: vx + 120, y: 100 }, { x: vx + 120, y: 74 }
+    ];
+    trainer_defs = [
+        { name: "TAMER COLE",          sprite: spr_man_1x,        x: vx + 160, y: 340, reward: 1560, party: [{ id: 24, level: 39 }, { id: 128, level: 39 }] },
+        { name: "BLACK BELT KIYO",     sprite: spr_black_belt_1x, x: vx + 100, y: 232, reward: 1032, party: [{ id: 67, level: 43 }] },
+        { name: "COOLTRAINER SAMUEL",  sprite: spr_psychic_1x,    x: vx + 224, y: 268, reward: 1404, party: [{ id: 28, level: 37 }, { id: 28, level: 37 }, { id: 111, level: 38 }, { id: 33, level: 39 }, { id: 34, level: 39 }] },
+        { name: "BLACK BELT TAKASHI",  sprite: spr_black_belt_1x, x: vx + 288, y: 200, reward: 912,  party: [{ id: 67, level: 38 }, { id: 66, level: 38 }, { id: 67, level: 38 }] },
+        { name: "TAMER JASON",         sprite: spr_man_1x,        x: vx + 264, y: 152, reward: 1720, party: [{ id: 111, level: 43 }] },
+        { name: "COOLTRAINER WARREN",  sprite: spr_psychic_1x,    x: vx + 336, y: 152, reward: 1404, party: [{ id: 105, level: 37 }, { id: 105, level: 37 }, { id: 111, level: 38 }, { id: 30, level: 39 }, { id: 31, level: 39 }] },
+        { name: "COOLTRAINER YUJI",    sprite: spr_psychic_1x,    x: vx + 272, y: 98,  reward: 1368, party: [{ id: 28, level: 38 }, { id: 75, level: 38 }, { id: 95, level: 38 }, { id: 75, level: 38 }, { id: 105, level: 38 }] },
+        { name: "BLACK BELT ATSUSHI",  sprite: spr_black_belt_1x, x: vx + 164, y: 100, reward: 960,  party: [{ id: 66, level: 40 }, { id: 67, level: 40 }] },
+        { name: "LÍDER GIOVANNI",      sprite: spr_giovanni_1x,   x: vx + 120, y: 74,  reward: 5000, party: [{ id: 111, level: 45 }, { id: 51, level: 42 }, { id: 31, level: 44 }, { id: 34, level: 45 }, { id: 111, level: 50 }] }
+    ];
+} else if (area_id == "route_23_p1") {
+    area_title = ui_tr("ROTA 23 - LAGO DAS INSÍGNIAS", "ROUTE 23 - BADGE LAKE");
+    bg_sprite = spr_bg_route_23_p1_43;
+    wild_table = "sea_surf";
+    next_fwd = "route_23_p2";
+    fwd_label_pt = "ROTA 23 (NORTE)";
+    fwd_label_en = "ROUTE 23 (NORTH)";
+    next_rev = "route_23_gate";
+    rev_label_pt = "PORTÃO LIGA";
+    rev_label_en = "LEAGUE GATE";
+    waypoints = [
+        { x: vx + 296, y: 352 }, { x: vx + 296, y: 232 },
+        { x: vx + 176, y: 232 }, { x: vx + 176, y: 80 },
+        { x: vx + 240, y: 80 },  { x: vx + 240, y: 12 }
+    ];
+    guard_npc = { sprite: spr_policeman_1x, x: vx + 156, y: 196, scale: 1 };
+    grass_patches = [
+        { x1: vx + 128, y1: 36,  x2: vx + 356, y2: 100, rustle: 0 },
+        { x1: vx + 168, y1: 204, x2: vx + 328, y2: 264, rustle: 0 }
+    ];
+    water_patches = [
+        { x1: vx + 128, y1: 36,  x2: vx + 356, y2: 100, rustle: 0 }
+    ];
+} else if (area_id == "route_23_p2") {
+    area_title = ui_tr("ROTA 23 - ESTRADA VITÓRIA", "ROUTE 23 - VICTORY GATE");
+    bg_sprite = spr_bg_route_23_p2_43;
+    wild_table = "r23";
+    next_fwd = "victory_road_1f";
+    fwd_label_pt = "ESTRADA VITÓRIA (1F)";
+    fwd_label_en = "VICTORY ROAD (1F)";
+    next_rev = "route_23_p1";
+    rev_label_pt = "ROTA 23 (LAGO)";
+    rev_label_en = "ROUTE 23 (LAKE)";
+    waypoints = [
+        { x: vx + 212, y: 352 }, { x: vx + 212, y: 280 },
+        { x: vx + 136, y: 280 }, { x: vx + 136, y: 44 }
+    ];
+    guard_npc = { sprite: spr_policeman_1x, x: vx + 168, y: 172, scale: 1 };
+    grass_patches = [
+        { x1: vx + 252, y1: 252, x2: vx + 308, y2: 308, rustle: 0 }
+    ];
+} else if (area_id == "victory_road_1f") {
+    area_title = ui_tr("ESTRADA DA VITÓRIA - 1F", "VICTORY ROAD - 1F");
+    bg_sprite = spr_bg_victory_road_1f_43;
+    wild_table = "victory_road";
+    next_fwd = "victory_road_2f";
+    fwd_label_pt = "ESTRADA VITÓRIA (2F)";
+    fwd_label_en = "VICTORY ROAD (2F)";
+    next_rev = "route_23_p2";
+    rev_label_pt = "ROTA 23 (ENTRADA)";
+    rev_label_en = "ROUTE 23 (ENTRANCE)";
+    waypoints = [
+        { x: vx + 180, y: 344 }, { x: vx + 116, y: 344 }, { x: vx + 116, y: 212 },
+        { x: vx + 236, y: 212 }, { x: vx + 236, y: 112 }, { x: vx + 168, y: 112 },
+        { x: vx + 168, y: 164 }, { x: vx + 80,  y: 164 }, { x: vx + 80,  y: 48 },
+        { x: vx + 52,  y: 48 }
+    ];
+    trainer_defs = [
+        { name: "COOLTRAINER ROLANDO", sprite: spr_psychic_1x,       x: vx + 236, y: 112, reward: 1512, party: [{ id: 20, level: 42 }, { id: 2, level: 42 }, { id: 8, level: 42 }, { id: 5, level: 42 }, { id: 6, level: 42 }] },
+        { name: "COOLTRAINER NAOMI",   sprite: spr_cooltrainer_f_1x, x: vx + 80,  y: 74,  reward: 1512, party: [{ id: 53, level: 42 }, { id: 77, level: 42 }, { id: 78, level: 42 }, { id: 37, level: 42 }, { id: 38, level: 42 }] }
+    ];
+    grass_patches = [
+        { x1: vx + 108, y1: 184, x2: vx + 184, y2: 244, rustle: 0 },
+        { x1: vx + 116, y1: 96,  x2: vx + 216, y2: 128, rustle: 0 }
+    ];
+    if (!game_is_item_collected("vr1_ultra_ball")) {
+        array_push(ground_items, { id: "vr1_ultra_ball", x: vx + 288, y: 112, kind: "ultra_ball", amount: 2, label: "ULTRA BALL x2", collected: false });
+    }
+} else if (area_id == "victory_road_2f") {
+    area_title = ui_tr("ESTRADA DA VITÓRIA - 2F", "VICTORY ROAD - 2F");
+    bg_sprite = spr_bg_victory_road_2f_43;
+    wild_table = "victory_road";
+    next_fwd = "victory_road_3f";
+    fwd_label_pt = "ESTRADA VITÓRIA (3F)";
+    fwd_label_en = "VICTORY ROAD (3F)";
+    next_rev = "victory_road_1f";
+    rev_label_pt = "ESTRADA VITÓRIA (1F)";
+    rev_label_en = "VICTORY ROAD (1F)";
+    waypoints = [
+        { x: vx + 52,  y: 56 },  { x: vx + 264, y: 56 },  { x: vx + 264, y: 144 },
+        { x: vx + 96,  y: 144 }, { x: vx + 96,  y: 232 }, { x: vx + 148, y: 232 },
+        { x: vx + 148, y: 176 }, { x: vx + 344, y: 176 }, { x: vx + 344, y: 264 },
+        { x: vx + 376, y: 264 }, { x: vx + 376, y: 304 }, { x: vx + 468, y: 304 }
+    ];
+    trainer_defs = [
+        { name: "POKÉMANIAC DAWSON",  sprite: spr_burglar_1x,    x: vx + 168, y: 68,  reward: 1920, party: [{ id: 5, level: 40 }, { id: 131, level: 40 }, { id: 108, level: 40 }] },
+        { name: "BLACK BELT DAISUKE", sprite: spr_black_belt_1x, x: vx + 288, y: 176, reward: 1032, party: [{ id: 67, level: 43 }, { id: 66, level: 43 }, { id: 67, level: 43 }] }
+    ];
+    grass_patches = [
+        { x1: vx + 184, y1: 44,  x2: vx + 328, y2: 88,  rustle: 0 },
+        { x1: vx + 64,  y1: 212, x2: vx + 188, y2: 268, rustle: 0 }
+    ];
+    if (!game_is_item_collected("vr2_hyper_potion")) {
+        array_push(ground_items, { id: "vr2_hyper_potion", x: vx + 200, y: 224, kind: "hyper_potion", amount: 1, label: "HYPER POTION", collected: false });
+    }
+} else if (area_id == "victory_road_3f") {
+    area_title = ui_tr("ESTRADA DA VITÓRIA - 3F", "VICTORY ROAD - 3F");
+    bg_sprite = spr_bg_victory_road_3f_43;
+    wild_table = "victory_road";
+    next_fwd = "victory_road_exit";
+    fwd_label_pt = "SAÍDA (2F LESTE)";
+    fwd_label_en = "EXIT (2F EAST)";
+    next_rev = "victory_road_2f";
+    rev_label_pt = "ESTRADA VITÓRIA (2F)";
+    rev_label_en = "VICTORY ROAD (2F)";
+    waypoints = [
+        { x: vx + 32,  y: 48 },  { x: vx + 344, y: 48 },  { x: vx + 344, y: 144 },
+        { x: vx + 248, y: 144 }, { x: vx + 248, y: 92 },  { x: vx + 112, y: 92 },
+        { x: vx + 248, y: 92 },  { x: vx + 248, y: 144 }, { x: vx + 392, y: 144 },
+        { x: vx + 392, y: 156 }
+    ];
+    trainer_defs = [
+        { name: "COOLTRAINER CAROLINE", sprite: spr_cooltrainer_f_1x, x: vx + 344, y: 84,  reward: 1512, party: [{ id: 69, level: 42 }, { id: 70, level: 42 }, { id: 71, level: 42 }, { id: 46, level: 42 }, { id: 47, level: 42 }] },
+        { name: "COOLTRAINER GEORGE",   sprite: spr_psychic_1x,       x: vx + 288, y: 144, reward: 1512, party: [{ id: 103, level: 42 }, { id: 28, level: 42 }, { id: 91, level: 42 }, { id: 101, level: 42 }, { id: 59, level: 42 }] },
+        { name: "COOLTRAINER COLBY",    sprite: spr_psychic_1x,       x: vx + 168, y: 104, reward: 1548, party: [{ id: 99, level: 41 }, { id: 61, level: 42 }, { id: 73, level: 42 }, { id: 117, level: 42 }, { id: 9, level: 43 }] },
+        { name: "COOL COUPLE RAY&TYRA", sprite: spr_cooltrainer_f_1x, x: vx + 344, y: 144, reward: 2160, party: [{ id: 31, level: 45 }, { id: 34, level: 45 }] }
+    ];
+    grass_patches = [
+        { x1: vx + 64,  y1: 36,  x2: vx + 160, y2: 64,  rustle: 0 },
+        { x1: vx + 168, y1: 152, x2: vx + 280, y2: 204, rustle: 0 }
+    ];
+    if (!game_is_item_collected("vr3_revive")) {
+        array_push(ground_items, { id: "vr3_revive", x: vx + 80, y: 92, kind: "revive", amount: 2, label: "REVIVE x2", collected: false });
+    }
+} else if (area_id == "victory_road_exit") {
+    area_title = ui_tr("ESTRADA VITÓRIA - SAÍDA", "VICTORY ROAD - EXIT");
+    bg_sprite = spr_bg_victory_road_exit_43;
+    wild_table = "victory_road";
+    next_fwd = "route_23_indigo";
+    fwd_label_pt = "ROTA 23 (PLANALTO)";
+    fwd_label_en = "ROUTE 23 (PLATEAU)";
+    next_rev = "victory_road_3f";
+    rev_label_pt = "ESTRADA VITÓRIA (3F)";
+    rev_label_en = "VICTORY ROAD (3F)";
+    waypoints = [
+        { x: vx + 248, y: 272 }, { x: vx + 168, y: 272 }, { x: vx + 168, y: 316 },
+        { x: vx + 344, y: 316 }, { x: vx + 344, y: 168 }, { x: vx + 440, y: 168 },
+        { x: vx + 440, y: 208 }
+    ];
+    trainer_defs = [
+        { name: "JUGGLER NELSON",  sprite: spr_rocker_1x, x: vx + 240, y: 316, reward: 1640, party: [{ id: 96, level: 41 }, { id: 97, level: 41 }, { id: 64, level: 41 }, { id: 64, level: 41 }] },
+        { name: "JUGGLER GREGORY", sprite: spr_rocker_1x, x: vx + 344, y: 248, reward: 1920, party: [{ id: 122, level: 48 }] },
+        { name: "TAMER VINCENT",   sprite: spr_man_1x,    x: vx + 368, y: 168, reward: 1760, party: [{ id: 53, level: 44 }, { id: 55, level: 44 }] }
+    ];
+    grass_patches = [
+        { x1: vx + 224, y1: 300, x2: vx + 344, y2: 336, rustle: 0 }
+    ];
+} else if (area_id == "route_23_indigo") {
+    area_title = ui_tr("ROTA 23 - PLANALTO ÍNDIGO", "ROUTE 23 - INDIGO PLATEAU");
+    bg_sprite = spr_bg_route_23_indigo_43;
+    wild_table = "r23";
+    next_fwd = "indigo_done";
+    fwd_label_pt = "PLANALTO ÍNDIGO";
+    fwd_label_en = "INDIGO PLATEAU";
+    next_rev = "victory_road_exit";
+    rev_label_pt = "ESTRADA VITÓRIA";
+    rev_label_en = "VICTORY ROAD";
+    waypoints = [
+        { x: vx + 240, y: 304 }, { x: vx + 240, y: 264 },
+        { x: vx + 252, y: 264 }, { x: vx + 252, y: 176 },
+        { x: vx + 296, y: 176 }, { x: vx + 296, y: 112 },
+        { x: vx + 248, y: 112 }, { x: vx + 248, y: 76 },
+        { x: vx + 232, y: 76 },  { x: vx + 232, y: 12 }
+    ];
+    grass_patches = [
+        { x1: vx + 128, y1: 280, x2: vx + 344, y2: 308, rustle: 0 }
+    ];
+} else if (area_id == "kindle_road_p1") {
+    area_title = ui_tr("KINDLE ROAD - SUL (SEVII)", "KINDLE ROAD - SOUTH (SEVII)");
+    bg_sprite = spr_bg_kindle_road_p1_43;
+    wild_table = "kindle_road";
+    next_fwd = "kindle_road_mid";
+    fwd_label_pt = "KINDLE ROAD (PRAIA)";
+    fwd_label_en = "KINDLE ROAD (BEACH)";
+    next_rev = "one_island_done";
+    rev_label_pt = "ILHA UM (CENTRO)";
+    rev_label_en = "ONE ISLAND (CENTER)";
+    waypoints = [
+        { x: vx + 240, y: 352 }, { x: vx + 208, y: 352 },
+        { x: vx + 208, y: 224 }, { x: vx + 240, y: 224 },
+        { x: vx + 240, y: 100 }, { x: vx + 208, y: 100 },
+        { x: vx + 208, y: 12 }
+    ];
+    trainer_defs = [
+        { name: "CRUSH GIRL SHARON", sprite: spr_cooltrainer_f_1x, x: vx + 208, y: 288, reward: 888, party: [{ id: 56, level: 37 }, { id: 57, level: 37 }] },
+        { name: "PICNICKER CLAIRE",  sprite: spr_picnicker_1x,     x: vx + 240, y: 152, reward: 740, party: [{ id: 78, level: 37 }] },
+        { name: "CAMPER BRYCE",      sprite: spr_camper_1x,        x: vx + 208, y: 84,  reward: 740, party: [{ id: 58, level: 37 }, { id: 77, level: 37 }] }
+    ];
+    grass_patches = [
+        { x1: vx + 192, y1: 128, x2: vx + 256, y2: 276, rustle: 0 }
+    ];
+} else if (area_id == "kindle_road_mid") {
+    area_title = ui_tr("KINDLE ROAD - PRAIA (SEVII)", "KINDLE ROAD - BEACH (SEVII)");
+    bg_sprite = spr_bg_kindle_road_mid_43;
+    wild_table = "kindle_road";
+    next_fwd = "kindle_road_p2";
+    fwd_label_pt = "KINDLE ROAD (TERMAS)";
+    fwd_label_en = "KINDLE ROAD (SPA)";
+    next_rev = "kindle_road_p1";
+    rev_label_pt = "KINDLE ROAD (SUL)";
+    rev_label_en = "KINDLE ROAD (SOUTH)";
+    waypoints = [
+        { x: vx + 208, y: 352 }, { x: vx + 208, y: 256 },
+        { x: vx + 184, y: 256 }, { x: vx + 184, y: 128 },
+        { x: vx + 264, y: 128 }, { x: vx + 264, y: 108 },
+        { x: vx + 304, y: 108 }, { x: vx + 304, y: 12 }
+    ];
+    trainer_defs = [
+        { name: "BLACK BELT SHEA",   sprite: spr_black_belt_1x,    x: vx + 184, y: 192, reward: 888,  party: [{ id: 67, level: 37 }, { id: 67, level: 37 }] },
+        { name: "SWIMMER ABIGAIL",   sprite: spr_beauty_1x,        x: vx + 272, y: 128, reward: 608,  party: [{ id: 54, level: 36 }, { id: 55, level: 38 }] },
+        { name: "CRUSH KIN MIK&KIA", sprite: spr_cooltrainer_f_1x, x: vx + 304, y: 80,  reward: 1824, party: [{ id: 67, level: 38 }, { id: 57, level: 38 }] }
+    ];
+    grass_patches = [
+        { x1: vx + 160, y1: 192, x2: vx + 216, y2: 288, rustle: 0 }
+    ];
+    water_patches = [
+        { x1: vx + 372, y1: 120, x2: vx + 448, y2: 320, rustle: 0 }
+    ];
+    if (!game_is_item_collected("kindle_mid_hyper")) {
+        array_push(ground_items, { id: "kindle_mid_hyper", x: vx + 224, y: 104, kind: "hyper_potion", amount: 1, label: "HYPER POTION", collected: false });
+    }
+} else if (area_id == "kindle_road_p2") {
+    area_title = ui_tr("KINDLE ROAD - TERMAS EMBER", "KINDLE ROAD - EMBER SPA");
+    bg_sprite = spr_bg_kindle_road_p2_43;
+    wild_table = "kindle_road";
+    next_fwd = "mt_ember_base";
+    fwd_label_pt = "MT. EMBER (ROCKETS)";
+    fwd_label_en = "MT. EMBER (ROCKETS)";
+    alt_fwd = "ember_spa_heal";
+    alt_fwd_label_pt = "TERMAS (CURAR)";
+    alt_fwd_label_en = "EMBER SPA (HEAL)";
+    next_rev = "kindle_road_mid";
+    rev_label_pt = "KINDLE ROAD (PRAIA)";
+    rev_label_en = "KINDLE ROAD (BEACH)";
+    alt_rev = "ember_spa_heal";
+    alt_rev_label_pt = "TERMAS (CURAR)";
+    alt_rev_label_en = "EMBER SPA (HEAL)";
+    waypoints = [
+        { x: vx + 264, y: 352 }, { x: vx + 264, y: 256 },
+        { x: vx + 224, y: 256 }, { x: vx + 224, y: 144 },
+        { x: vx + 264, y: 144 }, { x: vx + 264, y: 76 },
+        { x: vx + 200, y: 76 },  { x: vx + 200, y: 12 }
+    ];
+    trainer_defs = [
+        { name: "BLACK BELT HUGH",  sprite: spr_black_belt_1x,    x: vx + 256, y: 296, reward: 888, party: [{ id: 66, level: 37 }, { id: 67, level: 37 }] },
+        { name: "CRUSH GIRL TANYA", sprite: spr_cooltrainer_f_1x, x: vx + 224, y: 184, reward: 936, party: [{ id: 57, level: 39 }] }
+    ];
+    water_patches = [
+        { x1: vx + 184, y1: 32, x2: vx + 256, y2: 100, rustle: 0 }
+    ];
+} else if (area_id == "mt_ember_base") {
+    area_title = ui_tr("MT. EMBER - BASE ROCKET", "MT. EMBER - ROCKET BASE");
+    bg_sprite = spr_bg_mt_ember_base_43;
+    wild_table = "mt_ember";
+    next_fwd = "mt_ember_ext";
+    fwd_label_pt = "MT. EMBER (SUBIDA)";
+    fwd_label_en = "MT. EMBER (CLIMB)";
+    next_rev = "kindle_road_p2";
+    rev_label_pt = "KINDLE ROAD (TERMAS)";
+    rev_label_en = "KINDLE ROAD (SPA)";
+    waypoints = [
+        { x: vx + 336, y: 352 }, { x: vx + 336, y: 252 },
+        { x: vx + 248, y: 252 }, { x: vx + 248, y: 228 },
+        { x: vx + 88,  y: 228 }, { x: vx + 88,  y: 196 },
+        { x: vx + 24,  y: 196 }, { x: vx + 24,  y: 100 },
+        { x: vx + 80,  y: 100 }, { x: vx + 80,  y: 124 },
+        { x: vx + 144, y: 124 }, { x: vx + 144, y: 112 },
+        { x: vx + 192, y: 112 }, { x: vx + 192, y: 44 },
+        { x: vx + 288, y: 44 },  { x: vx + 288, y: 12 }
+    ];
+    trainer_defs = [
+        { name: "ROCKET GRUNT", sprite: spr_rocket_m_1x, x: vx + 248, y: 228, reward: 1184, party: [{ id: 104, level: 37 }, { id: 105, level: 37 }] },
+        { name: "ROCKET GRUNT", sprite: spr_rocket_m_1x, x: vx + 192, y: 84,  reward: 1120, party: [{ id: 19, level: 35 }, { id: 20, level: 35 }, { id: 27, level: 35 }, { id: 28, level: 35 }] }
+    ];
+    grass_patches = [
+        { x1: vx + 4,   y1: 60,  x2: vx + 64,  y2: 192, rustle: 0 },
+        { x1: vx + 168, y1: 144, x2: vx + 344, y2: 196, rustle: 0 }
+    ];
+    if (!game_is_item_collected("mt_ember_base_revive")) {
+        array_push(ground_items, { id: "mt_ember_base_revive", x: vx + 116, y: 144, kind: "revive", amount: 1, label: "REVIVE", collected: false });
+    }
+} else if (area_id == "mt_ember_ext") {
+    area_title = ui_tr("MT. EMBER - VULCÃO", "MT. EMBER - VOLCANO");
+    bg_sprite = spr_bg_mt_ember_ext_43;
+    wild_table = "mt_ember";
+    next_fwd = "mt_ember_summit";
+    fwd_label_pt = "CUME (MOLTRES)";
+    fwd_label_en = "SUMMIT (MOLTRES)";
+    next_rev = "mt_ember_base";
+    rev_label_pt = "MT. EMBER (BASE)";
+    rev_label_en = "MT. EMBER (BASE)";
+    waypoints = [
+        { x: vx + 208, y: 352 }, { x: vx + 208, y: 208 },
+        { x: vx + 272, y: 208 }, { x: vx + 272, y: 12 }
+    ];
+    trainer_defs = [
+        { name: "PKMN RANGER BETH",   sprite: spr_cooltrainer_f_1x, x: vx + 208, y: 280, reward: 1368, party: [{ id: 69, level: 38 }, { id: 44, level: 38 }, { id: 44, level: 38 }] },
+        { name: "CRUSH GIRL JOCELYN", sprite: spr_cooltrainer_f_1x, x: vx + 272, y: 208, reward: 912,  party: [{ id: 107, level: 38 }, { id: 107, level: 38 }] },
+        { name: "PKMN RANGER LOGAN",  sprite: spr_psychic_1x,       x: vx + 272, y: 124, reward: 1440, party: [{ id: 102, level: 37 }, { id: 103, level: 40 }] }
+    ];
+    grass_patches = [
+        { x1: vx + 160, y1: 316, x2: vx + 284, y2: 356, rustle: 0 },
+        { x1: vx + 412, y1: 168, x2: vx + 476, y2: 212, rustle: 0 }
+    ];
+    if (!game_is_item_collected("mt_ember_ultra_ball")) {
+        array_push(ground_items, { id: "mt_ember_ultra_ball", x: vx + 352, y: 204, kind: "ultra_ball", amount: 2, label: "ULTRA BALL x2", collected: false });
+    }
+} else if (area_id == "mt_ember_summit") {
+    area_title = ui_tr("CUME MT. EMBER - MOLTRES", "MT. EMBER SUMMIT - MOLTRES");
+    bg_sprite = spr_bg_mt_ember_summit_43;
+    wild_table = "none";
+    next_fwd = "one_island_done";
+    fwd_label_pt = "ILHA UM (CENTRO)";
+    fwd_label_en = "ONE ISLAND (CENTER)";
+    next_rev = "mt_ember_ext";
+    rev_label_pt = "DESCER MT. EMBER";
+    rev_label_en = "DESCEND MT. EMBER";
+    waypoints = [
+        { x: vx + 240, y: 352 }, { x: vx + 240, y: 244 },
+        { x: vx + 240, y: 196 }, { x: vx + 216, y: 196 },
+        { x: vx + 216, y: 152 }, { x: vx + 240, y: 152 },
+        { x: vx + 240, y: 116 }
+    ];
+    boss_defs = [
+        { name: "MOLTRES", poke_id: 146, level: 50, x: vx + 240, y: 102, flag: "boss_moltres_gone", unlock_flag: "" }
+    ];
+} else if (area_id == "two_island_cape") {
+    area_title = ui_tr("ILHA 2 - CAPE BRINK (TUTORA)", "TWO ISLAND - CAPE BRINK");
+    bg_sprite = spr_bg_cape_brink_43;
+    wild_table = "berry_forest";
+    next_fwd = "one_island_done";
+    fwd_label_pt = "ILHA UM (BARCO)";
+    fwd_label_en = "ONE ISLAND (BOAT)";
+    next_rev = "one_island_done";
+    rev_label_pt = "ILHA UM (BARCO)";
+    rev_label_en = "ONE ISLAND (BOAT)";
+    waypoints = [
+        { x: vx + 164, y: 352 }, { x: vx + 164, y: 104 },
+        { x: vx + 248, y: 104 }, { x: vx + 248, y: 92 }
+    ];
+    guard_npc = { sprite: spr_old_woman_2x, x: vx + 248, y: 84, scale: 0.5 };
+    grass_patches = [
+        { x1: vx + 132, y1: 128, x2: vx + 188, y2: 312, rustle: 0 }
+    ];
+    water_patches = [
+        { x1: vx + 216, y1: 216, x2: vx + 288, y2: 344, rustle: 0 }
+    ];
+} else if (area_id == "three_island_town") {
+    area_title = ui_tr("ILHA 3 - GANGUE MOTOQUEIROS", "THREE ISLAND - BIKER GANG");
+    bg_sprite = spr_bg_three_island_43;
+    wild_table = "none";
+    next_fwd = "bond_bridge";
+    fwd_label_pt = "BOND BRIDGE";
+    fwd_label_en = "BOND BRIDGE";
+    next_rev = "one_island_done";
+    rev_label_pt = "ILHA UM (BARCO)";
+    rev_label_en = "ONE ISLAND (BOAT)";
+    waypoints = [
+        { x: vx + 184, y: 352 }, { x: vx + 184, y: 56 },
+        { x: vx + 12,  y: 56 }
+    ];
+    trainer_defs = [
+        { name: "BIKER GOON",      sprite: spr_biker_1x, x: vx + 184, y: 300, reward: 740, party: [{ id: 109, level: 37 }, { id: 88, level: 37 }] },
+        { name: "BIKER GOON",      sprite: spr_biker_1x, x: vx + 184, y: 240, reward: 760, party: [{ id: 109, level: 38 }] },
+        { name: "BIKER GOON",      sprite: spr_biker_1x, x: vx + 184, y: 180, reward: 760, party: [{ id: 88, level: 38 }] },
+        { name: "CUE BALL PAXTON", sprite: spr_biker_1x, x: vx + 184, y: 112, reward: 936, party: [{ id: 110, level: 39 }, { id: 89, level: 39 }] }
+    ];
+} else if (area_id == "bond_bridge") {
+    area_title = ui_tr("BOND BRIDGE (ILHA 3)", "BOND BRIDGE (THREE ISLAND)");
+    bg_sprite = spr_bg_bond_bridge_43;
+    wild_table = "kindle_road";
+    next_fwd = "berry_forest_1";
+    fwd_label_pt = "BERRY FOREST";
+    fwd_label_en = "BERRY FOREST";
+    next_rev = "three_island_town";
+    rev_label_pt = "ILHA 3 (CIDADE)";
+    rev_label_en = "THREE ISLAND (TOWN)";
+    waypoints = [
+        { x: vx + 472, y: 200 }, { x: vx + 384, y: 200 },
+        { x: vx + 168, y: 200 }, { x: vx + 72,  y: 200 },
+        { x: vx + 72,  y: 228 }, { x: vx + 12,  y: 228 }
+    ];
+    trainer_defs = [
+        { name: "AROMA LADY NIKKI", sprite: spr_beauty_1x, x: vx + 384, y: 200, reward: 1036, party: [{ id: 69, level: 37 }, { id: 70, level: 37 }] },
+        { name: "TUBER AMIRA",      sprite: spr_lass_1x,   x: vx + 164, y: 200, reward: 148,  party: [{ id: 60, level: 37 }, { id: 61, level: 37 }] }
+    ];
+    water_patches = [
+        { x1: vx + 208, y1: 108, x2: vx + 368, y2: 168, rustle: 0 },
+        { x1: vx + 208, y1: 232, x2: vx + 368, y2: 292, rustle: 0 }
+    ];
+} else if (area_id == "berry_forest_1") {
+    area_title = ui_tr("BERRY FOREST - ENTRADA", "BERRY FOREST - ENTRANCE");
+    bg_sprite = spr_bg_berry_forest_1_43;
+    wild_table = "berry_forest";
+    next_fwd = "berry_forest_mid";
+    fwd_label_pt = "BERRY FOREST (LAGO)";
+    fwd_label_en = "BERRY FOREST (POND)";
+    next_rev = "bond_bridge";
+    rev_label_pt = "BOND BRIDGE";
+    rev_label_en = "BOND BRIDGE";
+    waypoints = [
+        { x: vx + 264, y: 352 }, { x: vx + 264, y: 240 },
+        { x: vx + 80,  y: 240 }, { x: vx + 80,  y: 144 },
+        { x: vx + 136, y: 144 }, { x: vx + 136, y: 12 }
+    ];
+    grass_patches = [
+        { x1: vx + 124, y1: 48,  x2: vx + 148, y2: 188, rustle: 0 },
+        { x1: vx + 48,  y1: 196, x2: vx + 100, y2: 248, rustle: 0 }
+    ];
+    if (!game_is_item_collected("berry_forest_hyper")) {
+        array_push(ground_items, { id: "berry_forest_hyper", x: vx + 208, y: 224, kind: "hyper_potion", amount: 1, label: "HYPER POTION", collected: false });
+    }
+} else if (area_id == "berry_forest_mid") {
+    area_title = ui_tr("BERRY FOREST - LAGO NORTE", "BERRY FOREST - NORTH POND");
+    bg_sprite = spr_bg_berry_forest_mid_43;
+    wild_table = "berry_forest";
+    next_fwd = "berry_forest_2";
+    fwd_label_pt = "CLAREIRA (LOSTELLE)";
+    fwd_label_en = "CLEARING (LOSTELLE)";
+    next_rev = "berry_forest_1";
+    rev_label_pt = "BERRY FOREST (SUL)";
+    rev_label_en = "BERRY FOREST (SOUTH)";
+    waypoints = [
+        { x: vx + 424, y: 352 }, { x: vx + 424, y: 80 },
+        { x: vx + 56,  y: 80 },  { x: vx + 56,  y: 152 },
+        { x: vx + 12,  y: 152 }
+    ];
+    grass_patches = [
+        { x1: vx + 368, y1: 96,  x2: vx + 440, y2: 192, rustle: 0 },
+        { x1: vx + 16,  y1: 128, x2: vx + 68,  y2: 192, rustle: 0 }
+    ];
+    water_patches = [
+        { x1: vx + 116, y1: 196, x2: vx + 252, y2: 240, rustle: 0 }
+    ];
+    if (!game_is_item_collected("berry_forest_mid_full_restore")) {
+        array_push(ground_items, { id: "berry_forest_mid_full_restore", x: vx + 296, y: 92, kind: "full_restore", amount: 1, label: "FULL RESTORE", collected: false });
+    }
+} else if (area_id == "berry_forest_2") {
+    area_title = ui_tr("BERRY FOREST - LOSTELLE", "BERRY FOREST - LOSTELLE");
+    bg_sprite = spr_bg_berry_forest_2_43;
+    wild_table = "none";
+    next_fwd = "one_island_done";
+    fwd_label_pt = "ILHA UM (CENTRO)";
+    fwd_label_en = "ONE ISLAND (CENTER)";
+    next_rev = "berry_forest_mid";
+    rev_label_pt = "BERRY FOREST (LAGO)";
+    rev_label_en = "BERRY FOREST (POND)";
+    waypoints = [
+        { x: vx + 72, y: 352 }, { x: vx + 72, y: 132 }
+    ];
+    guard_npc = { sprite: spr_little_girl_1x, x: vx + 72, y: 80, scale: 1 };
+    boss_defs = [
+        { name: "HYPNO SELVAGEM", poke_id: 97, level: 30, x: vx + 72, y: 160, flag: "boss_hypno_berry_gone", unlock_flag: "" }
+    ];
+} else if (area_id == "e4_lorelei") {
+    area_title = ui_tr("LIGA POKÉMON - LORELEI (1/5)", "POKÉMON LEAGUE - LORELEI (1/5)");
+    bg_sprite = spr_bg_e4_lorelei_43;
+    wild_table = "none";
+    next_fwd = "e4_bruno";
+    fwd_label_pt = "PRÓXIMA: BRUNO";
+    fwd_label_en = "NEXT: BRUNO";
+    next_rev = "e4_forfeit";
+    waypoints = [
+        { x: vx + 240, y: 352 }, { x: vx + 240, y: 212 },
+        { x: vx + 240, y: 148 }, { x: vx + 240, y: 88 }
+    ];
+    trainer_defs = [
+        { name: "ELITE LORELEI", sprite: spr_lorelei_1x, x: vx + 240, y: 128, reward: 5346, party: [
+            { id: 87, level: 52 }, { id: 91, level: 51 }, { id: 80, level: 52 }, { id: 124, level: 54 }, { id: 131, level: 54 }
+        ] }
+    ];
+} else if (area_id == "e4_bruno") {
+    area_title = ui_tr("LIGA POKÉMON - BRUNO (2/5)", "POKÉMON LEAGUE - BRUNO (2/5)");
+    bg_sprite = spr_bg_e4_bruno_43;
+    wild_table = "none";
+    next_fwd = "e4_agatha";
+    fwd_label_pt = "PRÓXIMA: AGATHA";
+    fwd_label_en = "NEXT: AGATHA";
+    next_rev = "e4_forfeit";
+    waypoints = [
+        { x: vx + 240, y: 352 }, { x: vx + 240, y: 212 },
+        { x: vx + 240, y: 148 }, { x: vx + 240, y: 88 }
+    ];
+    trainer_defs = [
+        { name: "ELITE BRUNO", sprite: spr_bruno_1x, x: vx + 240, y: 128, reward: 5544, party: [
+            { id: 95, level: 51 }, { id: 107, level: 53 }, { id: 106, level: 53 }, { id: 95, level: 54 }, { id: 68, level: 56 }
+        ] }
+    ];
+} else if (area_id == "e4_agatha") {
+    area_title = ui_tr("LIGA POKÉMON - AGATHA (3/5)", "POKÉMON LEAGUE - AGATHA (3/5)");
+    bg_sprite = spr_bg_e4_agatha_43;
+    wild_table = "none";
+    next_fwd = "e4_lance";
+    fwd_label_pt = "PRÓXIMA: LANCE";
+    fwd_label_en = "NEXT: LANCE";
+    next_rev = "e4_forfeit";
+    waypoints = [
+        { x: vx + 240, y: 352 }, { x: vx + 240, y: 212 },
+        { x: vx + 240, y: 148 }, { x: vx + 240, y: 88 }
+    ];
+    trainer_defs = [
+        { name: "ELITE AGATHA", sprite: spr_agatha_1x, x: vx + 240, y: 128, reward: 5742, party: [
+            { id: 94, level: 54 }, { id: 42, level: 54 }, { id: 93, level: 53 }, { id: 24, level: 56 }, { id: 94, level: 58 }
+        ] }
+    ];
+} else if (area_id == "e4_lance") {
+    area_title = ui_tr("LIGA POKÉMON - LANCE (4/5)", "POKÉMON LEAGUE - LANCE (4/5)");
+    bg_sprite = spr_bg_e4_lance_43;
+    wild_table = "none";
+    next_fwd = "e4_champion";
+    fwd_label_pt = "SALA DO CAMPEÃO";
+    fwd_label_en = "CHAMPION'S ROOM";
+    next_rev = "e4_forfeit";
+    waypoints = [
+        { x: vx + 440, y: 148 }, { x: vx + 296, y: 148 },
+        { x: vx + 296, y: 268 }, { x: vx + 120, y: 268 },
+        { x: vx + 120, y: 144 }, { x: vx + 120, y: 72 }
+    ];
+    trainer_defs = [
+        { name: "ELITE LANCE", sprite: spr_lance_1x, x: vx + 120, y: 112, reward: 5940, party: [
+            { id: 130, level: 56 }, { id: 148, level: 54 }, { id: 148, level: 54 }, { id: 142, level: 58 }, { id: 149, level: 60 }
+        ] }
+    ];
+} else if (area_id == "e4_champion") {
+    area_title = ui_tr("LIGA POKÉMON - CAMPEÃO BLUE", "POKÉMON LEAGUE - CHAMPION BLUE");
+    bg_sprite = spr_bg_e4_champion_43;
+    wild_table = "none";
+    next_fwd = "indigo_done";
+    fwd_label_pt = "HALL DA FAMA";
+    fwd_label_en = "HALL OF FAME";
+    next_rev = "e4_forfeit";
+    waypoints = [
+        { x: vx + 240, y: 352 }, { x: vx + 240, y: 216 },
+        { x: vx + 240, y: 176 }, { x: vx + 240, y: 80 }
+    ];
+    var _cs = variable_struct_exists(global.game, "starter_id") ? global.game.starter_id : 1;
+    var _champ_party = [
+        { id: 18, level: 59 }, { id: 65, level: 57 }, { id: 112, level: 59 },
+        { id: 103, level: 59 }, { id: 130, level: 61 }, { id: 6, level: 63 }
+    ];
+    if (_cs == 4) {
+        _champ_party = [
+            { id: 18, level: 59 }, { id: 65, level: 57 }, { id: 112, level: 59 },
+            { id: 59, level: 59 }, { id: 103, level: 61 }, { id: 9, level: 63 }
+        ];
+    } else if (_cs == 7) {
+        _champ_party = [
+            { id: 18, level: 59 }, { id: 65, level: 57 }, { id: 112, level: 59 },
+            { id: 130, level: 59 }, { id: 59, level: 61 }, { id: 3, level: 63 }
+        ];
+    }
+    trainer_defs = [
+        { name: "CAMPEÃO BLUE", sprite: spr_blue_1x, x: vx + 240, y: 160, reward: 6300, party: _champ_party }
+    ];
 } else {
     area_id = "route_01_p1";
     global.game.current_area_id = area_id;
@@ -3239,6 +4554,12 @@ if (!trainers_already_cleared && array_length(trainer_defs) > 0) {
         array_push(trainers, _tr_obj);
     }
 }
+// Boss arenas never spawn wild Pokémon encounters
+if (array_length(boss_defs) > 0) {
+    wild_table = "none";
+    grass_patches = [];
+    water_patches = [];
+}
 for (var _bi = 0; _bi < array_length(boss_defs); _bi++) {
     var _bd = boss_defs[_bi];
     if (!game_is_item_collected(_bd.flag)) {
@@ -3251,7 +4572,8 @@ seg_lengths = [];
 seg_cum = [0];
 total_path_len = 0;
 for (var _w = 0; _w < array_length(waypoints) - 1; _w++) {
-    var _d = point_distance(waypoints[_w].x, waypoints[_w].y, waypoints[_w + 1].x, waypoints[_w + 1].y);
+    var _is_wp_warp = variable_struct_exists(waypoints[_w + 1], "warp") && waypoints[_w + 1].warp;
+    var _d = _is_wp_warp ? 0.5 : point_distance(waypoints[_w].x, waypoints[_w].y, waypoints[_w + 1].x, waypoints[_w + 1].y);
     array_push(seg_lengths, _d);
     total_path_len += _d;
     array_push(seg_cum, total_path_len);
@@ -3261,11 +4583,14 @@ sample_path = function(_dist) {
     var _d = clamp(_dist, 0, total_path_len);
     for (var _i = 0; _i < array_length(seg_lengths); _i++) {
         if (_d <= seg_cum[_i + 1] || _i == array_length(seg_lengths) - 1) {
-            var _t = (seg_lengths[_i] > 0) ? ((_d - seg_cum[_i]) / seg_lengths[_i]) : 0;
             var _ax = waypoints[_i].x;
             var _ay = waypoints[_i].y;
             var _bx = waypoints[_i + 1].x;
             var _by = waypoints[_i + 1].y;
+            if (variable_struct_exists(waypoints[_i + 1], "warp") && waypoints[_i + 1].warp) {
+                return { x: _bx, y: _by, dir_x: 0, dir_y: 1 };
+            }
+            var _t = (seg_lengths[_i] > 0) ? ((_d - seg_cum[_i]) / seg_lengths[_i]) : 0;
             var _dx = _bx - _ax;
             var _dy = _by - _ay;
             var _len = max(1, point_distance(0, 0, _dx, _dy));
@@ -3496,7 +4821,7 @@ get_status_duration = function(_st) {
     return 0;
 };
 
-throw_pokeball_at = function(_wild) {
+throw_pokeball_at = function(_wild, _confirmed) {
     if (variable_struct_exists(_wild, "is_ghost") && _wild.is_ghost) {
         spawn_float(_wild.x, _wild.y - 20, ui_tr("PRECISA DO SILPH SCOPE!", "NEED SILPH SCOPE!"), make_color_rgb(208, 168, 255));
         sfx_play(snd_cancel);
@@ -3541,6 +4866,14 @@ throw_pokeball_at = function(_wild) {
         sfx_play(snd_cancel);
         return;
     }
+    if (_pb.id == "master_ball" && (is_undefined(_confirmed) || !_confirmed)) {
+        master_ball_target_is_boss = false;
+        master_ball_target_ref = _wild;
+        master_ball_confirm_sel = 1; // Default NO for safety!
+        route_state = "MASTER_BALL_CONFIRM";
+        sfx_play(snd_select);
+        return;
+    }
     _pb.qty -= 1;
     _wild.being_captured = true;
     sfx_play(snd_ball_throw);
@@ -3562,7 +4895,7 @@ throw_pokeball_at = function(_wild) {
     });
 };
 
-throw_pokeball_at_boss = function(_boss_tr) {
+throw_pokeball_at_boss = function(_boss_tr, _confirmed) {
     if (_boss_tr.defeated || _boss_tr.being_captured) {
         return;
     }
@@ -3575,6 +4908,14 @@ throw_pokeball_at_boss = function(_boss_tr) {
     if (_pb.qty <= 0) {
         spawn_float(_boss_tr.x, _boss_tr.y - 24, "SEM POKÉBOLAS!", make_color_rgb(232, 92, 76));
         sfx_play(snd_cancel);
+        return;
+    }
+    if (_pb.id == "master_ball" && (is_undefined(_confirmed) || !_confirmed)) {
+        master_ball_target_is_boss = true;
+        master_ball_target_ref = _boss_tr;
+        master_ball_confirm_sel = 1; // Default NO for safety!
+        route_state = "MASTER_BALL_CONFIRM";
+        sfx_play(snd_select);
         return;
     }
     _pb.qty -= 1;
@@ -3632,16 +4973,43 @@ collect_ground_item = function(_item) {
     } else if (_item.kind == "thunder_stone") {
         game_add_bag_item("items", "thunder_stone", _item.amount);
         spawn_float(_item.x, _item.y - 16, "ACHOU " + _item.label + "!", make_color_rgb(136, 240, 148));
+    } else if (_item.kind == "water_stone") {
+        game_add_bag_item("items", "water_stone", _item.amount);
+        spawn_float(_item.x, _item.y - 16, "ACHOU " + _item.label + "!", make_color_rgb(96, 196, 248));
+    } else if (_item.kind == "hyper_potion") {
+        game_add_bag_item("items", "hyper_potion", _item.amount);
+        spawn_float(_item.x, _item.y - 16, "ACHOU " + _item.label + "!", make_color_rgb(240, 152, 224));
     } else if (_item.kind == "gold_teeth") {
         game_add_key_item("gold_teeth", "GOLD TEETH", "Dentadura de ouro do Guardião da Safari Zone.", "Safari Zone Warden's lost Gold Teeth.");
         game_save_to_disk();
         spawn_float(_item.x, _item.y - 16, ui_tr("ACHOU GOLD TEETH!", "FOUND GOLD TEETH!"), make_color_rgb(248, 224, 96));
+    } else if (_item.kind == "card_key") {
+        game_add_key_item("card_key", "CARD KEY", "Abre as portas eletrônicas da Silph Co.", "Unlocks electronic doors in Silph Co.");
+        game_save_to_disk();
+        spawn_float(_item.x, _item.y - 16, ui_tr("ACHOU CARD KEY!", "FOUND CARD KEY!"), make_color_rgb(248, 224, 96));
+    } else if (_item.kind == "secret_key") {
+        game_add_key_item("secret_key", "SECRET KEY", "Destranca o Ginásio de Cinnabar (Blaine).", "Unlocks Cinnabar Gym (Blaine).");
+        game_save_to_disk();
+        spawn_float(_item.x, _item.y - 16, ui_tr("ACHOU SECRET KEY!", "FOUND SECRET KEY!"), make_color_rgb(248, 224, 96));
+    } else if (_item.kind == "old_fossil") {
+        game_add_key_item("old_fossil", "FÓSSIL ANTIGO", "Fóssil raro do Mt. Moon. Leve ao Lab. de Cinnabar!", "Rare Mt. Moon fossil. Take it to Cinnabar Lab!");
+        game_save_to_disk();
+        spawn_float(_item.x, _item.y - 16, ui_tr("ACHOU FÓSSIL ANTIGO!", "FOUND OLD FOSSIL!"), make_color_rgb(248, 224, 96));
+    } else if (_item.kind == "full_restore") {
+        game_add_bag_item("items", "full_restore", _item.amount);
+        spawn_float(_item.x, _item.y - 16, "ACHOU " + _item.label + "!", make_color_rgb(104, 232, 168));
     }
 };
 
 exit_options = [];
 build_exit_options = function() {
     exit_options = [];
+    if (is_elite_four) {
+        array_push(exit_options, { label: ui_tr(fwd_label_pt, fwd_label_en), action: next_fwd, col: make_color_rgb(66, 162, 82) });
+        array_push(exit_options, { label: "MENU", action: "OPEN_MENU", col: make_color_rgb(124, 98, 184) });
+        array_push(exit_options, { label: ui_tr("DESISTIR (INDIGO)", "FORFEIT (INDIGO)"), action: "e4_forfeit", col: make_color_rgb(184, 86, 78) });
+        return;
+    }
     if (area_id == "celadon_casino") {
         array_push(exit_options, { label: ui_tr("JOGAR CAÇA-NÍQUEL", "PLAY SLOTS"),      action: "casino_play_slots", col: make_color_rgb(212, 140, 32) });
         array_push(exit_options, { label: ui_tr("TROCAR PONTOS", "PRIZE EXCHANGE"),      action: "casino_prize_shop", col: make_color_rgb(56, 136, 208) });
@@ -3673,6 +5041,9 @@ build_exit_options = function() {
 route_state = "PLAYING";
 in_active_battle = false;
 return_confirm_sel = 0;
+master_ball_confirm_sel = 1;
+master_ball_target_is_boss = false;
+master_ball_target_ref = undefined;
 game_speed = global.game.battle_speed;
 anim_time = 0;
 fade_alpha = 1.0;
@@ -3685,7 +5056,13 @@ banner_msg = is_dark_cave
             : ui_tr(area_title + " | [Z/Clq] Safari Ball | [ESC] Sair", area_title + " | [Z/Click] Safari Ball | [ESC] Exit"))
         : ((is_ghost_tower && !has_silph_scope)
             ? ui_tr(area_title + " | FANTASMAS! Sem SILPH SCOPE não há captura", area_title + " | GHOSTS! Need SILPH SCOPE to identify")
-            : (area_title + " | [Z/Clq] Capturar | [Tab] Vel")));
+            : ((area_id == "silph_co_2" && !game_has_key_item("card_key"))
+                ? ui_tr(area_title + " | Clique na Pokébola no sul p/ CARD KEY!", area_title + " | Click south Poké Ball for CARD KEY!")
+                : ((area_id == "mansion_b1f" && !game_has_key_item("secret_key"))
+                    ? ui_tr(area_title + " | Clique na Pokébola na mesa p/ SECRET KEY!", area_title + " | Click table Poké Ball for SECRET KEY!")
+                    : ((area_id == "mt_moon_21" && !game_is_item_collected("mtm_21_fossil"))
+                        ? ui_tr(area_title + " | Clique na Pokébola no topo p/ FÓSSIL!", area_title + " | Click top Poké Ball for OLD FOSSIL!")
+                        : (area_title + " | [Z/Clq] Capturar | [Tab] Vel"))))));
 banner_timer = 180;
 alert_msg = "";
 alert_timer = 0;
@@ -3698,6 +5075,15 @@ aide_expshare_got = false;
 aide_expshare_already = false;
 aide_dex_count = 0;
 super_rod_sel = 0;
+dojo_hitmon_sel = 0;
+silph_lapras_sel = 0;
+master_ball_just_got = false;
+lostelle_just_saved = false;
+hof_timer = 0;
+hof_first_clear = false;
+cape_tutor_sel = 0;
+cape_tutor_unit = undefined;
+cape_tutor_move = undefined;
 fly_just_got = false;
 scope_just_got = false;
 surf_just_got = false;
@@ -3783,6 +5169,13 @@ trade_new_unit = undefined;
 start_next_evolution = function() {
     if (array_length(evo_queue) <= 0) {
         evo_cur = undefined;
+        if (evo_exit_city == "HALL_OF_FAME_SCREEN") {
+            evo_exit_city = "";
+            hof_timer = 0;
+            route_state = "HALL_OF_FAME";
+            sfx_play(snd_level_up);
+            return;
+        }
         if (evo_exit_city != "") {
             var _dest_c = evo_exit_city;
             evo_exit_city = "";
